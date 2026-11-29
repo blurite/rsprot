@@ -119,7 +119,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val RUNCLIENTSCRIPT = 116
     const val URL_OPEN = 117
-    const val UPDATE_TRADINGPOST = 118
+    const val UPDATE_TRADINGPOST_V1 = 118
     const val IF_SETROTATESPEED = 119
     const val MESSAGE_CLANCHANNEL = 120
     const val IF_SETNPCHEAD = 121
