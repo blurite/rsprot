@@ -73,7 +73,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 69
     const val OPLOCT_V2 = 70
     const val OPOBJ2 = 71
-    const val OPPLAYERT = 72
+    const val OPPLAYERT_V2 = 72
     const val OPPLAYER8 = 73
     const val EXAMINE_OBJ_V2 = 74
     const val OPLOC1_V1 = 75
