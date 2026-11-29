@@ -97,6 +97,6 @@ internal object GameClientProtId {
     const val IF_BUTTON6 = 93
     const val MESSAGE_PRIVATE = 94
     const val OPNPC3 = 95
-    const val OPOBJT = 96
+    const val OPOBJT_V2 = 96
     const val CLANSETTINGS_FULL_REQUEST = 97
 }

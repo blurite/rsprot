@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val OPLOC3_V1 = 54
     const val IF_BUTTON5 = 55
     const val OPPLAYER1 = 56
-    const val OPOBJT = 57
+    const val OPOBJT_V2 = 57
     const val RESUME_P_NAMEDIALOG = 58
     const val EVENT_KEYBOARD = 59
     const val TELEPORT = 60
