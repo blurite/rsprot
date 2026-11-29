@@ -150,7 +150,7 @@ public enum class GameServerProt(
 
     // Misc. player state packets
     UPDATE_RUNWEIGHT(GameServerProtId.UPDATE_RUNWEIGHT, 2),
-    UPDATE_RUNENERGY(GameServerProtId.UPDATE_RUNENERGY, 2),
+    UPDATE_RUNENERGY_V2(GameServerProtId.UPDATE_RUNENERGY_V2, 2),
     SET_MAP_FLAG(GameServerProtId.SET_MAP_FLAG, 2),
     SET_PLAYER_OP(GameServerProtId.SET_PLAYER_OP, Prot.VAR_BYTE),
     UPDATE_STAT(GameServerProtId.UPDATE_STAT, 7),

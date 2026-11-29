@@ -94,7 +94,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetPlayerOpEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
@@ -279,7 +279,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(LogoutTransferEncoder())
 
                 bind(UpdateRunWeightEncoder())
-                bind(UpdateRunEnergyEncoder())
+                bind(UpdateRunEnergyV2Encoder())
                 bind(SetMapFlagV1Encoder())
                 bind(SetMapFlagV2Encoder())
                 bind(SetPlayerOpEncoder())

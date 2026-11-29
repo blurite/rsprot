@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val TRIGGER_ONDIALOGABORT = 72
     const val CLANSETTINGS_DELTA = 73
     const val OBJ_ADD_V3 = 74
-    const val UPDATE_RUNENERGY = 75
+    const val UPDATE_RUNENERGY_V2 = 75
     const val FRIENDLIST_LOADED = 76
     const val IF_SETPLAYERHEAD = 77
     const val IF_SETNPCHEAD_ACTIVE = 78

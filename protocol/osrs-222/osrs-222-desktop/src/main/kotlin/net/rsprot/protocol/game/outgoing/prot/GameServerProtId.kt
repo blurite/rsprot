@@ -47,7 +47,7 @@ internal object GameServerProtId {
     const val MIDI_SWAP = 43
     const val VARCLAN_DISABLE = 44
     const val IF_INITIALSTATE = 45
-    const val UPDATE_RUNENERGY = 46
+    const val UPDATE_RUNENERGY_V2 = 46
     const val VARP_SYNC = 47
     const val UPDATE_INV_FULL = 48
     const val LOGOUT_WITHREASON = 49
