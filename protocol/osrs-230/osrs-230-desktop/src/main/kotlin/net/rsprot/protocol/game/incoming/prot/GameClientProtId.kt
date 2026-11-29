@@ -38,7 +38,7 @@ internal object GameClientProtId {
     const val OPLOC4_V1 = 34
     const val IF_BUTTON = 35
     const val EVENT_MOUSE_CLICK = 36
-    const val OPOBJ4 = 37
+    const val OPOBJ4_V1 = 37
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 38
     const val OPOBJT_V2 = 39
     const val FRIENDCHAT_JOIN_LEAVE = 40

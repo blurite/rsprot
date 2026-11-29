@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val OPOBJ2_V1 = 26
     const val FRIENDLIST_DEL = 27
     const val EXAMINE_OBJ_V2 = 28
-    const val OPOBJ4 = 29
+    const val OPOBJ4_V1 = 29
     const val OPPLAYER2 = 30
     const val OPPLAYER7 = 31
     const val OPNPC1_V1 = 32

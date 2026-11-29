@@ -4,7 +4,7 @@ internal object GameClientProtId {
     const val OPLOC3_V1 = 0
     const val OPLOCT_V2 = 1
     const val OPWORLDENTITY3 = 2
-    const val OPOBJ4 = 3
+    const val OPOBJ4_V1 = 3
     const val EVENT_MOUSE_MOVE = 4
     const val RESUME_PAUSEBUTTON = 5
     const val OPOBJ5 = 6

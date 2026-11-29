@@ -6,13 +6,13 @@ import net.rsprot.protocol.game.incoming.objs.OpObjV1
 import net.rsprot.protocol.game.incoming.prot.GameClientProt
 import net.rsprot.protocol.message.codec.MessageDecoder
 
-public class OpObj4Decoder : MessageDecoder<OpObjV1> {
-    override val prot: ClientProt = GameClientProt.OPOBJ4
+public class OpObj4V1Decoder : MessageDecoder<OpObjV1> {
+    override val prot: ClientProt = GameClientProt.OPOBJ4_V1
 
     override fun decode(buffer: JagByteBuf): OpObjV1 {
-        val controlKey = buffer.g1Alt1() == 1
-        val x = buffer.g2Alt2()
-        val z = buffer.g2Alt2()
+        val controlKey = buffer.g1Alt3() == 1
+        val x = buffer.g2Alt3()
+        val z = buffer.g2Alt3()
         val id = buffer.g2Alt2()
         return OpObjV1(
             id,

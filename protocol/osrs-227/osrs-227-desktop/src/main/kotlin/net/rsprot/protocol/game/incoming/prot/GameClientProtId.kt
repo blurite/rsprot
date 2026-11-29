@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val OPNPCT_V2 = 26
     const val OPNPC3_V1 = 27
     const val MAP_BUILD_COMPLETE = 28
-    const val OPOBJ4 = 29
+    const val OPOBJ4_V1 = 29
     const val IGNORELIST_ADD = 30
     const val OPOBJU = 31
     const val WINDOW_STATUS = 32

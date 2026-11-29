@@ -66,7 +66,7 @@ import net.rsprot.protocol.game.incoming.codec.objs.ExamineObjV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj1V1Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj2V1Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj3V1Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj4Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj4V1Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj5Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObjTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer1Decoder
@@ -132,7 +132,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpObj1V1Decoder())
                 bind(OpObj2V1Decoder())
                 bind(OpObj3V1Decoder())
-                bind(OpObj4Decoder())
+                bind(OpObj4V1Decoder())
                 bind(OpObj5Decoder())
                 bind(ExamineObjV2Decoder())
                 bind(OpObjTV2Decoder())

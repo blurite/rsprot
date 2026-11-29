@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val SOUND_JINGLEEND = 8
     const val HISCORE_REQUEST = 9
     const val OPPLAYER5 = 10
-    const val OPOBJ4 = 11
+    const val OPOBJ4_V1 = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val IF_BUTTON7 = 13
     const val OPPLAYER2 = 14

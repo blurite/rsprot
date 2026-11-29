@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val OPOBJ1_V1 = 87
     const val RESUME_P_STRINGDIALOG = 88
     const val SET_HEADING = 89
-    const val OPOBJ4 = 90
+    const val OPOBJ4_V1 = 90
     const val IF_BUTTONX = 91
     const val SEND_PING_REPLY = 92
     const val OPPLAYER6 = 93

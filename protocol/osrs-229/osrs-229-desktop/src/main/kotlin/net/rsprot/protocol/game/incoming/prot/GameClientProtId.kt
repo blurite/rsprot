@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val RESUME_P_STRINGDIALOG = 26
     const val HISCORE_REQUEST = 27
     const val IF_BUTTON2 = 28
-    const val OPOBJ4 = 29
+    const val OPOBJ4_V1 = 29
     const val RESUME_P_COUNTDIALOG = 30
     const val DETECT_MODIFIED_CLIENT = 31
     const val OPLOC4_V1 = 32

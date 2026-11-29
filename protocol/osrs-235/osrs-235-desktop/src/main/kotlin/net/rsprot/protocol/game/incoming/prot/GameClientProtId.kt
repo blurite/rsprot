@@ -101,5 +101,5 @@ internal object GameClientProtId {
     const val FRIENDCHAT_KICK = 97
     const val OPWORLDENTITY6 = 98
     const val OPPLAYER6 = 99
-    const val OPOBJ4 = 100
+    const val OPOBJ4_V1 = 100
 }

@@ -81,7 +81,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 77
     const val EXAMINE_LOC_V1 = 78
     const val IF_BUTTON9 = 79
-    const val OPOBJ4 = 80
+    const val OPOBJ4_V1 = 80
     const val MESSAGE_PUBLIC = 81
     const val RESUME_P_OBJDIALOG = 82
     const val FRIENDLIST_ADD = 83

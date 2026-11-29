@@ -20,7 +20,7 @@ internal object GameClientProtId {
     const val EXIT_FREECAM = 16
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 17
     const val MAP_BUILD_COMPLETE = 18
-    const val OPOBJ4 = 19
+    const val OPOBJ4_V1 = 19
     const val MOVE_MINIMAPCLICK = 20
     const val CLANCHANNEL_FULL_REQUEST = 21
     const val DETECT_MODIFIED_CLIENT = 22
