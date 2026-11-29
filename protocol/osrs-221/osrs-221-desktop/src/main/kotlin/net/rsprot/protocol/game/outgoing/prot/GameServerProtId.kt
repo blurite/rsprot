@@ -117,7 +117,7 @@ internal object GameServerProtId {
     const val VARP_SYNC = 113
     const val UPDATE_INV_STOPTRANSMIT = 114
     const val SYNTH_SOUND = 115
-    const val PLAYER_SPOTANIM_SPECIFIC = 116
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116
     const val MAP_ANIM = 117
     const val IF_SETANGLE = 118
     const val IF_SETHIDE = 119

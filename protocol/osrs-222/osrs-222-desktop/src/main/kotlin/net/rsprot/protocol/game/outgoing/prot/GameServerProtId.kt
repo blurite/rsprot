@@ -104,7 +104,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_FULL = 100
     const val CAM_SHAKE = 101
     const val NPC_INFO_LARGE_V4 = 102
-    const val PLAYER_SPOTANIM_SPECIFIC = 103
+    const val PLAYER_SPOTANIM_SPECIFIC_V2 = 103
     const val VARP_LARGE = 104
     const val SET_MAP_FLAG = 105
     const val SEND_PING = 106
