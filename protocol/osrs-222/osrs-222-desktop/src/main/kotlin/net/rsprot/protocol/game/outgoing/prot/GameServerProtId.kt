@@ -111,7 +111,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BODYTYPE = 107
     const val OBJ_DEL_V3 = 108
     const val CAM_MOVETO_EASED = 109
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 110
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 110
     const val MIDI_JINGLE = 111
     const val REFLECTION_CHECKER = 112
     const val UPDATE_RUNWEIGHT = 113

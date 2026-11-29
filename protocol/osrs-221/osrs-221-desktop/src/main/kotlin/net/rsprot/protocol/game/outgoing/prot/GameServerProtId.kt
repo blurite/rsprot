@@ -107,7 +107,7 @@ internal object GameServerProtId {
     const val MINIMAP_TOGGLE = 103
     const val CHAT_FILTER_SETTINGS = 104
     const val NPC_ANIM_SPECIFIC = 105
-    const val UPDATE_ZONE_PARTIAL_FOLLOWS = 106
+    const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 106
     const val IF_SETPLAYERMODEL_SELF = 107
     const val HINT_ARROW = 108
     const val RESET_ANIMS = 109
