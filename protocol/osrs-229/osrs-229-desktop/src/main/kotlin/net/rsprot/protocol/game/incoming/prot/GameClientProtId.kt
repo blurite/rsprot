@@ -43,7 +43,7 @@ internal object GameClientProtId {
     const val RESUME_P_NAMEDIALOG = 39
     const val OPLOC5 = 40
     const val IF_BUTTOND = 41
-    const val OPLOC3 = 42
+    const val OPLOC3_V1 = 42
     const val IF_SUBOP = 43
     const val IF_BUTTON9 = 44
     const val OPPLAYER5 = 45

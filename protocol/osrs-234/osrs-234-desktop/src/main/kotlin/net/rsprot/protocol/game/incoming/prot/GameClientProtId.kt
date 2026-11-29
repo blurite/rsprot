@@ -77,7 +77,7 @@ internal object GameClientProtId {
     const val FRIENDLIST_ADD = 73
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 74
     const val IF_SCRIPT_TRIGGER = 75
-    const val OPLOC3 = 76
+    const val OPLOC3_V1 = 76
     const val OPNPCT = 77
     const val OPPLAYER5 = 78
     const val OPPLAYER3 = 79

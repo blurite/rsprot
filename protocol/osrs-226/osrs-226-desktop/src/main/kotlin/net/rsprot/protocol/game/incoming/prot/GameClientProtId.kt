@@ -41,7 +41,7 @@ internal object GameClientProtId {
     const val EVENT_APPLET_FOCUS = 37
     const val IGNORELIST_ADD = 38
     const val EVENT_MOUSE_SCROLL = 39
-    const val OPLOC3 = 40
+    const val OPLOC3_V1 = 40
     const val IF_BUTTON5 = 41
     const val SOUND_JINGLEEND = 42
     const val OPPLAYER6 = 43

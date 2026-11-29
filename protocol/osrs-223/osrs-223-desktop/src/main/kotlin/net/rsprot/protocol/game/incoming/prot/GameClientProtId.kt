@@ -20,7 +20,7 @@ internal object GameClientProtId {
     const val IF_BUTTON5 = 16
     const val IF_BUTTON6 = 17
     const val EVENT_MOUSE_CLICK = 18
-    const val OPLOC3 = 19
+    const val OPLOC3_V1 = 19
     const val IGNORELIST_ADD = 20
     const val UPDATE_PLAYER_MODEL = 21
     const val WINDOW_STATUS = 22

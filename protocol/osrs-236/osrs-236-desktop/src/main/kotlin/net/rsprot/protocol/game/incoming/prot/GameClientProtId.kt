@@ -31,7 +31,7 @@ internal object GameClientProtId {
     const val OPPLAYER4 = 27
     const val RESUME_PAUSEBUTTON = 28
     const val FRIENDCHAT_SETRANK = 29
-    const val OPLOC3 = 30
+    const val OPLOC3_V1 = 30
     const val BUG_REPORT = 31
     const val OPWORLDENTITY1 = 32
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 33

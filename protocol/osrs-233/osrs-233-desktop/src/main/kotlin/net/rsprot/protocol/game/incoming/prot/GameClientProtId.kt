@@ -1,7 +1,7 @@
 package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
-    const val OPLOC3 = 0
+    const val OPLOC3_V1 = 0
     const val OPLOCT = 1
     const val OPWORLDENTITY3 = 2
     const val OPOBJ4 = 3

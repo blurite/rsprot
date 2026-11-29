@@ -53,7 +53,7 @@ internal object GameClientProtId {
     const val OPPLAYER6 = 49
     const val SET_CHATFILTERSETTINGS = 50
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 51
-    const val OPLOC3 = 52
+    const val OPLOC3_V1 = 52
     const val OPPLAYER2 = 53
     const val OPOBJT = 54
     const val OPPLAYERU = 55

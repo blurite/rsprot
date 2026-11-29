@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val IF_BUTTON8 = 51
     const val OPPLAYER5 = 52
     const val DETECT_MODIFIED_CLIENT = 53
-    const val OPLOC3 = 54
+    const val OPLOC3_V1 = 54
     const val CLOSE_MODAL = 55
     const val CLIENT_CHEAT = 56
     const val OPPLAYER3 = 57

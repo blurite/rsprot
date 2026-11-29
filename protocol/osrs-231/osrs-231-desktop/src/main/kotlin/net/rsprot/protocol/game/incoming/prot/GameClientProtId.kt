@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val IF_SUBOP = 26
     const val OPNPCT = 27
     const val OPLOC5 = 28
-    const val OPLOC3 = 29
+    const val OPLOC3_V1 = 29
     const val EVENT_CAMERA_POSITION = 30
     const val SOUND_JINGLEEND = 31
     const val SET_HEADING = 32

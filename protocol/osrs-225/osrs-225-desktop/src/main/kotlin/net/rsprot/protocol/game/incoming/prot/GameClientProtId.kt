@@ -7,7 +7,7 @@ internal object GameClientProtId {
     const val IF_BUTTON5 = 3
     const val OPLOC5 = 4
     const val EVENT_APPLET_FOCUS = 5
-    const val OPLOC3 = 6
+    const val OPLOC3_V1 = 6
     const val IF_BUTTON7 = 7
     const val HISCORE_REQUEST = 8
     const val FRIENDCHAT_SETRANK = 9

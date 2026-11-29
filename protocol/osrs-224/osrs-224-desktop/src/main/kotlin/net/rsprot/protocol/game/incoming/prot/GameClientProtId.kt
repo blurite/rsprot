@@ -22,7 +22,7 @@ internal object GameClientProtId {
     const val NO_TIMEOUT = 18
     const val EVENT_MOUSE_SCROLL = 19
     const val IF_BUTTON5 = 20
-    const val OPLOC3 = 21
+    const val OPLOC3_V1 = 21
     const val IF_BUTTON9 = 22
     const val SET_CHATFILTERSETTINGS = 23
     const val OPNPC1 = 24

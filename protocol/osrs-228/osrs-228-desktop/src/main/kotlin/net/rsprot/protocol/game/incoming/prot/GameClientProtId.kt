@@ -56,7 +56,7 @@ internal object GameClientProtId {
     const val TELEPORT = 52
     const val IF_BUTTON = 53
     const val IF_BUTTON10 = 54
-    const val OPLOC3 = 55
+    const val OPLOC3_V1 = 55
     const val SEND_PING_REPLY = 56
     const val OPPLAYERT = 57
     const val FRIENDLIST_ADD = 58

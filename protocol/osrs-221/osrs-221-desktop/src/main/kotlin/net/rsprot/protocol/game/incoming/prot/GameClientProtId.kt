@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val OPLOCU = 51
     const val EVENT_APPLET_FOCUS = 52
     const val MAP_BUILD_COMPLETE = 53
-    const val OPLOC3 = 54
+    const val OPLOC3_V1 = 54
     const val IF_BUTTON5 = 55
     const val OPPLAYER1 = 56
     const val OPOBJT = 57
