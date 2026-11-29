@@ -91,79 +91,6 @@ public class WorldEntityAvatarRepository internal constructor(
         activeLevel: Int,
         angle: Int,
     ): WorldEntityAvatar {
-        @Suppress("DEPRECATION")
-        return getOrAlloc(
-            index,
-            id,
-            ownerIndex,
-            sizeX,
-            sizeZ,
-            southWestZoneX,
-            southWestZoneZ,
-            minLevel,
-            maxLevel,
-            fineX,
-            0,
-            fineZ,
-            projectedLevel,
-            activeLevel,
-            angle,
-        )
-    }
-
-    /**
-     * Gets an existing world entity avatar from the queue if one is ready, or constructs
-     * a new avatar if not.
-     * @param index the index of the world entity
-     * @param id the id of the world entity
-     * @param ownerIndex the index of the owner of this avatar.
-     * If the index is > 0, a player by that index will own this avatar.
-     * If the index is < 0, a NPC will own the avatar.
-     * @param sizeX the width of the world entity in zones (8 tiles/zone)
-     * @param sizeZ the height of the world entity in zones (8 tiles/zone)
-     * @param southWestZoneX the southwestern zone x of the worldentity instance
-     * @param southWestZoneZ the southwestern zone z of the worldentity instance
-     * @param minLevel the minimum level of the instance.
-     * @param maxLevel the maximum level of the instance, inclusive.
-     * @param fineX the absolute fine x coordinate of the avatar. This can be calculated
-     * by doing x * 128 with absolute coord grid values.
-     * @param fineY the fine y coordinate (height) of the avatar. Note that as of revision 226,
-     * this property is overwritten by the ground height and has no impact on the perceived
-     * height of the world entity.
-     * @param fineZ the absolute fine x coordinate of the avatar. This can be calculated
-     * by doing z * 128 with absolute coord grid values.
-     * @param projectedLevel the projected root level of the world entity, where it renders.
-     * @param activeLevel the level on which the entities in the world entity (instance) appear.
-     * @param angle the angle to face
-     * @return either a new world entity avatar, or a pooled one that has been
-     * updated to contain the provided params.
-     */
-    @Deprecated(
-        "Deprecated as fineY is no longer utilized by the client.",
-        replaceWith =
-            ReplaceWith(
-                "getOrAlloc(index, id, ownerIndex, " +
-                    "sizeX, sizeZ, fineX, fineZ, " +
-                    "projectedLevel, activeLevel, angle)",
-            ),
-    )
-    public fun getOrAlloc(
-        index: Int,
-        id: Int,
-        ownerIndex: Int,
-        sizeX: Int,
-        sizeZ: Int,
-        southWestZoneX: Int,
-        southWestZoneZ: Int,
-        minLevel: Int,
-        maxLevel: Int,
-        fineX: Int,
-        fineY: Int,
-        fineZ: Int,
-        projectedLevel: Int,
-        activeLevel: Int,
-        angle: Int,
-    ): WorldEntityAvatar {
         val old = this.elements[index]
         require(old == null) {
             "WorldEntity avatar with index $index is already allocated: $old"
@@ -182,7 +109,7 @@ public class WorldEntityAvatarRepository internal constructor(
             existing.index = index
             existing.sizeX = sizeX
             existing.sizeZ = sizeZ
-            existing.currentCoordFine = CoordFine(fineX, fineY, fineZ)
+            existing.currentCoordFine = CoordFine(fineX, 0, fineZ)
             existing.lastCoordFine = existing.currentCoordFine
             existing.angle = angle
             existing.lastAngle = angle
@@ -223,7 +150,7 @@ public class WorldEntityAvatarRepository internal constructor(
                 ownerIndex,
                 projectedLevel,
                 activeLevel,
-                CoordFine(fineX, fineY, fineZ),
+                CoordFine(fineX, 0, fineZ),
                 angle,
                 extendedInfo,
             )

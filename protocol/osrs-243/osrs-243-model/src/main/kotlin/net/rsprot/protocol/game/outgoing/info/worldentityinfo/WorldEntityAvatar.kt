@@ -148,36 +148,8 @@ public class WorldEntityAvatar(
         fineZ: Int,
         teleport: Boolean,
     ) {
-        @Suppress("DEPRECATION")
-        updateCoord(level, fineX, 0, fineZ, teleport)
-    }
-
-    /**
-     * Updates the current coordinate of this world entity.
-     * @param level the current absolute level of this world entity.
-     * @param fineX the absolute fine x coordinate of this world entity. This coordinate is effectively
-     * absolute coordinate * 128.
-     * @param fineY the fine y coordinate (or the height) of this world entity. This value
-     * should be in range of 0..1023. Note that as of revision 226, this property is overwritten by the
-     * ground height and has no impact on the perceived height of the world entity.
-     * @param fineZ the absolute fine z coordinate of this world entity. This coordinate is effectively
-     * absolute coordinate * 128.
-     * @param teleport whether to jump the worldentity to the desired coordinate.
-     */
-    @Throws(IllegalArgumentException::class)
-    @Deprecated(
-        "Deprecated as fineY is no longer utilized by the client.",
-        replaceWith = ReplaceWith("updateCoord(level, fineX, fineZ, teleport)"),
-    )
-    public fun updateCoord(
-        level: Int,
-        fineX: Int,
-        fineY: Int,
-        fineZ: Int,
-        teleport: Boolean,
-    ) {
         checkCommunicationThread()
-        val coordFine = CoordFine(fineX, fineY, fineZ)
+        val coordFine = CoordFine(fineX, 0, fineZ)
         val coordGrid = coordFine.toCoordGrid(level)
         this.zoneIndexStorage.move(this.index, currentCoordGrid, coordGrid)
         this.currentCoordFine = coordFine
