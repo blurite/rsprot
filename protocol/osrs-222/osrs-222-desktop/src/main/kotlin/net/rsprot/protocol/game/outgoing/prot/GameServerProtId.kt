@@ -26,7 +26,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDLIST = 22
     const val MESSAGE_PRIVATE = 23
     const val RESET_ANIMS = 24
-    const val UPDATE_ZONE_PARTIAL_ENCLOSED = 25
+    const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 25
     const val LOC_ANIM_SPECIFIC = 26
     const val OBJ_COUNT_V2 = 27
     const val LOGOUT = 28

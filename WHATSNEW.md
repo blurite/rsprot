@@ -212,7 +212,7 @@ in client.
   currently playing animation of a worldentity at runtime.
 
 #### Removals
-- The following server prots have been removed (These packets can now only be sent as part of UPDATE_ZONE_PARTIAL_ENCLOSED):
+- The following server prots have been removed (These packets can now only be sent as part of UPDATE_ZONE_PARTIAL_ENCLOSED_V2):
 	- OBJ_ADD_V3
 	- OBJ_DEL_V3
 	- OBJ_COUNT_V2
@@ -285,7 +285,7 @@ Below is a list of additions to __server__ prots.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
   Unlike every other packet, this one does not come with a ServerProt instance,
-  and can only be transmitted through UPDATE_ZONE_PARTIAL_ENCLOSED.
+  and can only be transmitted through UPDATE_ZONE_PARTIAL_ENCLOSED_V2.
 - A new extended info block for NPC_INFO - face angle. The old face coord
   variant is still available for the time being, but is likely going to be removed
   in the future. The new face angle variant works nearly the same as for players,

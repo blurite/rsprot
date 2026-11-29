@@ -180,7 +180,7 @@ public class Session<R>(
                 )
             }
             if (message is MapProjAnimV5) {
-                throw IllegalArgumentException("MapProjAnimV5 can only be sent as part of UpdateZonePartialEnclosed.")
+                throw IllegalArgumentException("MapProjAnimV5 can only be sent as part of UpdateZonePartialEnclosedV2.")
             }
         }
         val categoryId = category.id

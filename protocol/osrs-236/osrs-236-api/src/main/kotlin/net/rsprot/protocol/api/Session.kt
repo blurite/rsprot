@@ -211,7 +211,7 @@ public class Session<R>(
         ) {
             throw IllegalArgumentException(
                 "${message.javaClass.simpleName} can only be sent as " +
-                    "part of UpdateZonePartialEnclosed.",
+                    "part of UpdateZonePartialEnclosedV2.",
             )
         }
     }
