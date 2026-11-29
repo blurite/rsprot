@@ -87,7 +87,7 @@ internal object GameClientProtId {
     const val SEND_PING_REPLY = 83
     const val OPPLAYER8 = 84
     const val EVENT_MOUSE_CLICK = 85
-    const val OPLOC1 = 86
+    const val OPLOC1_V1 = 86
     const val IF_BUTTON7 = 87
     const val CLIENT_CHEAT = 88
     const val OPPLAYER1 = 89

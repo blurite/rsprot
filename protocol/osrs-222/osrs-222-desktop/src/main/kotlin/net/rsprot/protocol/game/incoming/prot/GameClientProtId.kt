@@ -86,7 +86,7 @@ internal object GameClientProtId {
     const val OPLOCT = 82
     const val NO_TIMEOUT = 83
     const val UPDATE_PLAYER_MODEL = 84
-    const val OPLOC1 = 85
+    const val OPLOC1_V1 = 85
     const val IF_BUTTONT = 86
     const val SEND_SNAPSHOT = 87
     const val EVENT_KEYBOARD = 88

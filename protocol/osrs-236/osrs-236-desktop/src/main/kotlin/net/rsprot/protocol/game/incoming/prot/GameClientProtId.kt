@@ -24,7 +24,7 @@ internal object GameClientProtId {
     const val IF_SCRIPT_TRIGGER = 20
     const val OPOBJU = 21
     const val OPNPC1 = 22
-    const val OPLOC1 = 23
+    const val OPLOC1_V1 = 23
     const val MESSAGE_PRIVATE = 24
     const val OPLOC2 = 25
     const val OPOBJT = 26

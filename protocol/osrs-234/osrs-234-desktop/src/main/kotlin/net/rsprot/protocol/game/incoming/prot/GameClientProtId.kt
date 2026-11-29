@@ -65,7 +65,7 @@ internal object GameClientProtId {
     const val OPPLAYER4 = 61
     const val IGNORELIST_DEL = 62
     const val IGNORELIST_ADD = 63
-    const val OPLOC1 = 64
+    const val OPLOC1_V1 = 64
     const val IF_BUTTON = 65
     const val EVENT_MOUSE_MOVE = 66
     const val OPLOC5 = 67

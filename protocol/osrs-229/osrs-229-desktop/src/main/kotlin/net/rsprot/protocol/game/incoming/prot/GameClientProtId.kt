@@ -5,7 +5,7 @@ internal object GameClientProtId {
     const val OPOBJU = 1
     const val OPPLAYERT = 2
     const val RESUME_P_OBJDIALOG = 3
-    const val OPLOC1 = 4
+    const val OPLOC1_V1 = 4
     const val IF_BUTTON1 = 5
     const val SEND_PING_REPLY = 6
     const val OPOBJ1 = 7

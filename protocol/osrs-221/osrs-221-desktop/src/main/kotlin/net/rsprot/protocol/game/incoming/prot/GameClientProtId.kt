@@ -76,7 +76,7 @@ internal object GameClientProtId {
     const val OPPLAYERT = 72
     const val OPPLAYER8 = 73
     const val EXAMINE_OBJ_V2 = 74
-    const val OPLOC1 = 75
+    const val OPLOC1_V1 = 75
     const val WINDOW_STATUS = 76
     const val OPPLAYER5 = 77
     const val FRIENDLIST_DEL = 78

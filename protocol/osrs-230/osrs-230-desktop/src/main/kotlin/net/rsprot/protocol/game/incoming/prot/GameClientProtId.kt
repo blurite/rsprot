@@ -15,7 +15,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 11
     const val SOUND_JINGLEEND = 12
     const val CONNECTION_TELEMETRY = 13
-    const val OPLOC1 = 14
+    const val OPLOC1_V1 = 14
     const val FRIENDCHAT_SETRANK = 15
     const val OPPLAYER7 = 16
     const val SEND_PING_REPLY = 17

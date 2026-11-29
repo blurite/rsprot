@@ -48,7 +48,7 @@ internal object GameClientProtId {
     const val OPLOC4 = 44
     const val CLANCHANNEL_FULL_REQUEST = 45
     const val EVENT_APPLET_FOCUS = 46
-    const val OPLOC1 = 47
+    const val OPLOC1_V1 = 47
     const val UPDATE_PLAYER_MODEL_V2 = 48
     const val OPPLAYER5 = 49
     const val WINDOW_STATUS = 50

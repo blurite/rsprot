@@ -2,19 +2,19 @@ package net.rsprot.protocol.game.incoming.codec.locs
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
-import net.rsprot.protocol.game.incoming.locs.OpLoc
+import net.rsprot.protocol.game.incoming.locs.OpLocV1
 import net.rsprot.protocol.game.incoming.prot.GameClientProt
 import net.rsprot.protocol.message.codec.MessageDecoder
 
-public class OpLoc5Decoder : MessageDecoder<OpLoc> {
+public class OpLoc5Decoder : MessageDecoder<OpLocV1> {
     override val prot: ClientProt = GameClientProt.OPLOC5
 
-    override fun decode(buffer: JagByteBuf): OpLoc {
+    override fun decode(buffer: JagByteBuf): OpLocV1 {
         val x = buffer.g2()
         val controlKey = buffer.g1Alt1() == 1
         val z = buffer.g2Alt2()
         val id = buffer.g2Alt2()
-        return OpLoc(
+        return OpLocV1(
             id,
             x,
             z,
