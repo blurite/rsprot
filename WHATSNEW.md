@@ -277,7 +277,7 @@ Below is a list of additions to __server__ prots.
   giving finer precision to servers.
 - IF_SETEVENTS_V2 - a new variant of IF_SETEVENTS_V1, supporting up to 32 ifbuttons,
   up from the previous 10.
-- IF_RESYNC_V2 - a new variant of IF_RESYNC that adds support for the expanded
+- IF_RESYNC_V2 - a new variant of IF_RESYNC_V1 that adds support for the expanded
   ifbuttons, just like IF_SETEVENTS_V2
 - MAP_PROJANIM_V5 - a new variant of the regular MAP_PROJANIM_V4, supporting
   the end as an absolute coordinate, not relative to the start, allowing
