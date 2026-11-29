@@ -9,7 +9,7 @@ public object OldSchoolZoneProt {
     public const val LOC_DEL: Int = 5
     public const val OBJ_OPFILTER: Int = 6
     public const val SOUND_AREA: Int = 7
-    public const val OBJ_COUNT: Int = 8
+    public const val OBJ_COUNT_V2: Int = 8
     public const val MAP_ANIM: Int = 9
     public const val LOC_MERGE: Int = 10
 }

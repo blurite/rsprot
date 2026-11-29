@@ -215,7 +215,7 @@ in client.
 - The following server prots have been removed (These packets can now only be sent as part of UPDATE_ZONE_PARTIAL_ENCLOSED):
 	- OBJ_ADD_V3
 	- OBJ_DEL
-	- OBJ_COUNT
+	- OBJ_COUNT_V2
 	- OBJ_ENABLED_OPS
 	- OBJ_CUSTOMISE
 	- OBJ_UNCUSTOMISE

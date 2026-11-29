@@ -15,7 +15,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjEnabledOpsEncoder
@@ -134,7 +134,7 @@ public class DesktopUpdateZonePartialEnclosedEncoder : MessageEncoder<UpdateZone
             OBJ_DEL(OldSchoolZoneProt.OBJ_DEL, ObjDelEncoder()),
             MAP_PROJANIM_V1(OldSchoolZoneProt.MAP_PROJANIM_V1, MapProjAnimV1Encoder()),
             OBJ_ADD_V3(OldSchoolZoneProt.OBJ_ADD_V3, ObjAddV3Encoder()),
-            OBJ_COUNT(OldSchoolZoneProt.OBJ_COUNT, ObjCountEncoder()),
+            OBJ_COUNT_V2(OldSchoolZoneProt.OBJ_COUNT_V2, ObjCountV2Encoder()),
             LOC_MERGE(OldSchoolZoneProt.LOC_MERGE, LocMergeEncoder()),
             LOC_ANIM(OldSchoolZoneProt.LOC_ANIM, LocAnimEncoder()),
             MAP_PROJANIM_V2(OldSchoolZoneProt.MAP_PROJANIM_V2, MapProjAnimV2Encoder()),

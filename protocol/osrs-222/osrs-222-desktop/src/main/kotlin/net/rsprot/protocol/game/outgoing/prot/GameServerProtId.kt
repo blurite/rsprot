@@ -28,7 +28,7 @@ internal object GameServerProtId {
     const val RESET_ANIMS = 24
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 25
     const val LOC_ANIM_SPECIFIC = 26
-    const val OBJ_COUNT = 27
+    const val OBJ_COUNT_V2 = 27
     const val LOGOUT = 28
     const val UPDATE_INV_PARTIAL = 29
     const val TRIGGER_ONDIALOGABORT = 30

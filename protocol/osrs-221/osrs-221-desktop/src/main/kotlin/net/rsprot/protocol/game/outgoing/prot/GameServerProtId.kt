@@ -96,7 +96,7 @@ internal object GameServerProtId {
     const val VARP_RESET = 92
     const val MESSAGE_CLANCHANNEL = 93
     const val CAM_SMOOTH_RESET = 94
-    const val OBJ_COUNT = 95
+    const val OBJ_COUNT_V2 = 95
     const val MIDI_SONG = 96
     const val MAP_ANIM_SPECIFIC = 97
     const val MESSAGE_GAME = 98

@@ -15,7 +15,7 @@ import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCustomise
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
@@ -204,7 +204,7 @@ public class Session<R>(
         if (message is MapProjAnimV2 ||
             message is ObjAddV3 ||
             message is ObjDel ||
-            message is ObjCount ||
+            message is ObjCountV2 ||
             message is ObjEnabledOps ||
             message is ObjCustomise ||
             message is ObjUncustomise
