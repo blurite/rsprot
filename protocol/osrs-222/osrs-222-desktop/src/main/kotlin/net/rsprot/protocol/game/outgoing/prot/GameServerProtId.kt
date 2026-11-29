@@ -97,7 +97,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 93
     const val IF_SETANIM = 94
     const val NPC_ANIM_SPECIFIC = 95
-    const val UPDATE_REBOOT_TIMER = 96
+    const val UPDATE_REBOOT_TIMER_V1 = 96
     const val REBUILD_NORMAL_V2 = 97
     const val UPDATE_STAT_V1 = 98
     const val IF_SETMODEL = 99

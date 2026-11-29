@@ -67,7 +67,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.client.ReflectionCheckerEnco
 import net.rsprot.protocol.game.outgoing.codec.misc.client.ResetAnimsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SendPingEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.ServerTickEndEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateSiteSettingsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateUid192Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UrlOpenEncoder
@@ -267,7 +267,7 @@ public object DesktopGameMessageEncoderRepository {
 
                 bind(HintArrowEncoder())
                 bind(ResetAnimsEncoder())
-                bind(UpdateRebootTimerEncoder())
+                bind(UpdateRebootTimerV1Encoder())
                 bind(HeatmapToggleEncoder())
                 bind(MinimapToggleEncoder())
                 bind(ServerTickEndEncoder())

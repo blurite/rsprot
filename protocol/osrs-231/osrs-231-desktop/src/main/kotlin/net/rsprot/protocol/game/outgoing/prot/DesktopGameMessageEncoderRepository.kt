@@ -77,7 +77,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.client.ServerTickEndEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SetHeatmapEnabledEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SetInteractionModeEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SiteSettingsEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateUid192Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UrlOpenEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsEncoder
@@ -288,7 +288,7 @@ public object DesktopGameMessageEncoderRepository {
 
                 bind(HintArrowEncoder())
                 bind(ResetAnimsEncoder())
-                bind(UpdateRebootTimerEncoder())
+                bind(UpdateRebootTimerV1Encoder())
                 bind(SetHeatmapEnabledEncoder())
                 bind(MinimapToggleEncoder())
                 bind(ServerTickEndEncoder())
