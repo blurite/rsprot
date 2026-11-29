@@ -7,7 +7,7 @@ import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.cipher.StreamCipher
 import net.rsprot.protocol.ServerProt
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV3Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
@@ -15,10 +15,8 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjDelV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjEnabledOpsEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjUncustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosedV2
@@ -29,7 +27,7 @@ import net.rsprot.protocol.message.codec.MessageEncoder
 import net.rsprot.protocol.message.codec.UpdateZonePartialEnclosedCache
 import kotlin.math.min
 
-public class DesktopUpdateZonePartialEnclosedV2Encoder : MessageEncoder<UpdateZonePartialEnclosedV2> {
+public class UpdateZonePartialEnclosedV2Encoder : MessageEncoder<UpdateZonePartialEnclosedV2> {
     override val prot: ServerProt = GameServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED_V2
 
     override fun encode(
@@ -37,10 +35,9 @@ public class DesktopUpdateZonePartialEnclosedV2Encoder : MessageEncoder<UpdateZo
         buffer: JagByteBuf,
         message: UpdateZonePartialEnclosedV2,
     ) {
-        buffer.p1Alt3(message.zoneX)
-        buffer.p1Alt2(message.zoneZ)
-        buffer.p1(message.level)
-        // Special handling in our Netty encoder for the payload
+        buffer.p1(message.zoneZ)
+        buffer.p1Alt2(message.zoneX)
+        buffer.p1Alt1(message.level)
         // buffer.buffer.writeBytes(
         //     message.payload,
         //     message.payload.readerIndex(),
@@ -126,19 +123,50 @@ public class DesktopUpdateZonePartialEnclosedV2Encoder : MessageEncoder<UpdateZo
             private val protId: Int,
             val encoder: ZoneProtEncoder<*>,
         ) {
-            OBJ_DEL_V3(OldSchoolZoneProt.OBJ_DEL_V3, ObjDelV3Encoder()),
-            OBJ_UNCUSTOMISE(OldSchoolZoneProt.OBJ_UNCUSTOMISE, ObjUncustomiseEncoder()),
-            OBJ_CUSTOMISE(OldSchoolZoneProt.OBJ_CUSTOMISE, ObjCustomiseEncoder()),
-            LOC_DEL(OldSchoolZoneProt.LOC_DEL, LocDelEncoder()),
-            LOC_ADD_CHANGE_V3(OldSchoolZoneProt.LOC_ADD_CHANGE_V3, LocAddChangeV3Encoder()),
-            OBJ_ENABLED_OPS(OldSchoolZoneProt.OBJ_ENABLED_OPS, ObjEnabledOpsEncoder()),
-            OBJ_ADD_V3(OldSchoolZoneProt.OBJ_ADD_V3, ObjAddV3Encoder()),
-            MAP_PROJANIM_V4(OldSchoolZoneProt.MAP_PROJANIM_V4, MapProjAnimV4Encoder()),
-            OBJ_COUNT_V2(OldSchoolZoneProt.OBJ_COUNT_V2, ObjCountV2Encoder()),
-            LOC_ANIM(OldSchoolZoneProt.LOC_ANIM, LocAnimEncoder()),
-            SOUND_AREA_V2(OldSchoolZoneProt.SOUND_AREA_V2, SoundAreaV2Encoder()),
-            MAP_ANIM(OldSchoolZoneProt.MAP_ANIM, MapAnimEncoder()),
-            LOC_MERGE(OldSchoolZoneProt.LOC_MERGE, LocMergeEncoder()),
+            LOC_ADD_CHANGE_V2(
+                OldSchoolZoneProt.LOC_ADD_CHANGE_V2,
+                LocAddChangeV2Encoder(),
+            ),
+            OBJ_ADD_V3(
+                OldSchoolZoneProt.OBJ_ADD_V3,
+                ObjAddV3Encoder(),
+            ),
+            LOC_DEL(
+                OldSchoolZoneProt.LOC_DEL,
+                LocDelEncoder(),
+            ),
+            SOUND_AREA_V2(
+                OldSchoolZoneProt.SOUND_AREA_V2,
+                SoundAreaV2Encoder(),
+            ),
+            OBJ_ENABLED_OPS(
+                OldSchoolZoneProt.OBJ_ENABLED_OPS,
+                ObjEnabledOpsEncoder(),
+            ),
+            MAP_ANIM(
+                OldSchoolZoneProt.MAP_ANIM,
+                MapAnimEncoder(),
+            ),
+            LOC_MERGE(
+                OldSchoolZoneProt.LOC_MERGE,
+                LocMergeEncoder(),
+            ),
+            MAP_PROJANIM_V4(
+                OldSchoolZoneProt.MAP_PROJANIM_V4,
+                MapProjAnimV4Encoder(),
+            ),
+            OBJ_COUNT_V2(
+                OldSchoolZoneProt.OBJ_COUNT_V2,
+                ObjCountV2Encoder(),
+            ),
+            OBJ_DEL_V3(
+                OldSchoolZoneProt.OBJ_DEL_V3,
+                ObjDelV3Encoder(),
+            ),
+            LOC_ANIM(
+                OldSchoolZoneProt.LOC_ANIM,
+                LocAnimEncoder(),
+            ),
             ;
 
             companion object {

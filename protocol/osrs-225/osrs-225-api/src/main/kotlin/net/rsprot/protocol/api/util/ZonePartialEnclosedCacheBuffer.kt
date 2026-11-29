@@ -5,7 +5,7 @@ import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import io.netty.buffer.PooledByteBufAllocator
 import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.codec.zone.header.DesktopUpdateZonePartialEnclosedV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.message.ZoneProt
 import net.rsprot.protocol.message.codec.UpdateZonePartialEnclosedCache
@@ -178,7 +178,7 @@ public class ZonePartialEnclosedCacheBuffer
 
             internal fun createEncoderMap(): ClientTypeMap<UpdateZonePartialEnclosedCache> {
                 val list = mutableListOf<Pair<OldSchoolClientType, UpdateZonePartialEnclosedCache>>()
-                list += OldSchoolClientType.DESKTOP to DesktopUpdateZonePartialEnclosedV2Encoder
+                list += OldSchoolClientType.DESKTOP to UpdateZonePartialEnclosedV2Encoder
                 return ClientTypeMap
                     .of(OldSchoolClientType.COUNT, list)
             }

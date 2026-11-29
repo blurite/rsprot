@@ -26,7 +26,7 @@ import net.rsprot.protocol.api.util.asCompletableFuture
 import net.rsprot.protocol.client.ClientType
 import net.rsprot.protocol.common.RSProtConstants
 import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.codec.zone.header.DesktopUpdateZonePartialEnclosedV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
@@ -222,7 +222,7 @@ public class NetworkService<R>
         private fun initializeUpdateZonePartialEnclosedCacheClientMap(): ClientTypeMap<UpdateZonePartialEnclosedCache> {
             val list = mutableListOf<Pair<ClientType, UpdateZonePartialEnclosedCache>>()
             if (OldSchoolClientType.DESKTOP in clientTypes) {
-                list += OldSchoolClientType.DESKTOP to DesktopUpdateZonePartialEnclosedV2Encoder
+                list += OldSchoolClientType.DESKTOP to UpdateZonePartialEnclosedV2Encoder
             }
             return ClientTypeMap.of(OldSchoolClientType.COUNT, list)
         }
