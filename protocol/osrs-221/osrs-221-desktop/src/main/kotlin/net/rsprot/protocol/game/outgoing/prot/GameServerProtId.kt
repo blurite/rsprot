@@ -35,7 +35,7 @@ internal object GameServerProtId {
     const val CAM_SHAKE = 31
     const val IF_SETCOLOUR = 32
     const val MIDI_SONG_V1 = 33
-    const val CAM_ROTATETO_COORDINATE = 34
+    const val CAM_ROTATETO_COORDINATE_V1 = 34
     const val PLAYER_INFO_V2 = 35
     const val HISCORE_REPLY = 36
     const val CLANSETTINGS_FULL = 37

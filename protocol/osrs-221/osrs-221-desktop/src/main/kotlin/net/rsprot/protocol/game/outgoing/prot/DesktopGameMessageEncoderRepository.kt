@@ -10,7 +10,7 @@ import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEasedCircularEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamResetEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamShakeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSmoothResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.OculusSyncEncoder
@@ -215,7 +215,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamMoveToCyclesV1Encoder())
                 bind(CamMoveToEasedCircularEncoder())
                 bind(CamLookAtV1Encoder())
-                bind(CamRotateToCoordinateEncoder())
+                bind(CamRotateToCoordinateV1Encoder())
                 bind(CamLookAtEasedAngleRelativeEncoder())
                 bind(CamLookAtEasedAngleAbsoluteEncoder())
                 bind(CamModeEncoder())

@@ -19,7 +19,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * @property easing the camera easing function, allowing for finer
  * control over the way it moves from the start coordinate to the end.
  */
-public class CamRotateToCoordinate private constructor(
+public class CamRotateToCoordinateV1 private constructor(
     private val destinationCoordInBuildArea: CoordInBuildArea,
     private val _height: UShort,
     private val _cycles: UShort,
@@ -55,7 +55,7 @@ public class CamRotateToCoordinate private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as CamRotateToCoordinate
+        other as CamRotateToCoordinateV1
 
         if (destinationCoordInBuildArea != other.destinationCoordInBuildArea) return false
         if (_height != other._height) return false
@@ -74,7 +74,7 @@ public class CamRotateToCoordinate private constructor(
     }
 
     override fun toString(): String =
-        "CamRotateToCoordinate(" +
+        "CamRotateToCoordinateV1(" +
             "destinationXInBuildArea=$destinationXInBuildArea, " +
             "destinationZInBuildArea=$destinationZInBuildArea, " +
             "height=$height, " +

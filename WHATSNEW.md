@@ -67,7 +67,7 @@ zero on Java.
 > 1.0.0-ALPHA-20260624.\
 > These packets are:\
 > PlayerAnimSpecific → AnimSpecific\
-> CamLookAtEasedCoord → CamRotateToCoordinate\
+> CamLookAtEasedCoord → CamRotateToCoordinateV1\
 > IfCrmViewClick → IfCrmViewOp\
 > OculusLeave → ExitFreecam
 
