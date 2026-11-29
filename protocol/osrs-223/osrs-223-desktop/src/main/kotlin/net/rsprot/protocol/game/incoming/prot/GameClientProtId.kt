@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 24
     const val DETECT_MODIFIED_CLIENT = 25
     const val IF_BUTTON2 = 26
-    const val OPOBJ2 = 27
+    const val OPOBJ2_V1 = 27
     const val OPOBJU = 28
     const val IF_BUTTON1 = 29
     const val IF_CRMVIEW_OP = 30

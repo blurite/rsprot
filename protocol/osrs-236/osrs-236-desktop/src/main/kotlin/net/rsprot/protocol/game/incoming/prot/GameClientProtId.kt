@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val CONNECTION_TELEMETRY = 62
     const val OPNPC3_V1 = 63
     const val OPPLAYER5 = 64
-    const val OPOBJ2 = 65
+    const val OPOBJ2_V1 = 65
     const val OPPLAYER2 = 66
     const val OPNPC4_V1 = 67
     const val CLIENT_CHEAT = 68

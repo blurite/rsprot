@@ -10,7 +10,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_MOVE = 6
     const val OPPLAYERU = 7
     const val OPPLAYERT_V2 = 8
-    const val OPOBJ2 = 9
+    const val OPOBJ2_V1 = 9
     const val OPLOC1_V1 = 10
     const val OPHELD6 = 11
     const val REFLECTION_CHECK_REPLY = 12

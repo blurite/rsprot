@@ -64,7 +64,7 @@ internal object GameClientProtId {
     const val OPNPC5_V1 = 60
     const val EVENT_NATIVE_MOUSE_MOVE = 61
     const val RESUME_PAUSEBUTTON = 62
-    const val OPOBJ2 = 63
+    const val OPOBJ2_V1 = 63
     const val CLICKWORLDMAP = 64
     const val OPPLAYER3 = 65
     const val FRIENDCHAT_KICK = 66

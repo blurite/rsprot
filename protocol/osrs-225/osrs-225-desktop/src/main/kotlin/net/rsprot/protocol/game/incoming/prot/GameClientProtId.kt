@@ -78,7 +78,7 @@ internal object GameClientProtId {
     const val IGNORELIST_ADD = 74
     const val RESUME_P_STRINGDIALOG = 75
     const val SET_CHATFILTERSETTINGS = 76
-    const val OPOBJ2 = 77
+    const val OPOBJ2_V1 = 77
     const val CLANSETTINGS_FULL_REQUEST = 78
     const val OPPLAYER3 = 79
     const val CLIENT_CHEAT = 80

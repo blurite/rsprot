@@ -96,7 +96,7 @@ internal object GameClientProtId {
     const val EXAMINE_OBJ_V2 = 92
     const val MESSAGE_PRIVATE = 93
     const val OPPLAYERT_V2 = 94
-    const val OPOBJ2 = 95
+    const val OPOBJ2_V1 = 95
     const val CLANCHANNEL_FULL_REQUEST = 96
     const val EVENT_KEYBOARD = 97
     const val UPDATE_PLAYER_MODEL = 98

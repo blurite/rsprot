@@ -61,7 +61,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 57
     const val RESUME_PAUSEBUTTON = 58
     const val SET_CHATFILTERSETTINGS = 59
-    const val OPOBJ2 = 60
+    const val OPOBJ2_V1 = 60
     const val IF_BUTTON10 = 61
     const val EVENT_KEYBOARD = 62
     const val FRIENDCHAT_KICK = 63

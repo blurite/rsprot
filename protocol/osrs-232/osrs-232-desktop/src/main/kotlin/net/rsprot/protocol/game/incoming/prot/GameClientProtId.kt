@@ -32,7 +32,7 @@ internal object GameClientProtId {
     const val OPLOC1_V1 = 28
     const val OPLOC2_V1 = 29
     const val CLANCHANNEL_KICKUSER = 30
-    const val OPOBJ2 = 31
+    const val OPOBJ2_V1 = 31
     const val EXAMINE_LOC_V1 = 32
     const val EVENT_NATIVE_MOUSE_CLICK = 33
     const val OPPLAYER4 = 34

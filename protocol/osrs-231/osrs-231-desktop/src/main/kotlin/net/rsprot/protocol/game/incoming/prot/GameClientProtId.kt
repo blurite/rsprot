@@ -74,7 +74,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_JOIN_LEAVE = 70
     const val MOVE_MINIMAPCLICK = 71
     const val OPNPC2_V1 = 72
-    const val OPOBJ2 = 73
+    const val OPOBJ2_V1 = 73
     const val SET_CHATFILTERSETTINGS = 74
     const val IGNORELIST_ADD = 75
     const val NO_TIMEOUT = 76
