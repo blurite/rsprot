@@ -111,7 +111,7 @@ public enum class GameServerProt(
     CAM_LOOKAT_EASED_ANGLE_RELATIVE(GameServerProtId.CAM_LOOKAT_EASED_ANGLE_RELATIVE, 7),
     CAM_LOOKAT_EASED_ANGLE_ABSOLUTE(GameServerProtId.CAM_LOOKAT_EASED_ANGLE_ABSOLUTE, 7),
     CAM_MODE(GameServerProtId.CAM_MODE, 1),
-    CAM_TARGET(GameServerProtId.CAM_TARGET, 3),
+    CAM_TARGET_V1(GameServerProtId.CAM_TARGET_V1, 3),
     OCULUS_SYNC(GameServerProtId.OCULUS_SYNC, 4),
 
     // Inventory packets

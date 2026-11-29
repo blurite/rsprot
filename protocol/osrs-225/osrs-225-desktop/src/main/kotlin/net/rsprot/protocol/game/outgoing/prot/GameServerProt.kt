@@ -123,8 +123,8 @@ public enum class GameServerProt(
     CAM_ROTATEBY(GameServerProtId.CAM_ROTATEBY, 7),
     CAM_ROTATETO(GameServerProtId.CAM_ROTATETO, 7),
     CAM_MODE(GameServerProtId.CAM_MODE, 1),
-    CAM_TARGET(GameServerProtId.CAM_TARGET, 5),
-    CAM_TARGET_OLD(GameServerProtId.CAM_TARGET_OLD, 3),
+    CAM_TARGET_V2(GameServerProtId.CAM_TARGET_V2, 5),
+    CAM_TARGET_V1(GameServerProtId.CAM_TARGET_V1, 3),
     OCULUS_SYNC(GameServerProtId.OCULUS_SYNC, 4),
 
     // Inventory packets

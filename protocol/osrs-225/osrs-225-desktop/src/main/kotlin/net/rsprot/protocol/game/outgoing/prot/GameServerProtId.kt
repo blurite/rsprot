@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 34
     const val CAM_ROTATETO_COORDINATE = 35
     const val IF_RESYNC = 36
-    const val CAM_TARGET_OLD = 37
+    const val CAM_TARGET_V1 = 37
     const val IF_SETPLAYERHEAD = 38
     const val OBJ_ENABLED_OPS = 39
     const val REBUILD_NORMAL_V2 = 40
@@ -126,7 +126,7 @@ internal object GameServerProtId {
     const val LOGOUT_TRANSFER = 122
     const val MAP_PROJANIM_V4 = 123
     const val MIDI_SONG_OLD = 124
-    const val CAM_TARGET = 125
+    const val CAM_TARGET_V2 = 125
     const val SET_NPC_UPDATE_ORIGIN = 126
     const val UPDATE_UID192 = 127
     const val CLEAR_ENTITIES = 128

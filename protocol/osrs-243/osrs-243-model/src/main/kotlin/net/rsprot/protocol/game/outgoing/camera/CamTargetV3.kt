@@ -2,20 +2,15 @@ package net.rsprot.protocol.game.outgoing.camera
 
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
+import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.message.OutgoingGameMessage
 
 /**
  * Camera target packet is used to attach to camera on another entity in the scene.
  * If the entity by the specified index cannot be found in the client, the camera
  * will always be focused back on the local player.
- * Furthermore, depth buffering (z-buffer) will be enabled if the [WorldEntityTarget] type
- * is used. Other types will use the traditional priority system.
  * @property type the camera target type to focus on.
  */
-@Deprecated(
-    "Deprecated. Use CamTargetV4.",
-    replaceWith = ReplaceWith("CamTargetV4"),
-)
 public class CamTargetV3(
     public val type: CamTargetType,
 ) : OutgoingGameMessage {
@@ -41,20 +36,15 @@ public class CamTargetV3(
     public sealed interface CamTargetType
 
     /**
-     * Camera target type for players. This will focus the camera on a player on a specific world entity.
-     * If the player by the specified [targetIndex] cannot be found, the camera will be set back on
-     * local player.
-     * @property targetIndex the index of the player who to set the camera on.
+     * Camera target type for players. This will focus the camera on the player with the
+     * specified index.
+     * @property index the index of the player who to set the camera on.
      */
     public class PlayerCamTarget(
-        public val worldEntityIndex: Int,
-        public val targetIndex: Int,
+        public val index: Int,
     ) : CamTargetType {
         init {
-            require(worldEntityIndex == -1 || worldEntityIndex in 0..<2048) {
-                "World entity index must be -1, or in range of 0..<2048"
-            }
-            require(targetIndex in 0..<2048) {
+            require(index in 0..<2048) {
                 "Index must be in range of 0..<2048"
             }
         }
@@ -65,41 +55,31 @@ public class CamTargetV3(
 
             other as PlayerCamTarget
 
-            if (worldEntityIndex != other.worldEntityIndex) return false
-            if (targetIndex != other.targetIndex) return false
+            if (index != other.index) return false
 
             return true
         }
 
         override fun hashCode(): Int {
-            var result = worldEntityIndex
-            result = 31 * result + targetIndex
-            return result
+            return index
         }
 
         override fun toString(): String {
             return "PlayerCamTarget(" +
-                "worldEntityIndex=$worldEntityIndex, " +
-                "targetIndex=$targetIndex" +
+                "index=$index" +
                 ")"
         }
     }
 
     /**
-     * Camera target type for NPCs. This will focus the camera on a specific NPC on a specific worldentity.
-     * If the NPC by the specified [targetIndex] cannot be found, the camera will be set back on
-     * local player.
-     * @property targetIndex the index of the NPC who to set the camera on.
+     * Camera target type for NPCs. This will focus the camera on the NPC with the specified index.
+     * @property index the index of the NPC who to set the camera on.
      */
     public class NpcCamTarget(
-        public val worldEntityIndex: Int,
-        public val targetIndex: Int,
+        public val index: Int,
     ) : CamTargetType {
         init {
-            require(worldEntityIndex == -1 || worldEntityIndex in 0..<2048) {
-                "World entity index must be -1, or in range of 0..<2048"
-            }
-            require(targetIndex in 0..<65536) {
+            require(index in 0..<65536) {
                 "Index must be in range of 0..<65536"
             }
         }
@@ -110,38 +90,31 @@ public class CamTargetV3(
 
             other as NpcCamTarget
 
-            if (worldEntityIndex != other.worldEntityIndex) return false
-            if (targetIndex != other.targetIndex) return false
+            if (index != other.index) return false
 
             return true
         }
 
         override fun hashCode(): Int {
-            var result = worldEntityIndex
-            result = 31 * result + targetIndex
-            return result
+            return index
         }
 
         override fun toString(): String {
             return "NpcCamTarget(" +
-                "worldEntityIndex=$worldEntityIndex, " +
-                "targetIndex=$targetIndex" +
+                "index=$index" +
                 ")"
         }
     }
 
     /**
-     * Camera target type for world entities. This will focus the camera on a specific world entity.
-     * If the world entity by the specified [targetIndex] cannot be found, the camera will be set back on
-     * local player.
-     * Additionally, depth buffering (z-buffer) will be enabled when this type of camera target is used.
-     * @property targetIndex the index of the world entity who to set the camera on.
+     * Camera target type for world entities. This will focus the camera on the specified worldentity.
+     * @property index the index of the world entity who to set the camera on.
      */
     public class WorldEntityTarget(
-        public val targetIndex: Int,
+        public val index: Int,
     ) : CamTargetType {
         init {
-            require(targetIndex in 0..<2048) {
+            require(index in 0..<2048) {
                 "World entity target index must be in range of 0..<2048"
             }
         }
@@ -152,15 +125,60 @@ public class CamTargetV3(
 
             other as WorldEntityTarget
 
-            return targetIndex == other.targetIndex
+            return index == other.index
         }
 
         override fun hashCode(): Int {
-            return targetIndex
+            return index
         }
 
         override fun toString(): String {
-            return "WorldEntityTarget(targetIndex=$targetIndex)"
+            return "WorldEntityTarget(index=$index)"
+        }
+    }
+
+    /**
+     * Camera type for CoordGrid targets, allowing the camera to be pointed at the center of
+     * a specific coordinate.
+     * @property coordGrid the coordinate to point at.
+     */
+    public class CoordGridTarget(
+        public val coordGrid: CoordGrid,
+    ) : CamTargetType {
+        public constructor(
+            level: Int,
+            x: Int,
+            z: Int,
+        ) : this(
+            CoordGrid(level, x, z),
+        )
+
+        public val level: Int
+            get() = coordGrid.level
+        public val x: Int
+            get() = coordGrid.x
+        public val z: Int
+            get() = coordGrid.z
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (javaClass != other?.javaClass) return false
+
+            other as CoordGridTarget
+
+            return coordGrid == other.coordGrid
+        }
+
+        override fun hashCode(): Int {
+            return coordGrid.hashCode()
+        }
+
+        override fun toString(): String {
+            return "CoordGridTarget(" +
+                "level=$level, " +
+                "x=$x, " +
+                "z=$z" +
+                ")"
         }
     }
 }

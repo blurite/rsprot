@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 124
     const val SET_NPC_UPDATE_ORIGIN = 125
     const val MESSAGE_GAME = 126
-    const val CAM_TARGET = 127
+    const val CAM_TARGET_V1 = 127
     const val CLEAR_ENTITIES = 128
     const val SET_ACTIVE_WORLD_V1 = 129
 }

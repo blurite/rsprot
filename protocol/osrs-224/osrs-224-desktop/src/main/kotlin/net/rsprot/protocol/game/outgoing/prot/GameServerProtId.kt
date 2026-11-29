@@ -44,7 +44,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDLIST = 40
     const val UPDATE_STAT = 41
     const val UPDATE_STAT_OLD = 42
-    const val CAM_TARGET_OLD = 43
+    const val CAM_TARGET_V1 = 43
     const val MESSAGE_FRIENDCHANNEL = 44
     const val VARP_SYNC = 45
     const val CLANSETTINGS_DELTA = 46
@@ -77,7 +77,7 @@ internal object GameServerProtId {
     const val VARCLAN_ENABLE = 73
     const val MIDI_SONG_OLD = 74
     const val ANIM_SPECIFIC = 75
-    const val CAM_TARGET = 76
+    const val CAM_TARGET_V2 = 76
     const val MINIMAP_TOGGLE = 77
     const val SET_PLAYER_OP = 78
     const val RESET_ANIMS = 79

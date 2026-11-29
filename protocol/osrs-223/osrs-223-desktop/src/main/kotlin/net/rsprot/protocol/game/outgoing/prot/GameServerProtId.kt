@@ -126,9 +126,9 @@ internal object GameServerProtId {
     const val IF_SETHIDE = 122
     const val CAM_MOVETO_ARC = 123
     const val VARCLAN_ENABLE = 124
-    const val CAM_TARGET = 125
+    const val CAM_TARGET_V2 = 125
     const val HINT_ARROW = 126
-    const val CAM_TARGET_OLD = 127
+    const val CAM_TARGET_V1 = 127
     const val CLEAR_ENTITIES = 128
     const val HIDENPCOPS = 129
     const val SET_ACTIVE_WORLD_V1 = 130

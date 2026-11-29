@@ -123,7 +123,7 @@ with regular sound effects.
 - CAM_UNLOCK packet. Uncaps the pitch min and max values of the camera.
 - CAM_SKYBOX packet. Sets a skybox model at 0,0 coordinate. Currently only
 works on native - java has not fully been wired up.
-- CAM_TARGET_V4 packet. No longer takes world entity id with every type,
+- CAM_TARGET_V3 packet. No longer takes world entity id with every type,
 the client simply infers it based on context. Additionally now supports a
 coordinate target.
 
@@ -448,8 +448,7 @@ Not many changes occurred in revision 223 - four new packets were introduced,
 one of which is an updated variant of an older one.
 
 #### Deprecations
-CAM_TARGET_OLD has been deprecated. This class was previously called CAM_TARGET,
-but Jagex has introduced a new variant of this that supports passing in the
+CAM_TARGET_V1 has been deprecated in favour of CAM_TARGET_V2, which supports passing in the
 index of the player to focus on when on a world entity. Previously, you could
 only focus on a world entity itself.
 
@@ -473,7 +472,7 @@ As such, quite significant changes were done to player and NPC info packets.
 A total of 6 new packets were introduced with revision 222, in the server to
 client direction. No other changes were performed to other packets in either
 direction.
-- CAM_TARGET: This packet can be used to focus the camera on any player,
+- CAM_TARGET_V1: This packet can be used to focus the camera on any player,
   NPC or world entity in the root world. It will only work on entities which
   are visible to the local player, and will fall back to the local player
   in the root world if the respective entity cannot be found.

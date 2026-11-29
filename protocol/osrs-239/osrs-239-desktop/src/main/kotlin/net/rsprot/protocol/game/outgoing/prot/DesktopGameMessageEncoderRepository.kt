@@ -20,8 +20,8 @@ import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamShakeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSkyboxEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSmoothResetEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV3Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamUnlockEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.OculusSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.ClanChannelDeltaEncoder
@@ -258,8 +258,8 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamRotateByEncoder())
                 bind(CamRotateToEncoder())
                 bind(CamModeEncoder())
+                bind(CamTargetV2Encoder())
                 bind(CamTargetV3Encoder())
-                bind(CamTargetV4Encoder())
                 bind(OculusSyncEncoder())
                 bind(CamUnlockEncoder())
                 bind(CamSkyboxEncoder())
