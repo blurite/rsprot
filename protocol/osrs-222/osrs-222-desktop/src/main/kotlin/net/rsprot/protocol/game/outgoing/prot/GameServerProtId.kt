@@ -106,7 +106,7 @@ internal object GameServerProtId {
     const val NPC_INFO_LARGE_V4 = 102
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 103
     const val VARP_LARGE = 104
-    const val SET_MAP_FLAG = 105
+    const val SET_MAP_FLAG_V1 = 105
     const val SEND_PING = 106
     const val IF_SETPLAYERMODEL_BODYTYPE = 107
     const val OBJ_DEL_V3 = 108

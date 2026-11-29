@@ -81,7 +81,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsEnc
 import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsPrivateChatEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.MessageGameEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.RunClientScriptEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetPlayerOpEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
@@ -270,7 +270,7 @@ public object DesktopGameMessageEncoderRepository {
 
                 bind(UpdateRunWeightEncoder())
                 bind(UpdateRunEnergyV2Encoder())
-                bind(SetMapFlagEncoder())
+                bind(SetMapFlagV1Encoder())
                 bind(SetPlayerOpEncoder())
                 bind(UpdateStatV2Encoder())
                 bind(UpdateStatV1Encoder())

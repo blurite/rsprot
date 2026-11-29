@@ -46,7 +46,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_WITHSECONDARY = 42
     const val IF_SETPLAYERMODEL_BODYTYPE = 43
     const val IF_INITIALSTATE = 44
-    const val SET_MAP_FLAG = 45
+    const val SET_MAP_FLAG_V1 = 45
     const val MIDI_SONG_STOP = 46
     const val NPC_INFO_SMALL_V4 = 47
     const val CAM_MOVETO_V1 = 48
