@@ -99,7 +99,7 @@ internal object GameServerProtId {
     const val OBJ_ENABLED_OPS = 95
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 96
     const val CAM_SHAKE = 97
-    const val IF_SETMODEL = 98
+    const val IF_SETMODEL_V1 = 98
     const val IF_SETANIM = 99
     const val REBUILD_REGION_V1 = 100
     const val UPDATE_RUNENERGY_V2 = 101

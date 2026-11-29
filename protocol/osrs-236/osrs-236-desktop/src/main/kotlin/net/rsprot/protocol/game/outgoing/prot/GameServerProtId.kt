@@ -6,7 +6,7 @@ internal object GameServerProtId {
     const val OCULUS_SYNC = 2
     const val NPC_HEADICON_SPECIFIC = 3
     const val CAM_SHAKE = 4
-    const val IF_SETMODEL = 5
+    const val IF_SETMODEL_V1 = 5
     const val MAP_ANIM = 6
     const val IF_SETOBJECT = 7
     const val UPDATE_REBOOT_TIMER_V2 = 8

@@ -125,7 +125,7 @@ internal object GameServerProtId {
     const val NPC_INFO_LARGE_V5 = 121
     const val SITE_SETTINGS = 122
     const val VARP_LARGE = 123
-    const val IF_SETMODEL = 124
+    const val IF_SETMODEL_V1 = 124
     const val CAM_MOVETO_ARC_V1 = 125
     const val MIDI_SONG_V2 = 126
     const val IF_SETROTATESPEED = 127

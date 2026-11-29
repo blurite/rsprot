@@ -64,7 +64,7 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 60
     const val IF_SETPLAYERHEAD = 61
     const val UPDATE_UID192 = 62
-    const val IF_SETMODEL = 63
+    const val IF_SETMODEL_V1 = 63
     const val MIDI_SWAP = 64
     const val SITE_SETTINGS = 65
     const val MAP_PROJANIM_V4 = 66

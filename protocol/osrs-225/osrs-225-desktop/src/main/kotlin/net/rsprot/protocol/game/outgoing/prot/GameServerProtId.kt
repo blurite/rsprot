@@ -91,7 +91,7 @@ internal object GameServerProtId {
     const val IF_SETPOSITION = 87
     const val VARCLAN_DISABLE = 88
     const val IF_SETPLAYERMODEL_SELF = 89
-    const val IF_SETMODEL = 90
+    const val IF_SETMODEL_V1 = 90
     const val IF_SETSCROLLPOS = 91
     const val CLANCHANNEL_FULL = 92
     const val CLANCHANNEL_DELTA = 93

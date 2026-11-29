@@ -22,7 +22,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE_ECHO = 18
     const val IF_SETANIM = 19
     const val NPC_HEADICON_SPECIFIC = 20
-    const val IF_SETMODEL = 21
+    const val IF_SETMODEL_V1 = 21
     const val MESSAGE_CLANCHANNEL = 22
     const val SET_NPC_UPDATE_ORIGIN = 23
     const val UPDATE_UID192 = 24

@@ -71,7 +71,7 @@ internal object GameServerProtId {
     const val MIDI_JINGLE = 67
     const val FRIENDLIST_LOADED = 68
     const val SEND_PING = 69
-    const val IF_SETMODEL = 70
+    const val IF_SETMODEL_V1 = 70
     const val SITE_SETTINGS = 71
     const val SET_HEATMAP_ENABLED = 72
     const val OBJ_ADD_V3 = 73

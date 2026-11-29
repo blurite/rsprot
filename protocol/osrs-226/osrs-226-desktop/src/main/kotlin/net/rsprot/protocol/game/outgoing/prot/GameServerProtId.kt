@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val MIDI_JINGLE = 56
     const val IF_SETHIDE = 57
     const val IF_SETCOLOUR = 58
-    const val IF_SETMODEL = 59
+    const val IF_SETMODEL_V1 = 59
     const val CAM_SHAKE = 60
     const val UPDATE_UID192 = 61
     const val RESET_ANIMS = 62

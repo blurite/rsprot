@@ -55,7 +55,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BASECOLOUR = 51
     const val IF_CLEARINV = 52
     const val IF_SETTEXT = 53
-    const val IF_SETMODEL = 54
+    const val IF_SETMODEL_V1 = 54
     const val LOC_ADD_CHANGE_V3 = 55
     const val IF_SETPOSITION = 56
     const val NPC_ANIM_SPECIFIC = 57

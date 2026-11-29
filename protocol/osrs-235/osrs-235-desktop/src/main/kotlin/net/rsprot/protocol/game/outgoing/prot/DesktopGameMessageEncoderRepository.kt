@@ -38,7 +38,7 @@ import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetColourEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetEventsV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetHideEncoder
-import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelEncoder
+import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadActiveEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetObjectEncoder
@@ -168,7 +168,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfSetNpcHeadEncoder())
                 bind(IfSetNpcHeadActiveEncoder())
                 bind(IfSetPlayerHeadEncoder())
-                bind(IfSetModelEncoder())
+                bind(IfSetModelV1Encoder())
                 bind(IfSetPlayerModelBaseColourEncoder())
                 bind(IfSetPlayerModelBodyTypeEncoder())
                 bind(IfSetPlayerModelObjEncoder())

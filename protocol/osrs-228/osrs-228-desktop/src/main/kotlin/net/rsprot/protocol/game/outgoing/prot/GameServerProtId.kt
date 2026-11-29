@@ -35,7 +35,7 @@ internal object GameServerProtId {
     const val REBUILD_REGION_V1 = 31
     const val IF_CLEARINV = 32
     const val SEND_PING = 33
-    const val IF_SETMODEL = 34
+    const val IF_SETMODEL_V1 = 34
     const val MIDI_SONG_WITHSECONDARY = 35
     const val LOGOUT_TRANSFER = 36
     const val URL_OPEN = 37

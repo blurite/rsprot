@@ -65,7 +65,7 @@ internal object GameServerProtId {
     const val IF_SETROTATESPEED = 61
     const val IF_SETPLAYERMODEL_SELF = 62
     const val LOC_ANIM_SPECIFIC = 63
-    const val IF_SETMODEL = 64
+    const val IF_SETMODEL_V1 = 64
     const val CAM_RESET = 65
     const val URL_OPEN = 66
     const val CAM_MOVETO_V1 = 67

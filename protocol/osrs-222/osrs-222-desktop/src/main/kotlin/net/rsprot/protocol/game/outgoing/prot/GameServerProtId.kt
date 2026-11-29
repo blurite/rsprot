@@ -100,7 +100,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER_V1 = 96
     const val REBUILD_NORMAL_V2 = 97
     const val UPDATE_STAT_V1 = 98
-    const val IF_SETMODEL = 99
+    const val IF_SETMODEL_V1 = 99
     const val CLANSETTINGS_FULL = 100
     const val CAM_SHAKE = 101
     const val NPC_INFO_LARGE_V4 = 102

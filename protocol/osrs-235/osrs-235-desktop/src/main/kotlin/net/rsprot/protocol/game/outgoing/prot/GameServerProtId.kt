@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val NPC_INFO_SMALL_V5 = 56
     const val IF_CLOSESUB = 57
     const val UPDATE_STOCKMARKET_SLOT = 58
-    const val IF_SETMODEL = 59
+    const val IF_SETMODEL_V1 = 59
     const val RESET_INTERACTION_MODE = 60
     const val IF_SETROTATESPEED = 61
     const val UNKNOWN_STRING = 62

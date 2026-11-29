@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE_ECHO = 109
     const val FRIENDLIST_LOADED = 110
     const val IF_SETANIM = 111
-    const val IF_SETMODEL = 112
+    const val IF_SETMODEL_V1 = 112
     const val MESSAGE_CLANCHANNEL_SYSTEM = 113
     const val MIDI_SONG_STOP = 114
     const val NPC_INFO_SMALL_V5 = 115
