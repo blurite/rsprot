@@ -44,7 +44,7 @@ internal object GameClientProtId {
     const val EXIT_FREECAM = 40
     const val EVENT_NATIVE_MOUSE_CLICK = 41
     const val EVENT_CAMERA_POSITION = 42
-    const val OPLOCU = 43
+    const val OPLOCU_V1 = 43
     const val EVENT_MOUSE_MOVE = 44
     const val SET_CHATFILTERSETTINGS = 45
     const val IF_BUTTON7 = 46

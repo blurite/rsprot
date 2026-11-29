@@ -52,7 +52,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_KICKUSER = 48
     const val IF_BUTTOND = 49
     const val CLOSE_MODAL = 50
-    const val OPLOCU = 51
+    const val OPLOCU_V1 = 51
     const val EVENT_APPLET_FOCUS = 52
     const val MAP_BUILD_COMPLETE = 53
     const val OPLOC3_V1 = 54
