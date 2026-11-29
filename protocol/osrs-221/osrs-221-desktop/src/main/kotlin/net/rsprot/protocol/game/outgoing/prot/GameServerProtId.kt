@@ -7,7 +7,7 @@ internal object GameServerProtId {
     const val MIDI_SWAP = 3
     const val UPDATE_TRADINGPOST = 4
     const val REFLECTION_CHECKER = 5
-    const val UPDATE_ZONE_FULL_FOLLOWS = 6
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 6
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 7
     const val IF_SETEVENTS = 8
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 9

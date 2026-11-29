@@ -80,7 +80,7 @@ internal object GameServerProtId {
     const val FRIENDLIST_LOADED = 76
     const val IF_OPENSUB = 77
     const val CAM_MOVETO_EASED_CIRCULAR = 78
-    const val UPDATE_ZONE_FULL_FOLLOWS = 79
+    const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 79
     const val LOC_MERGE = 80
     const val MIDI_SONG = 81
     const val IF_SETPLAYERMODEL_SELF = 82

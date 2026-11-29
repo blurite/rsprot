@@ -105,7 +105,7 @@ if (!rootNpcInfoEmpty) {
 
 // At this stage, you should submit all the zone packets from your server.
 // The active world is already set to the root world, so it is just a matter
-// of sending packets like UpdateZoneFullFollows, UpdateZonePartialEnclosedV2
+// of sending packets like UpdateZoneFullFollowsV2, UpdateZonePartialEnclosedV2
 // and so on.
 buildAreaManager.sendRootZoneUpdates(rootPackets.activeLevel)
 
