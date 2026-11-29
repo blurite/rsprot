@@ -11,7 +11,7 @@
 #### Additions
 - SET_WEBSITE_TOKEN: Sets a token for name changes in the future.
 - All OPLOC* packets now have a new variant that reads 3 bytes for id.
-- LOC_ADD_CHANGE_V3 which uses 3 bytes for id.
+- LOC_ADD_CHANGE_V4 which uses 3 bytes for id.
 
 ### Revision 241
 
@@ -319,7 +319,7 @@ Revision 229 brings the following changes:
    which it discards.
 
 #### Removals
-1. LOC_ADD_CHANGE_V1: Removed as revision 228 introduced the V2 variant
+1. LOC_ADD_CHANGE_V2: Removed as revision 228 introduced the V3 variant
    which has been in use since then.
 2. WORLDENTITY_INFO_V3: Removed since V4 has been in use starting with
    revision 227.
@@ -337,7 +337,7 @@ new server packet. This revision does not delete any other packets, or
 change almost anything else in the client, even outside of networking.
 
 #### Additions
-1. LOC_ADD_CHANGE_V2: A new variant of LOC_ADD_CHANGE that has support for
+1. LOC_ADD_CHANGE_V3: A new variant of LOC_ADD_CHANGE_V2 that has support for
    server-provided minimenu ops. An example of this would be "Cut-down" on trees,
    allowing the server to change that to something completely dynamic.
    OldSchool RuneScape is no longer using the older packet, even if no option

@@ -1,7 +1,7 @@
 package net.rsprot.protocol.internal.game.outgoing.codec.zone.payload
 
 public object OldSchoolZoneProt {
-    public const val LOC_ADD_CHANGE: Int = 0
+    public const val LOC_ADD_CHANGE_V2: Int = 0
     public const val LOC_DEL: Int = 1
     public const val LOC_ANIM: Int = 2
     public const val LOC_MERGE: Int = 3

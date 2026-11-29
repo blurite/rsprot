@@ -124,7 +124,7 @@ import net.rsprot.protocol.game.outgoing.codec.worldentity.WorldEntityInfoV5Enco
 import net.rsprot.protocol.game.outgoing.codec.zone.header.DesktopUpdateZonePartialEnclosedEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZoneFullFollowsEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialFollowsEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
@@ -186,7 +186,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(UpdateZonePartialFollowsEncoder())
                 bind(DesktopUpdateZonePartialEnclosedEncoder())
 
-                bind(LocAddChangeV2Encoder())
+                bind(LocAddChangeV3Encoder())
                 bind(LocDelEncoder())
                 bind(LocAnimEncoder())
                 bind(LocMergeEncoder())

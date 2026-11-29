@@ -39,11 +39,11 @@ public class ZonePartialEnclosedCacheBuffer
          * buffer as its value.
          *
          * The [pendingTickProtList] parameter should be a list of zone prot events that occurred during the _current world
-         * cycle_. It **should not** include prots from previous cycles, such as `LocAddChange` and `ObjAddV3` from previously
+         * cycle_. It **should not** include prots from previous cycles, such as `LocAddChangeV2` and `ObjAddV3` from previously
          * spawned locs or objs, respectively.
          *
          * Zone partial enclosed can include the following, when applicable:
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAddChange]
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAnim]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.LocDel]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.LocMerge]

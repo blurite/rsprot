@@ -52,7 +52,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 48
     const val LOGOUT_WITHREASON = 49
     const val VARP_SMALL = 50
-    const val LOC_ADD_CHANGE = 51
+    const val LOC_ADD_CHANGE_V2 = 51
     const val CLANSETTINGS_DELTA = 52
     const val REBUILD_WORLDENTITY = 53
     const val LOGOUT_TRANSFER = 54

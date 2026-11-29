@@ -89,7 +89,7 @@ internal object GameServerProtId {
     const val HEATMAP_TOGGLE = 85
     const val ANIM_SPECIFIC = 86
     const val CAM_LOOKAT = 87
-    const val LOC_ADD_CHANGE = 88
+    const val LOC_ADD_CHANGE_V2 = 88
     const val VARCLAN_DISABLE = 89
     const val IF_MOVESUB = 90
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 91

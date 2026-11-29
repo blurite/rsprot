@@ -1,7 +1,7 @@
 package net.rsprot.protocol.internal.game.outgoing.codec.zone.payload
 
 public object OldSchoolZoneProt {
-    public const val LOC_ADD_CHANGE_V2: Int = 0
+    public const val LOC_ADD_CHANGE_V3: Int = 0
     public const val LOC_DEL: Int = 1
     public const val LOC_ANIM: Int = 2
     public const val LOC_MERGE: Int = 3
@@ -16,5 +16,5 @@ public object OldSchoolZoneProt {
     public const val MAP_PROJANIM_V2: Int = 12
     public const val SCRIPTEDPROJ_ADD: Int = 13
     public const val SCRIPTEDPROJ_CHANGE: Int = 14
-    public const val LOC_ADD_CHANGE_V3: Int = 15
+    public const val LOC_ADD_CHANGE_V4: Int = 15
 }
