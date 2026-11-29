@@ -275,7 +275,7 @@ Below is a list of additions to __server__ prots.
   meaning the packet is no longer limited to within a single world.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
-- IF_SETEVENTS_V2 - a new variant of IF_SETEVENTS, supporting up to 32 ifbuttons,
+- IF_SETEVENTS_V2 - a new variant of IF_SETEVENTS_V1, supporting up to 32 ifbuttons,
   up from the previous 10.
 - IF_RESYNC_V2 - a new variant of IF_RESYNC that adds support for the expanded
   ifbuttons, just like IF_SETEVENTS_V2

@@ -9,7 +9,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 5
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 6
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 7
-    const val IF_SETEVENTS = 8
+    const val IF_SETEVENTS_V1 = 8
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 9
     const val REBUILD_REGION_V1 = 10
     const val SEND_PING = 11

@@ -138,7 +138,7 @@ public class IfResync private constructor(
     }
 
     /**
-     * Interface events compress the IF_SETEVENTS packet's payload
+     * Interface events compress the IF_SETEVENTS_V1 packet's payload
      * into a helper class.
      * @property interfaceId the interface id on which to set the events
      * @property componentId the component on that interface to set the events on

@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_PARTIAL = 29
     const val TRIGGER_ONDIALOGABORT = 30
     const val MAP_ANIM = 31
-    const val IF_SETEVENTS = 32
+    const val IF_SETEVENTS_V1 = 32
     const val OBJ_OPFILTER = 33
     const val MAP_ANIM_SPECIFIC = 34
     const val IF_SETANGLE = 35
