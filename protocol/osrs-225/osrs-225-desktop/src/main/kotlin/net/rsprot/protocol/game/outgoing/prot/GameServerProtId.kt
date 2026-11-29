@@ -9,7 +9,7 @@ internal object GameServerProtId {
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 5
     const val IF_SETNPCHEAD_ACTIVE = 6
     const val LOC_ANIM = 7
-    const val UPDATE_STAT = 8
+    const val UPDATE_STAT_V2 = 8
     const val CAM_SHAKE = 9
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 11
@@ -114,7 +114,7 @@ internal object GameServerProtId {
     const val CAM_MOVETO_ARC = 110
     const val NPC_ANIM_SPECIFIC = 111
     const val SEND_PING = 112
-    const val UPDATE_STAT_OLD = 113
+    const val UPDATE_STAT_V1 = 113
     const val NPC_HEADICON_SPECIFIC = 114
     const val CLANSETTINGS_DELTA = 115
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 116

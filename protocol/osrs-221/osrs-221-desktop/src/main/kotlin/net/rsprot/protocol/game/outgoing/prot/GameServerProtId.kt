@@ -103,7 +103,7 @@ internal object GameServerProtId {
     const val LOGOUT_WITHREASON = 99
     const val SOUND_AREA_V2 = 100
     const val UPDATE_FRIENDLIST = 101
-    const val UPDATE_STAT_OLD = 102
+    const val UPDATE_STAT_V1 = 102
     const val MINIMAP_TOGGLE = 103
     const val CHAT_FILTER_SETTINGS = 104
     const val NPC_ANIM_SPECIFIC = 105
@@ -124,5 +124,5 @@ internal object GameServerProtId {
     const val UPDATE_IGNORELIST = 120
     const val MIDI_JINGLE = 121
     const val VARCLAN = 122
-    const val UPDATE_STAT = 123
+    const val UPDATE_STAT_V2 = 123
 }

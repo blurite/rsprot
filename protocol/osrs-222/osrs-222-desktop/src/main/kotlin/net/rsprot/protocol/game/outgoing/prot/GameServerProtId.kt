@@ -21,7 +21,7 @@ internal object GameServerProtId {
     const val IF_OPENTOP = 17
     const val MESSAGE_PRIVATE_ECHO = 18
     const val OCULUS_SYNC = 19
-    const val UPDATE_STAT = 20
+    const val UPDATE_STAT_V2 = 20
     const val MESSAGE_CLANCHANNEL_SYSTEM = 21
     const val UPDATE_FRIENDLIST = 22
     const val MESSAGE_PRIVATE = 23
@@ -99,7 +99,7 @@ internal object GameServerProtId {
     const val NPC_ANIM_SPECIFIC = 95
     const val UPDATE_REBOOT_TIMER = 96
     const val REBUILD_NORMAL_V2 = 97
-    const val UPDATE_STAT_OLD = 98
+    const val UPDATE_STAT_V1 = 98
     const val IF_SETMODEL = 99
     const val CLANSETTINGS_FULL = 100
     const val CAM_SHAKE = 101
