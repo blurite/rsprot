@@ -32,7 +32,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT = 28
     const val OPOBJ4 = 29
     const val IF_BUTTON4 = 30
-    const val OPNPC4 = 31
+    const val OPNPC4_V1 = 31
     const val CLANSETTINGS_FULL_REQUEST = 32
     const val IF_BUTTON2 = 33
     const val FRIENDCHAT_KICK = 34

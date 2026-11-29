@@ -40,7 +40,7 @@ internal object GameClientProtId {
     const val SEND_SNAPSHOT = 36
     const val OPNPC1_V1 = 37
     const val RESUME_P_NAMEDIALOG = 38
-    const val OPNPC4 = 39
+    const val OPNPC4_V1 = 39
     const val OPLOC4_V1 = 40
     const val OPPLAYER3 = 41
     const val EVENT_NATIVE_MOUSE_CLICK = 42

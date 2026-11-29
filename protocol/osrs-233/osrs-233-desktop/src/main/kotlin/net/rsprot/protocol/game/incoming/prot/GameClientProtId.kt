@@ -26,7 +26,7 @@ internal object GameClientProtId {
     const val OPOBJT_V2 = 22
     const val OPPLAYERU = 23
     const val IF_BUTTONT = 24
-    const val OPNPC4 = 25
+    const val OPNPC4_V1 = 25
     const val MESSAGE_PUBLIC = 26
     const val OPWORLDENTITY1 = 27
     const val WINDOW_STATUS = 28

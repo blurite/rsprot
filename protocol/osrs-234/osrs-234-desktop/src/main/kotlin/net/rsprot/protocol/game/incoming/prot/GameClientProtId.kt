@@ -26,7 +26,7 @@ internal object GameClientProtId {
     const val OPOBJ3 = 22
     const val CLANSETTINGS_FULL_REQUEST = 23
     const val EVENT_NATIVE_MOUSE_CLICK = 24
-    const val OPNPC4 = 25
+    const val OPNPC4_V1 = 25
     const val OPNPCU = 26
     const val CONNECTION_TELEMETRY = 27
     const val CLICKWORLDMAP = 28

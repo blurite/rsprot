@@ -9,7 +9,7 @@ internal object GameClientProtId {
     const val FRIENDLIST_ADD = 5
     const val MOVE_MINIMAPCLICK = 6
     const val SEND_SNAPSHOT = 7
-    const val OPNPC4 = 8
+    const val OPNPC4_V1 = 8
     const val DETECT_MODIFIED_CLIENT = 9
     const val SET_CHATFILTERSETTINGS = 10
     const val SEND_PING_REPLY = 11

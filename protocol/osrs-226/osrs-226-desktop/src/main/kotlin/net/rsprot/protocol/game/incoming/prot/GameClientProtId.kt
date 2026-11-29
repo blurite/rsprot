@@ -99,7 +99,7 @@ internal object GameClientProtId {
     const val OPLOC2_V1 = 95
     const val IF_CRMVIEW_OP = 96
     const val CLANSETTINGS_FULL_REQUEST = 97
-    const val OPNPC4 = 98
+    const val OPNPC4_V1 = 98
     const val OPNPCU = 99
     const val OPOBJ3 = 100
 }

@@ -73,7 +73,7 @@ internal object GameClientProtId {
     const val IF_BUTTON1 = 69
     const val FRIENDCHAT_KICK = 70
     const val IF_BUTTON = 71
-    const val OPNPC4 = 72
+    const val OPNPC4_V1 = 72
     const val CLOSE_MODAL = 73
     const val IGNORELIST_ADD = 74
     const val OPHELD6 = 75

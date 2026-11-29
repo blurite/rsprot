@@ -68,7 +68,7 @@ internal object GameClientProtId {
     const val OPPLAYER5 = 64
     const val OPOBJ2 = 65
     const val OPPLAYER2 = 66
-    const val OPNPC4 = 67
+    const val OPNPC4_V1 = 67
     const val CLIENT_CHEAT = 68
     const val FRIENDLIST_ADD = 69
     const val OPNPC2_V1 = 70

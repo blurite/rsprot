@@ -13,7 +13,7 @@ internal object GameClientProtId {
     const val OPPLAYER4 = 9
     const val RESUME_P_NAMEDIALOG = 10
     const val IF_BUTTONT = 11
-    const val OPNPC4 = 12
+    const val OPNPC4_V1 = 12
     const val CLOSE_MODAL = 13
     const val IF_BUTTOND = 14
     const val CLANCHANNEL_FULL_REQUEST = 15

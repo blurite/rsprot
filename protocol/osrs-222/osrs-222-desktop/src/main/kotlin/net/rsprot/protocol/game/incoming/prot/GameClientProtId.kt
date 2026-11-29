@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val TELEPORT = 62
     const val IF_BUTTON1 = 63
     const val HISCORE_REQUEST = 64
-    const val OPNPC4 = 65
+    const val OPNPC4_V1 = 65
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 66
     const val OPNPC6 = 67
     const val EVENT_MOUSE_CLICK = 68

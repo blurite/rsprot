@@ -21,7 +21,7 @@ internal object GameClientProtId {
     const val OPNPC6 = 17
     const val IF_BUTTON = 18
     const val EXAMINE_OBJ_V2 = 19
-    const val OPNPC4 = 20
+    const val OPNPC4_V1 = 20
     const val IF_BUTTON6 = 21
     const val SEND_PING_REPLY = 22
     const val IF_BUTTON8 = 23

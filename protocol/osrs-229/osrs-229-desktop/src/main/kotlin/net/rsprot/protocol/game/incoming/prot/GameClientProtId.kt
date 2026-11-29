@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val EVENT_KEYBOARD = 62
     const val FRIENDCHAT_KICK = 63
     const val CLICKWORLDMAP = 64
-    const val OPNPC4 = 65
+    const val OPNPC4_V1 = 65
     const val OPNPCT_V2 = 66
     const val MOVE_GAMECLICK = 67
     const val EXAMINE_LOC_V1 = 68

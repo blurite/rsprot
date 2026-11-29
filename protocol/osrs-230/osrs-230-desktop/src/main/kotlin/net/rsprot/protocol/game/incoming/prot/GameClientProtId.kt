@@ -54,7 +54,7 @@ internal object GameClientProtId {
     const val SEND_SNAPSHOT = 50
     const val OPPLAYER8 = 51
     const val CLANCHANNEL_FULL_REQUEST = 52
-    const val OPNPC4 = 53
+    const val OPNPC4_V1 = 53
     const val MAP_BUILD_COMPLETE = 54
     const val MOVE_MINIMAPCLICK = 55
     const val RESUME_P_NAMEDIALOG = 56
