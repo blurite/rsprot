@@ -106,7 +106,7 @@ internal object GameServerProtId {
     const val IF_SETEVENTS = 102
     const val HINT_ARROW = 103
     const val OCULUS_SYNC = 104
-    const val NPC_INFO_SMALL = 105
+    const val NPC_INFO_SMALL_V4 = 105
     const val IF_OPENSUB = 106
     const val MIDI_SONG = 107
     const val UPDATE_IGNORELIST = 108

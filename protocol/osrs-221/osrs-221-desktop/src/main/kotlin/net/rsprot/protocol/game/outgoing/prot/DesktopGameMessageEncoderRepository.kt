@@ -85,7 +85,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatOldEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeEncoder
-import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallEncoder
+import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.FriendListLoadedEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEchoEncoder
@@ -197,7 +197,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(PlayerSpotAnimSpecificEncoder())
 
                 bind(PlayerInfoEncoder())
-                bind(NpcInfoSmallEncoder())
+                bind(NpcInfoSmallV4Encoder())
                 bind(NpcInfoLargeEncoder())
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)

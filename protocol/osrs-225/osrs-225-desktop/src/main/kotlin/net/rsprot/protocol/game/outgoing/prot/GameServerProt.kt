@@ -85,7 +85,7 @@ public enum class GameServerProt(
 
     // Info packets
     PLAYER_INFO(GameServerProtId.PLAYER_INFO, Prot.VAR_SHORT),
-    NPC_INFO_SMALL(GameServerProtId.NPC_INFO_SMALL, Prot.VAR_SHORT),
+    NPC_INFO_SMALL_V4(GameServerProtId.NPC_INFO_SMALL_V4, Prot.VAR_SHORT),
     NPC_INFO_LARGE(GameServerProtId.NPC_INFO_LARGE, Prot.VAR_SHORT),
     SET_NPC_UPDATE_ORIGIN(GameServerProtId.SET_NPC_UPDATE_ORIGIN, 2),
 

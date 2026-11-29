@@ -91,7 +91,7 @@ internal object GameServerProtId {
     const val IF_SETNPCHEAD_ACTIVE = 87
     const val UPDATE_STOCKMARKET_SLOT = 88
     const val MIDI_SONG_WITHSECONDARY = 89
-    const val NPC_INFO_SMALL = 90
+    const val NPC_INFO_SMALL_V4 = 90
     const val IF_SETPOSITION = 91
     const val IF_CLOSESUB = 92
     const val IF_SETPLAYERHEAD = 93

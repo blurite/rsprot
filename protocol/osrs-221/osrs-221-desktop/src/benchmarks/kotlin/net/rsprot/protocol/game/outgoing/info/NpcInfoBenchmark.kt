@@ -14,7 +14,7 @@ import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfo
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoLarge
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
-import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoSmall
+import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoSmallV4
 import net.rsprot.protocol.game.outgoing.info.util.BuildArea
 import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
 import net.rsprot.protocol.internal.client.ClientTypeMap
@@ -122,7 +122,7 @@ class NpcInfoBenchmark {
         for (i in 1..2046) {
             val info = protocol[i]
             when (val packet = info.toPacket()) {
-                is NpcInfoSmall -> packet.release()
+                is NpcInfoSmallV4 -> packet.release()
                 is NpcInfoLarge -> packet.release()
                 else -> throw IllegalStateException("Unknown packet type: $packet")
             }

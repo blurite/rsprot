@@ -614,7 +614,7 @@ public class NpcInfo internal constructor(
                 if (this.viewDistance > MAX_SMALL_PACKET_DISTANCE) {
                     NpcInfoLarge(backingBuffer(details.worldId))
                 } else {
-                    NpcInfoSmall(backingBuffer(details.worldId))
+                    NpcInfoSmallV4(backingBuffer(details.worldId))
                 }
         }
     }

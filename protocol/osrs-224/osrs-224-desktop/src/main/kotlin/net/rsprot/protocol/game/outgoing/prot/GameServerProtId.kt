@@ -95,7 +95,7 @@ internal object GameServerProtId {
     const val SET_MAP_FLAG = 91
     const val IF_SETPLAYERMODEL_BASECOLOUR = 92
     const val CLANCHANNEL_FULL = 93
-    const val NPC_INFO_SMALL = 94
+    const val NPC_INFO_SMALL_V4 = 94
     const val UPDATE_TRADINGPOST = 95
     const val NPC_INFO_LARGE = 96
     const val IF_SETSCROLLPOS = 97

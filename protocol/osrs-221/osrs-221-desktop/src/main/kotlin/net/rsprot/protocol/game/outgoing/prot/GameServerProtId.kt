@@ -48,7 +48,7 @@ internal object GameServerProtId {
     const val IF_INITIALSTATE = 44
     const val SET_MAP_FLAG = 45
     const val MIDI_SONG_STOP = 46
-    const val NPC_INFO_SMALL = 47
+    const val NPC_INFO_SMALL_V4 = 47
     const val CAM_MOVETO = 48
     const val LOC_DEL = 49
     const val NPC_HEADICON_SPECIFIC = 50
