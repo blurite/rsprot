@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.outgoing.prot
 
 import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.ProtRepository
-import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamModeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArc
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesEncoder
@@ -236,7 +236,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamMoveToV1Encoder())
                 bind(CamMoveToCyclesEncoder())
                 bind(CamMoveToArc())
-                bind(CamLookAtEncoder())
+                bind(CamLookAtV1Encoder())
                 bind(CamRotateToCoordinateEncoder())
                 bind(CamRotateByEncoder())
                 bind(CamRotateToEncoder())

@@ -1,7 +1,7 @@
 package net.rsprot.protocol.game.outgoing.prot
 
 internal object GameServerProtId {
-    const val CAM_LOOKAT = 0
+    const val CAM_LOOKAT_V1 = 0
     const val IF_CLEARINV = 1
     const val PROJANIM_SPECIFIC_V2 = 2
     const val MESSAGE_FRIENDCHANNEL = 3

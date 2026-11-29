@@ -4,7 +4,7 @@ import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.ProtRepository
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleAbsoluteEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleRelativeEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamModeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEasedCircularEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEasedEncoder
@@ -214,7 +214,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamMoveToV1Encoder())
                 bind(CamMoveToEasedEncoder())
                 bind(CamMoveToEasedCircularEncoder())
-                bind(CamLookAtEncoder())
+                bind(CamLookAtV1Encoder())
                 bind(CamRotateToCoordinateEncoder())
                 bind(CamLookAtEasedAngleRelativeEncoder())
                 bind(CamLookAtEasedAngleAbsoluteEncoder())
