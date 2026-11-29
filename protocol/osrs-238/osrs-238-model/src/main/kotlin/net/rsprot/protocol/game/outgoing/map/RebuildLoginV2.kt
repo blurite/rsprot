@@ -89,7 +89,7 @@ public class RebuildLoginV2 private constructor(
             ")"
 
     private companion object {
-        private const val REBUILD_NORMAL_MAXIMUM_SIZE: Int = 6
+        private const val REBUILD_NORMAL_V2_MAXIMUM_SIZE: Int = 6
         private const val PLAYER_INFO_BLOCK_SIZE = ((30 + (2046 * 18)) + Byte.SIZE_BITS - 1) ushr 3
 
         /**
@@ -99,7 +99,7 @@ public class RebuildLoginV2 private constructor(
          */
         private fun initializePlayerInfo(playerInfo: PlayerInfo): ByteBuf {
             val allocator = playerInfo.allocator
-            val buffer = allocator.buffer(PLAYER_INFO_BLOCK_SIZE + REBUILD_NORMAL_MAXIMUM_SIZE)
+            val buffer = allocator.buffer(PLAYER_INFO_BLOCK_SIZE + REBUILD_NORMAL_V2_MAXIMUM_SIZE)
             playerInfo.handleAbsolutePlayerPositions(buffer)
             return buffer
         }

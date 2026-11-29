@@ -57,7 +57,7 @@ import net.rsprot.protocol.game.outgoing.codec.inv.UpdateInvStopTransmitEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalEncoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideLocOpsEncoder
@@ -138,7 +138,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjEnabledOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjUncustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
 import net.rsprot.protocol.game.outgoing.map.RebuildLogin
-import net.rsprot.protocol.game.outgoing.map.RebuildNormal
+import net.rsprot.protocol.game.outgoing.map.RebuildNormalV2
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepository
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepositoryBuilder
 
@@ -219,7 +219,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(SetActiveWorldEncoder())
                 bind(WorldEntityInfoV4Encoder())
 
-                bindWithAlts(RebuildNormalEncoder(), RebuildLogin::class.java, RebuildNormal::class.java)
+                bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
                 bind(RebuildRegionEncoder())
                 bind(RebuildWorldEntityV2Encoder())
 

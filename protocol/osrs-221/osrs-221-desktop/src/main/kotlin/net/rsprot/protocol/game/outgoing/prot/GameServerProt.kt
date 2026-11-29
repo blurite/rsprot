@@ -83,7 +83,7 @@ public enum class GameServerProt(
     NPC_INFO_LARGE(GameServerProtId.NPC_INFO_LARGE, Prot.VAR_SHORT),
 
     // Map packets
-    REBUILD_NORMAL(GameServerProtId.REBUILD_NORMAL, Prot.VAR_SHORT),
+    REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),
     REBUILD_REGION(GameServerProtId.REBUILD_REGION, Prot.VAR_SHORT),
 
     // Varp packets

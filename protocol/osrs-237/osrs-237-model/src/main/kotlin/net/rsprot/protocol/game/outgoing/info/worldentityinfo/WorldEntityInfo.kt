@@ -139,7 +139,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
      * @param buildArea the build area in which everything is rendered.
      */
     internal fun updateRootBuildArea(buildArea: BuildArea) {

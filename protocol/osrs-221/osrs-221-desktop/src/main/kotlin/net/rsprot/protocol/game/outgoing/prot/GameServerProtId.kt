@@ -55,7 +55,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 51
     const val UPDATE_REBOOT_TIMER = 52
     const val NPC_SPOTANIM_SPECIFIC = 53
-    const val REBUILD_NORMAL = 54
+    const val REBUILD_NORMAL_V2 = 54
     const val UPDATE_INV_PARTIAL = 55
     const val IF_CLOSESUB = 56
     const val IF_SETOBJECT = 57

@@ -133,7 +133,7 @@ extended info for players and NPCs. It now supports more properties,
 and the ability to face a world entity.
 
 #### Removals
-- REBUILD_NORMAL_V1
+- REBUILD_NORMAL_V2
 - REBUILD_REGION_V1
 - IF_SETMODEL_V1
 - ZBUF
@@ -159,7 +159,7 @@ and the ability to face a world entity.
 - OPLOC*_V2 packets, supporting subops.
 - OPNPC*_V2 packets, supporting subops.
 - OPOBJ*_V2 packets, supporting subops.
-- REBUILD_NORMAL_V2 which removes XTEA support.
+- REBUILD_NORMAL_V3 which removes XTEA support.
 - REBUILD_REGION_V2 which removes XTEA support.
 - REBUILD_WORLDENTITY_V4 which removes XTEA support.
 
