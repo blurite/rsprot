@@ -17,7 +17,7 @@ internal object GameServerProtId {
     const val SYNTH_SOUND = 13
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 14
     const val CAM_ROTATETO_COORDINATE = 15
-    const val CAM_MOVETO = 16
+    const val CAM_MOVETO_V1 = 16
     const val IF_OPENTOP = 17
     const val MESSAGE_PRIVATE_ECHO = 18
     const val OCULUS_SYNC = 19
