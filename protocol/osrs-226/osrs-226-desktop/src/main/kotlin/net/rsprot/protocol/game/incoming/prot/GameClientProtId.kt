@@ -17,7 +17,7 @@ internal object GameClientProtId {
     const val IF_BUTTON1 = 13
     const val EXAMINE_OBJ_V2 = 14
     const val OPPLAYER1 = 15
-    const val OPNPC2 = 16
+    const val OPNPC2_V1 = 16
     const val RESUME_P_COUNTDIALOG = 17
     const val IF_BUTTON3 = 18
     const val FRIENDLIST_DEL = 19

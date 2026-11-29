@@ -84,7 +84,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT = 80
     const val DETECT_MODIFIED_CLIENT = 81
     const val CLANCHANNEL_KICKUSER = 82
-    const val OPNPC2 = 83
+    const val OPNPC2_V1 = 83
     const val MAP_BUILD_COMPLETE = 84
     const val OPOBJ4 = 85
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 86

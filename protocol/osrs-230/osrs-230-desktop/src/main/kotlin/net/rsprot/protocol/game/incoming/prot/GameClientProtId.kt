@@ -98,7 +98,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 94
     const val SET_CHATFILTERSETTINGS = 95
     const val MESSAGE_PRIVATE = 96
-    const val OPNPC2 = 97
+    const val OPNPC2_V1 = 97
     const val CLOSE_MODAL = 98
     const val IF_BUTTOND = 99
 }

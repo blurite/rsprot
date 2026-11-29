@@ -36,7 +36,7 @@ internal object GameClientProtId {
     const val OPNPC1_V1 = 32
     const val OPPLAYER7 = 33
     const val EVENT_NATIVE_MOUSE_CLICK = 34
-    const val OPNPC2 = 35
+    const val OPNPC2_V1 = 35
     const val OPOBJ4 = 36
     const val MESSAGE_PUBLIC = 37
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 38

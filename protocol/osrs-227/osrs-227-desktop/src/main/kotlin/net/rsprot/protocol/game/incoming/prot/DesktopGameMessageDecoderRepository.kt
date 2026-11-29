@@ -57,7 +57,7 @@ import net.rsprot.protocol.game.incoming.codec.misc.user.SetChatFilterSettingsDe
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetHeadingDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.TeleportDecoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1V1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2Decoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2V1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc3Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5Decoder
@@ -115,7 +115,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(IfButtonTDecoder())
 
                 bind(OpNpc1V1Decoder())
-                bind(OpNpc2Decoder())
+                bind(OpNpc2V1Decoder())
                 bind(OpNpc3Decoder())
                 bind(OpNpc4Decoder())
                 bind(OpNpc5Decoder())

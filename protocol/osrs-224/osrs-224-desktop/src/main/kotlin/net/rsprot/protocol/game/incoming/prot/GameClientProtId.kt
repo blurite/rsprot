@@ -17,7 +17,7 @@ internal object GameClientProtId {
     const val IF_BUTTON7 = 13
     const val OPPLAYER2 = 14
     const val CONNECTION_TELEMETRY = 15
-    const val OPNPC2 = 16
+    const val OPNPC2_V1 = 16
     const val OPNPC5 = 17
     const val NO_TIMEOUT = 18
     const val EVENT_MOUSE_SCROLL = 19

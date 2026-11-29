@@ -27,7 +27,7 @@ internal object GameClientProtId {
     const val OPNPC1_V1 = 23
     const val MOVE_MINIMAPCLICK = 24
     const val CLIENT_CHEAT = 25
-    const val OPNPC2 = 26
+    const val OPNPC2_V1 = 26
     const val FRIENDLIST_DEL = 27
     const val OPLOC4_V1 = 28
     const val OPPLAYER7 = 29

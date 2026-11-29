@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_JOIN_LEAVE = 2
     const val OPWORLDENTITY2 = 3
     const val OPWORLDENTITY1 = 4
-    const val OPNPC2 = 5
+    const val OPNPC2_V1 = 5
     const val RESUME_P_OBJDIALOG = 6
     const val CLOSE_MODAL = 7
     const val UPDATE_PLAYER_MODEL_V2 = 8

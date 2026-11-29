@@ -42,7 +42,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_MOVE = 38
     const val OPOBJU = 39
     const val CLIENT_CHEAT = 40
-    const val OPNPC2 = 41
+    const val OPNPC2_V1 = 41
     const val OPPLAYER8 = 42
     const val OPPLAYER5 = 43
     const val SET_CHATFILTERSETTINGS = 44

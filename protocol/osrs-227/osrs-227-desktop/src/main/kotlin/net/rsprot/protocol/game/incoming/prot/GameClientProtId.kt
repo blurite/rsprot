@@ -97,7 +97,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_SCROLL = 93
     const val OPNPC5 = 94
     const val TELEPORT = 95
-    const val OPNPC2 = 96
+    const val OPNPC2_V1 = 96
     const val IF_BUTTON5 = 97
     const val SET_HEADING = 98
     const val CONNECTION_TELEMETRY = 99

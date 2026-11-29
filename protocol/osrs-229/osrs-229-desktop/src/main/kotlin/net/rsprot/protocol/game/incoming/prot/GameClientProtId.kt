@@ -25,7 +25,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_MOVE = 21
     const val FRIENDLIST_ADD = 22
     const val OPPLAYER3 = 23
-    const val OPNPC2 = 24
+    const val OPNPC2_V1 = 24
     const val IF_BUTTON5 = 25
     const val RESUME_P_STRINGDIALOG = 26
     const val HISCORE_REQUEST = 27
