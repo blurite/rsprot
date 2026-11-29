@@ -120,7 +120,7 @@ import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.PlayerSpotAnimSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ProjAnimSpecificV4Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ProjAnimSpecificV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpLargeEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSmallEncoder
@@ -192,7 +192,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(MapAnimEncoder())
                 bind(SoundAreaV2Encoder())
 
-                bind(ProjAnimSpecificV4Encoder())
+                bind(ProjAnimSpecificV5Encoder())
                 bind(MapAnimSpecificEncoder())
                 bind(LocAnimSpecificEncoder())
                 bind(NpcHeadIconSpecificEncoder())

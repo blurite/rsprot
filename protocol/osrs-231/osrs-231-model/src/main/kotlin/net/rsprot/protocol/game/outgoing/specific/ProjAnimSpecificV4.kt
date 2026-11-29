@@ -2,22 +2,18 @@ package net.rsprot.protocol.game.outgoing.specific
 
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
-import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
+import net.rsprot.protocol.game.outgoing.zone.payload.util.CoordInBuildArea
 import net.rsprot.protocol.message.OutgoingGameMessage
 
 /**
  * Proj anim specific packets are used to send a projectile for a specific user,
  * without anyone else in the world seeing it.
- * Unlike the previous specific projectiles and other zone packets, this one writes absolute coordinates,
- * not zone-local ones.
- * Additionally, unlike the older packets, this one does not implicitly multiply heights by 4.
- * Servers must do it themselves to end up with the same output.
+ * Unlike the regular [net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV4]
+ * zone packet, this packet does not support transmitting the source index.
 
  * @property id the id of the spotanim that is this projectile
- * @property startHeight the height of the projectile as it begins flying. Note that unlike in the past,
- * the client does not multiply this by 4 implicitly.
- * @property endHeight the height of the projectile as it finishes flying. Note that unlike in the past,
- * the client does not multiply this by 4 implicitly.
+ * @property startHeight the height of the projectile as it begins flying
+ * @property endHeight the height of the projectile as it finishes flying
  * @property startTime the start time in client cycles (20ms/cc) until the
  * projectile begins moving
  * @property endTime the end time in client cycles (20ms/cc) until the
@@ -47,23 +43,41 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * If the target avatar is a player, set the value as `-(index + 1)`
  *
  * If the target avatar is a NPC, set the value as `(index + 1)`
- * @property start the starting coordinate from which the projectile begins flying
- * @property end the ending coordinate to which the projectile will fly when not locked onto
- * a target.
+ * @property zoneX the x coordinate of the zone's south-western corner in the
+ * build area.
+ * @property xInZone the start x coordinate of the projectile within the zone it is in,
+ * a value in range of 0 to 7 (inclusive) is expected. Any bits outside that are ignored.
+ * @property zoneZ the z coordinate of the zone's south-western corner in the
+ * build area.
+ * @property zInZone the start z coordinate of the projectile within the zone it is in,
+ * a value in range of 0 to 7 (inclusive) is expected. Any bits outside that are ignored.
+ * @property deltaX the x coordinate delta that the projectile will move to
+ * relative to the starting position.
+ * @property deltaZ the z coordinate delta that the projectile will move to
+ * relative to the starting position.
+ *
+ * It should be noted that the [zoneX] and [zoneZ] coordinates are relative
+ * to the build area in their absolute form, not in their shifted zone form.
+ * If the player is at an absolute coordinate of 50, 40 within the build area(104x104),
+ * the expected coordinates to transmit here would be 48, 40, as that would
+ * point to the south-western corner of the zone in which the player is standing in.
+ * The client will add up the respective [zoneX] + [xInZone] properties together,
+ * along with [zoneZ] + [zInZone] to re-create the effects of a normal zone packet.
  */
 @Suppress("DuplicatedCode")
 public class ProjAnimSpecificV4 private constructor(
     private val _id: UShort,
-    private val _startHeight: UShort,
-    private val _endHeight: UShort,
+    private val _startHeight: UByte,
+    private val _endHeight: UByte,
     private val _startTime: UShort,
     private val _endTime: UShort,
     private val _angle: UByte,
     private val _progress: UShort,
     public val sourceIndex: Int,
     public val targetIndex: Int,
-    public val start: CoordGrid,
-    public val end: CoordGrid,
+    private val coordInBuildArea: CoordInBuildArea,
+    private val _deltaX: Byte,
+    private val _deltaZ: Byte,
 ) : OutgoingGameMessage {
     public constructor(
         id: Int,
@@ -73,22 +87,31 @@ public class ProjAnimSpecificV4 private constructor(
         endTime: Int,
         angle: Int,
         progress: Int,
-        start: CoordGrid,
-        sourceIndex: Int,
-        end: CoordGrid,
         targetIndex: Int,
+        zoneX: Int,
+        xInZone: Int,
+        zoneZ: Int,
+        zInZone: Int,
+        deltaX: Int,
+        deltaZ: Int,
     ) : this(
         id.toUShort(),
-        startHeight.toUShort(),
-        endHeight.toUShort(),
+        startHeight.toUByte(),
+        endHeight.toUByte(),
         startTime.toUShort(),
         endTime.toUShort(),
         angle.toUByte(),
         progress.toUShort(),
-        sourceIndex,
+        0,
         targetIndex,
-        start,
-        end,
+        CoordInBuildArea(
+            zoneX,
+            xInZone,
+            zoneZ,
+            zInZone,
+        ),
+        deltaX.toByte(),
+        deltaZ.toByte(),
     )
 
     public constructor(
@@ -99,26 +122,95 @@ public class ProjAnimSpecificV4 private constructor(
         endTime: Int,
         angle: Int,
         progress: Int,
-        startX: Int,
-        startZ: Int,
-        startLevel: Int,
         sourceIndex: Int,
-        endX: Int,
-        endZ: Int,
-        endLevel: Int,
         targetIndex: Int,
+        zoneX: Int,
+        xInZone: Int,
+        zoneZ: Int,
+        zInZone: Int,
+        deltaX: Int,
+        deltaZ: Int,
     ) : this(
         id.toUShort(),
-        startHeight.toUShort(),
-        endHeight.toUShort(),
+        startHeight.toUByte(),
+        endHeight.toUByte(),
         startTime.toUShort(),
         endTime.toUShort(),
         angle.toUByte(),
         progress.toUShort(),
         sourceIndex,
         targetIndex,
-        CoordGrid(startLevel, startX, startZ),
-        CoordGrid(endLevel, endX, endZ),
+        CoordInBuildArea(
+            zoneX,
+            xInZone,
+            zoneZ,
+            zInZone,
+        ),
+        deltaX.toByte(),
+        deltaZ.toByte(),
+    )
+
+    public constructor(
+        id: Int,
+        startHeight: Int,
+        endHeight: Int,
+        startTime: Int,
+        endTime: Int,
+        angle: Int,
+        progress: Int,
+        targetIndex: Int,
+        xInBuildArea: Int,
+        zInBuildArea: Int,
+        deltaX: Int,
+        deltaZ: Int,
+    ) : this(
+        id.toUShort(),
+        startHeight.toUByte(),
+        endHeight.toUByte(),
+        startTime.toUShort(),
+        endTime.toUShort(),
+        angle.toUByte(),
+        progress.toUShort(),
+        0,
+        targetIndex,
+        CoordInBuildArea(
+            xInBuildArea,
+            zInBuildArea,
+        ),
+        deltaX.toByte(),
+        deltaZ.toByte(),
+    )
+
+    public constructor(
+        id: Int,
+        startHeight: Int,
+        endHeight: Int,
+        startTime: Int,
+        endTime: Int,
+        angle: Int,
+        progress: Int,
+        sourceIndex: Int,
+        targetIndex: Int,
+        xInBuildArea: Int,
+        zInBuildArea: Int,
+        deltaX: Int,
+        deltaZ: Int,
+    ) : this(
+        id.toUShort(),
+        startHeight.toUByte(),
+        endHeight.toUByte(),
+        startTime.toUShort(),
+        endTime.toUShort(),
+        angle.toUByte(),
+        progress.toUShort(),
+        sourceIndex,
+        targetIndex,
+        CoordInBuildArea(
+            xInBuildArea,
+            zInBuildArea,
+        ),
+        deltaX.toByte(),
+        deltaZ.toByte(),
     )
 
     public val id: Int
@@ -135,7 +227,21 @@ public class ProjAnimSpecificV4 private constructor(
         get() = _angle.toInt()
     public val progress: Int
         get() = _progress.toInt()
+    public val zoneX: Int
+        get() = coordInBuildArea.zoneX
+    public val xInZone: Int
+        get() = coordInBuildArea.xInZone
+    public val zoneZ: Int
+        get() = coordInBuildArea.zoneZ
+    public val zInZone: Int
+        get() = coordInBuildArea.zInZone
+    public val deltaX: Int
+        get() = _deltaX.toInt()
+    public val deltaZ: Int
+        get() = _deltaZ.toInt()
 
+    public val coordInBuildAreaPacked: Int
+        get() = coordInBuildArea.packedMedium
     override val category: ServerProtCategory
         get() = GameServerProtCategory.LOW_PRIORITY_PROT
 
@@ -154,8 +260,9 @@ public class ProjAnimSpecificV4 private constructor(
         if (_progress != other._progress) return false
         if (sourceIndex != other.sourceIndex) return false
         if (targetIndex != other.targetIndex) return false
-        if (start != other.start) return false
-        if (end != other.end) return false
+        if (coordInBuildArea != other.coordInBuildArea) return false
+        if (_deltaX != other._deltaX) return false
+        if (_deltaZ != other._deltaZ) return false
 
         return true
     }
@@ -170,13 +277,14 @@ public class ProjAnimSpecificV4 private constructor(
         result = 31 * result + _progress.hashCode()
         result = 31 * result + sourceIndex
         result = 31 * result + targetIndex
-        result = 31 * result + start.hashCode()
-        result = 31 * result + end.hashCode()
+        result = 31 * result + coordInBuildArea.hashCode()
+        result = 31 * result + _deltaX
+        result = 31 * result + _deltaZ
         return result
     }
 
     override fun toString(): String =
-        "ProjAnimSpecificV3(" +
+        "ProjAnimSpecificV4(" +
             "id=$id, " +
             "startHeight=$startHeight, " +
             "endHeight=$endHeight, " +
@@ -184,9 +292,13 @@ public class ProjAnimSpecificV4 private constructor(
             "endTime=$endTime, " +
             "angle=$angle, " +
             "progress=$progress, " +
-            "start=$start, " +
             "sourceIndex=$sourceIndex, " +
-            "end=$end, " +
             "targetIndex=$targetIndex, " +
+            "zoneX=$zoneX, " +
+            "xInZone=$xInZone, " +
+            "zoneZ=$zoneZ, " +
+            "zInZone=$zInZone, " +
+            "deltaX=$deltaX, " +
+            "deltaZ=$deltaZ" +
             ")"
 }

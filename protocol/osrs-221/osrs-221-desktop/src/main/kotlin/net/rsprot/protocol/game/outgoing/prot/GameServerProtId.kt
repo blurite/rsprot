@@ -26,12 +26,12 @@ internal object GameServerProtId {
     const val CAM_MODE = 22
     const val CAM_RESET = 23
     const val VARP_LARGE = 24
-    const val PROJANIM_SPECIFIC_OLD = 25
+    const val PROJANIM_SPECIFIC_V2 = 25
     const val IF_OPENSUB = 26
     const val CLANCHANNEL_FULL = 27
     const val CAM_MOVETO_EASED_CIRCULAR = 28
     const val IF_OPENTOP = 29
-    const val PROJANIM_SPECIFIC = 30
+    const val PROJANIM_SPECIFIC_V3 = 30
     const val CAM_SHAKE = 31
     const val IF_SETCOLOUR = 32
     const val MIDI_SONG_OLD = 33

@@ -3,7 +3,7 @@ package net.rsprot.protocol.game.outgoing.prot
 internal object GameServerProtId {
     const val CAM_LOOKAT = 0
     const val IF_CLEARINV = 1
-    const val PROJANIM_SPECIFIC_OLD = 2
+    const val PROJANIM_SPECIFIC_V2 = 2
     const val MESSAGE_FRIENDCHANNEL = 3
     const val NPC_HEADICON_SPECIFIC = 4
     const val CAM_SMOOTH_RESET = 5
@@ -68,7 +68,7 @@ internal object GameServerProtId {
     const val CAM_LOOKAT_EASED_ANGLE_ABSOLUTE = 64
     const val SOUND_AREA_V2 = 65
     const val CAM_RESET = 66
-    const val PROJANIM_SPECIFIC = 67
+    const val PROJANIM_SPECIFIC_V3 = 67
     const val IF_SETPLAYERMODEL_BASECOLOUR = 68
     const val UPDATE_IGNORELIST = 69
     const val HEATMAP_TOGGLE = 70

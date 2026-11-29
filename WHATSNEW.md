@@ -259,7 +259,7 @@ A few now-unused packets were removed with this revision:
 - IF_SET_EVENTS_V1
 - IF_RESYNC_V1
 - MAP_PROJANIM_V4
-- PROJANIM_SPECIFIC_V3
+- PROJANIM_SPECIFIC_V4
 
 Additionally, the face-coord NPC extended info is no longer utilized by
 the client, and as such, has been removed from RSProt altogether as well.
@@ -271,7 +271,7 @@ Revision 231 comes with a handful of protocol changes.
 
 #### Additions
 Below is a list of additions to __server__ prots.
-- PROJANIM_SPECIFIC_V4 - now supports the start and end coordinates as absolutes,
+- PROJANIM_SPECIFIC_V5 - now supports the start and end coordinates as absolutes,
   meaning the packet is no longer limited to within a single world.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
@@ -362,8 +362,8 @@ Revision 227 was mostly a clean-up revision, doing little overall changes.
 2. WORLDENTITY_INFO_V2 (server)
 3. NPC_INFO_SMALL_V4 (server)
 4. NPC_INFO_LARGE_V5 (server)
-5. PROJANIM_SPECIFIC_V1 (server)
-6. PROJANIM_SPECIFIC_V2 (server)
+5. PROJANIM_SPECIFIC_V2 (server)
+6. PROJANIM_SPECIFIC_V3 (server)
 7. UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 (server)
 8. UPDATE_STAT_V1 (server)
 9. CAM_TARGET_V1 (server)
@@ -410,7 +410,7 @@ These changes bring significant performance improvements over the past 3
 revisions, though.
 
 #### Additions
-1. A new server prot for PROJANIM_SPECIFIC, which now includes the source index
+1. A new server prot for PROJANIM_SPECIFIC_V4, which now includes the source index
    property. The old ones are now deprecated.
 2. A new server prot for WORLDENTITY_INFO, which has a new byte addition
    for the current height level of the world entity, allowing it to teleport up

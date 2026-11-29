@@ -15,16 +15,17 @@ public class ProjAnimSpecificV4Encoder : MessageEncoder<ProjAnimSpecificV4> {
         buffer: JagByteBuf,
         message: ProjAnimSpecificV4,
     ) {
-        buffer.p4Alt1(message.start.packed)
-        buffer.p3Alt1(message.targetIndex)
-        buffer.p2Alt1(message.startHeight)
-        buffer.p4Alt3(message.end.packed)
-        buffer.p1Alt3(message.angle)
-        buffer.p3Alt1(message.sourceIndex)
-        buffer.p2Alt1(message.startTime)
-        buffer.p2Alt1(message.id)
-        buffer.p2(message.endHeight)
-        buffer.p2Alt1(message.endTime)
-        buffer.p2Alt1(message.progress)
+        buffer.p1Alt3(message.deltaX)
+        buffer.p2Alt3(message.endTime)
+        buffer.p2Alt3(message.id)
+        buffer.p2(message.startTime)
+        buffer.p3Alt2(message.targetIndex)
+        buffer.p1Alt3(message.deltaZ)
+        buffer.p1Alt3(message.endHeight)
+        buffer.p1Alt1(message.startHeight)
+        buffer.p3(message.sourceIndex)
+        buffer.p2Alt3(message.progress)
+        buffer.p3Alt3(message.coordInBuildAreaPacked)
+        buffer.p1Alt1(message.angle)
     }
 }
