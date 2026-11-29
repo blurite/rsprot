@@ -59,7 +59,7 @@ import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV3Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideLocOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideNpcOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideObjOpsEncoder
@@ -221,7 +221,7 @@ public object DesktopGameMessageEncoderRepository {
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
                 bind(RebuildRegionV1Encoder())
-                bind(RebuildWorldEntityV3Encoder())
+                bind(RebuildWorldEntityV1Encoder())
 
                 bind(VarpSmallEncoder())
                 bind(VarpLargeEncoder())

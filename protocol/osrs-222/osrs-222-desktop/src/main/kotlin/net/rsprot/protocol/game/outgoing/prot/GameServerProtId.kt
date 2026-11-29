@@ -54,7 +54,7 @@ internal object GameServerProtId {
     const val VARP_SMALL = 50
     const val LOC_ADD_CHANGE_V2 = 51
     const val CLANSETTINGS_DELTA = 52
-    const val REBUILD_WORLDENTITY = 53
+    const val REBUILD_WORLDENTITY_V1 = 53
     const val LOGOUT_TRANSFER = 54
     const val CAM_LOOKAT_EASED_ANGLE_RELATIVE = 55
     const val VARCLAN_ENABLE = 56

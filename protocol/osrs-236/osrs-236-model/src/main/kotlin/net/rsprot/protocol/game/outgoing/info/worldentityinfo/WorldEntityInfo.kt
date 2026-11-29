@@ -48,7 +48,7 @@ import java.util.Collections
  * perform accurate updates to player info, npc info and zones.
  * @property addedWorldEntities the indices of all the world entities that were added within
  * this cycle after it has been computed. The server can use this information to build the
- * REBUILD_WORLDENTITY packet, which is used to actually render the instance itself.
+ * REBUILD_WORLDENTITY_V1 packet, which is used to actually render the instance itself.
  * @property removedWorldEntities the indices of all the world entities that were removed
  * within this cycle after it has been computed. These are only removed from the high resolution,
  * and not necessarily the world itself. This allows the server to inform NPC and player info

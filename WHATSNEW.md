@@ -161,7 +161,7 @@ and the ability to face a world entity.
 - OPOBJ*_V2 packets, supporting subops.
 - REBUILD_NORMAL_V3 which removes XTEA support.
 - REBUILD_REGION_V2 which removes XTEA support.
-- REBUILD_WORLDENTITY_V4 which removes XTEA support.
+- REBUILD_WORLDENTITY_V2 which removes XTEA support.
 
 #### Removals
 - UPDATE_REBOOT_TIMER_V1
@@ -490,5 +490,5 @@ direction.
 - WORLDENTITY_INFO_V1: A new info protocol used to keep track of any world entities
   for a given player. This packet is quite similar to player and NPC info,
   except it does not have any extended info support.
-- REBUILD_WORLDENTITY: A packet to draw an instance into the build area of
+- REBUILD_WORLDENTITY_V1: A packet to draw an instance into the build area of
   the player, effectively rendering a specific world entity to the player.
