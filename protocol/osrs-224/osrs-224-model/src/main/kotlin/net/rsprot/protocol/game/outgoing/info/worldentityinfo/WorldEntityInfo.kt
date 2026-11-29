@@ -104,7 +104,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
      * @param buildArea the build area in which everything is rendered.
      */
     public fun updateBuildArea(buildArea: BuildArea) {
@@ -114,7 +114,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
      * @property zoneX the south-western zone x coordinate of the build area
      * @property zoneZ the south-western zone z coordinate of the build area
      * @property widthInZones the build area width in zones (typically 13, meaning 104 tiles)

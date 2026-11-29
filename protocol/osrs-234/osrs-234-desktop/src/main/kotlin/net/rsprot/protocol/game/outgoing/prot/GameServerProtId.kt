@@ -18,7 +18,7 @@ internal object GameServerProtId {
     const val LOGOUT_TRANSFER = 14
     const val CLANSETTINGS_DELTA = 15
     const val UPDATE_IGNORELIST = 16
-    const val REBUILD_REGION = 17
+    const val REBUILD_REGION_V1 = 17
     const val REFLECTION_CHECKER = 18
     const val PROJANIM_SPECIFIC_V5 = 19
     const val NPC_ANIM_SPECIFIC = 20

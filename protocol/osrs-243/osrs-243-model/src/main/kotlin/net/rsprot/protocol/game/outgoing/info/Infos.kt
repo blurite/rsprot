@@ -40,7 +40,7 @@ public class Infos(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
      * This method takes the player's own absolute coordinates at the time of the map reload,
      * and picks the coordinate as 6 zones to the south-west of them. Note that if the player
      * is on a world entity at the time, it should correspond to the world entity's coordgrid
@@ -66,7 +66,7 @@ public class Infos(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
      * @property zoneX the south-western zone x coordinate of the build area
      * @property zoneZ the south-western zone z coordinate of the build area
      * @property widthInZones the build area width in zones (typically 13, meaning 104 tiles)
@@ -84,7 +84,7 @@ public class Infos(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
      * @param buildArea the build area in which everything is rendered.
      */
     public fun updateRootBuildArea(buildArea: BuildArea) {

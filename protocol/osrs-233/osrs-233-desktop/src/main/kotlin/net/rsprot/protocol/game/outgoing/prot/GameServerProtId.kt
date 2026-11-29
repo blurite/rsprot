@@ -39,7 +39,7 @@ internal object GameServerProtId {
     const val OBJ_DEL_SPECIFIC = 35
     const val RESET_INTERACTION_MODE = 36
     const val REBUILD_NORMAL_V2 = 37
-    const val REBUILD_REGION = 38
+    const val REBUILD_REGION_V1 = 38
     const val HINT_ARROW = 39
     const val CAM_ROTATETO = 40
     const val LOC_DEL = 41

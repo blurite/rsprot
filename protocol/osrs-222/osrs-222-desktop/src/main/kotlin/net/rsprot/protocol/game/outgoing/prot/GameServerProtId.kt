@@ -62,7 +62,7 @@ internal object GameServerProtId {
     const val IF_SETCOLOUR = 58
     const val IF_SETOBJECT = 59
     const val HINT_ARROW = 60
-    const val REBUILD_REGION = 61
+    const val REBUILD_REGION_V1 = 61
     const val MIDI_SONG_STOP = 62
     const val SERVER_TICK_END = 63
     const val CAM_LOOKAT_EASED_ANGLE_ABSOLUTE = 64

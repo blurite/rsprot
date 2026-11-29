@@ -29,7 +29,7 @@ internal object GameServerProtId {
     const val UPDATE_REBOOT_TIMER = 25
     const val LOC_MERGE = 26
     const val UPDATE_FRIENDLIST = 27
-    const val REBUILD_REGION = 28
+    const val REBUILD_REGION_V1 = 28
     const val MESSAGE_CLANCHANNEL_SYSTEM = 29
     const val MESSAGE_CLANCHANNEL = 30
     const val MESSAGE_PRIVATE = 31

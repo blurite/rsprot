@@ -58,7 +58,7 @@ import net.rsprot.protocol.game.outgoing.codec.logout.LogoutEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionEncoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HeatmapToggleEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HintArrowEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HiscoreReplyEncoder
@@ -201,7 +201,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(NpcInfoLargeEncoder())
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
-                bind(RebuildRegionEncoder())
+                bind(RebuildRegionV1Encoder())
 
                 bind(VarpSmallEncoder())
                 bind(VarpLargeEncoder())

@@ -96,7 +96,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_FULL = 92
     const val CLANCHANNEL_DELTA = 93
     const val UPDATE_RUNWEIGHT = 94
-    const val REBUILD_REGION = 95
+    const val REBUILD_REGION_V1 = 95
     const val LOC_MERGE = 96
     const val IF_SETNPCHEAD = 97
     const val IF_OPENTOP = 98

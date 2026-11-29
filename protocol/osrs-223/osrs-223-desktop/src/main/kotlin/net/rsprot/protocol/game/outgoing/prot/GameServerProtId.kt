@@ -122,7 +122,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V3 = 118
     const val SET_PLAYER_OP = 119
     const val CAM_MOVETO_CYCLES = 120
-    const val REBUILD_REGION = 121
+    const val REBUILD_REGION_V1 = 121
     const val IF_SETHIDE = 122
     const val CAM_MOVETO_ARC = 123
     const val VARCLAN_ENABLE = 124

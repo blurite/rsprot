@@ -109,7 +109,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 105
     const val VARP_SMALL = 106
     const val CAM_MODE = 107
-    const val REBUILD_REGION = 108
+    const val REBUILD_REGION_V1 = 108
     const val NPC_HEADICON_SPECIFIC = 109
     const val OBJ_ADD_V3 = 110
     const val LOC_DEL = 111

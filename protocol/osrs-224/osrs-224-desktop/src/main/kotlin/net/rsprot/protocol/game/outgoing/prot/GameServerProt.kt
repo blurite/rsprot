@@ -90,7 +90,7 @@ public enum class GameServerProt(
 
     // Map packets
     REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),
-    REBUILD_REGION(GameServerProtId.REBUILD_REGION, Prot.VAR_SHORT),
+    REBUILD_REGION_V1(GameServerProtId.REBUILD_REGION_V1, Prot.VAR_SHORT),
     REBUILD_WORLDENTITY(GameServerProtId.REBUILD_WORLDENTITY, Prot.VAR_SHORT),
 
     // Varp packets

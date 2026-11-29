@@ -11,7 +11,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 7
     const val IF_SETEVENTS = 8
     const val UPDATE_ZONE_PARTIAL_ENCLOSED = 9
-    const val REBUILD_REGION = 10
+    const val REBUILD_REGION_V1 = 10
     const val SEND_PING = 11
     const val RUNCLIENTSCRIPT = 12
     const val IF_SETMODEL = 13

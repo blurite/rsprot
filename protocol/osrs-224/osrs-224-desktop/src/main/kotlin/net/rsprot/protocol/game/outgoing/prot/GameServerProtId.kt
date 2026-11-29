@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.outgoing.prot
 
 internal object GameServerProtId {
     const val LOC_ADD_CHANGE_V2 = 0
-    const val REBUILD_REGION = 1
+    const val REBUILD_REGION_V1 = 1
     const val IF_SETHIDE = 2
     const val CAM_MODE = 3
     const val PLAYER_SPOTANIM_SPECIFIC = 4

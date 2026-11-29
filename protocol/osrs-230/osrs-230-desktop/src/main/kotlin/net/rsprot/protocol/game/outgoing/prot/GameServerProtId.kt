@@ -60,7 +60,7 @@ internal object GameServerProtId {
     const val UPDATE_FRIENDLIST = 56
     const val MIDI_SONG_V2 = 57
     const val CAM_ROTATETO = 58
-    const val REBUILD_REGION = 59
+    const val REBUILD_REGION_V1 = 59
     const val IF_OPENTOP = 60
     const val IF_SETROTATESPEED = 61
     const val IF_SETPLAYERMODEL_SELF = 62

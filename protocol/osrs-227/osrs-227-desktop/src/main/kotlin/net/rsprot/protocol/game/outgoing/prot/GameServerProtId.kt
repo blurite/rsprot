@@ -74,7 +74,7 @@ internal object GameServerProtId {
     const val TRIGGER_ONDIALOGABORT = 70
     const val VARP_SYNC = 71
     const val MIDI_SONG_STOP = 72
-    const val REBUILD_REGION = 73
+    const val REBUILD_REGION_V1 = 73
     const val SET_HEATMAP_ENABLED = 74
     const val MAP_ANIM = 75
     const val IF_SETOBJECT = 76

@@ -32,7 +32,7 @@ internal object GameServerProtId {
     const val MAP_PROJANIM_V4 = 28
     const val CAM_ROTATETO_COORDINATE = 29
     const val CAM_SHAKE = 30
-    const val REBUILD_REGION = 31
+    const val REBUILD_REGION_V1 = 31
     const val IF_CLEARINV = 32
     const val SEND_PING = 33
     const val IF_SETMODEL = 34

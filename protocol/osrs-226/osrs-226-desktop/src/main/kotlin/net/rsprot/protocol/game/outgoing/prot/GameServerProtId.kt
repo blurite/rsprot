@@ -10,7 +10,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_V2 = 6
     const val ANIM_SPECIFIC = 7
     const val LOGOUT_WITHREASON = 8
-    const val REBUILD_REGION = 9
+    const val REBUILD_REGION_V1 = 9
     const val CHAT_FILTER_SETTINGS = 10
     const val UPDATE_ZONE_PARTIAL_FOLLOWS = 11
     const val TRIGGER_ONDIALOGABORT = 12
