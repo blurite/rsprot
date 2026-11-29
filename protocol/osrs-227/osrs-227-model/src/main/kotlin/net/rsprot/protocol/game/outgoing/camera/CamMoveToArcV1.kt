@@ -34,7 +34,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * control over the way it moves from the start coordinate to the end.
  */
 @Suppress("DuplicatedCode")
-public class CamMoveToArc private constructor(
+public class CamMoveToArcV1 private constructor(
     private val centerCoordInBuildArea: CoordInBuildArea,
     private val destinationCoordInBuildArea: CoordInBuildArea,
     private val _height: UShort,
@@ -81,7 +81,7 @@ public class CamMoveToArc private constructor(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as CamMoveToArc
+        other as CamMoveToArcV1
 
         if (centerCoordInBuildArea != other.centerCoordInBuildArea) return false
         if (destinationCoordInBuildArea != other.destinationCoordInBuildArea) return false
@@ -104,7 +104,7 @@ public class CamMoveToArc private constructor(
     }
 
     override fun toString(): String =
-        "CamMoveToArc(" +
+        "CamMoveToArcV1(" +
             "centerXInBuildArea=$centerXInBuildArea, " +
             "centerZInBuildArea=$centerZInBuildArea, " +
             "destinationXInBuildArea=$destinationXInBuildArea, " +

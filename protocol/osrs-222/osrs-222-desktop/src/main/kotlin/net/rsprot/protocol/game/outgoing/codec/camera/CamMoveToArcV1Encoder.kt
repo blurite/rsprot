@@ -3,19 +3,19 @@ package net.rsprot.protocol.game.outgoing.codec.camera
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.crypto.cipher.StreamCipher
 import net.rsprot.protocol.ServerProt
-import net.rsprot.protocol.game.outgoing.camera.CamMoveToEasedCircular
+import net.rsprot.protocol.game.outgoing.camera.CamMoveToArcV1
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import net.rsprot.protocol.message.codec.MessageEncoder
 import net.rsprot.protocol.metadata.Consistent
 
 @Consistent
-public class CamMoveToEasedCircularEncoder : MessageEncoder<CamMoveToEasedCircular> {
-    override val prot: ServerProt = GameServerProt.CAM_MOVETO_EASED_CIRCULAR
+public class CamMoveToArcV1Encoder : MessageEncoder<CamMoveToArcV1> {
+    override val prot: ServerProt = GameServerProt.CAM_MOVETO_ARC_V1
 
     override fun encode(
         streamCipher: StreamCipher,
         buffer: JagByteBuf,
-        message: CamMoveToEasedCircular,
+        message: CamMoveToArcV1,
     ) {
         buffer.p1(message.destinationXInBuildArea)
         buffer.p1(message.destinationZInBuildArea)

@@ -29,7 +29,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V2 = 25
     const val IF_OPENSUB = 26
     const val CLANCHANNEL_FULL = 27
-    const val CAM_MOVETO_EASED_CIRCULAR = 28
+    const val CAM_MOVETO_ARC_V1 = 28
     const val IF_OPENTOP = 29
     const val PROJANIM_SPECIFIC_V3 = 30
     const val CAM_SHAKE = 31
