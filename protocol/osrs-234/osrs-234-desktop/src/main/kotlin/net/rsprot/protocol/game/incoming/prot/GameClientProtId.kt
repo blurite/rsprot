@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val EVENT_CAMERA_POSITION = 14
     const val EXAMINE_LOC_V1 = 15
     const val OPNPC1 = 16
-    const val OPLOC4 = 17
+    const val OPLOC4_V1 = 17
     const val OPPLAYER7 = 18
     const val IF_BUTTONT = 19
     const val SOUND_JINGLEEND = 20

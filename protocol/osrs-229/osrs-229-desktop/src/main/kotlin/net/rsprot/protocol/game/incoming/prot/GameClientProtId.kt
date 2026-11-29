@@ -33,7 +33,7 @@ internal object GameClientProtId {
     const val OPOBJ4 = 29
     const val RESUME_P_COUNTDIALOG = 30
     const val DETECT_MODIFIED_CLIENT = 31
-    const val OPLOC4 = 32
+    const val OPLOC4_V1 = 32
     const val SEND_SNAPSHOT = 33
     const val CLANSETTINGS_FULL_REQUEST = 34
     const val UPDATE_PLAYER_MODEL_V2 = 35

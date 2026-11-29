@@ -42,7 +42,7 @@ public enum class GameClientProt(
     OPLOC1_V1(GameClientProtId.OPLOC1_V1, 7),
     OPLOC2_V1(GameClientProtId.OPLOC2_V1, 7),
     OPLOC3_V1(GameClientProtId.OPLOC3_V1, 7),
-    OPLOC4(GameClientProtId.OPLOC4, 7),
+    OPLOC4_V1(GameClientProtId.OPLOC4_V1, 7),
     OPLOC5(GameClientProtId.OPLOC5, 7),
     EXAMINE_LOC_V1(GameClientProtId.EXAMINE_LOC_V1, 2),
     OPLOCT(GameClientProtId.OPLOCT, 15),

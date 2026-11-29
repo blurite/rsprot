@@ -32,7 +32,7 @@ internal object GameClientProtId {
     const val IDLE = 28
     const val SEND_PING_REPLY = 29
     const val IF_BUTTOND = 30
-    const val OPLOC4 = 31
+    const val OPLOC4_V1 = 31
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 32
     const val RESUME_P_COUNTDIALOG = 33
     const val OPOBJU = 34

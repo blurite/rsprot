@@ -80,7 +80,7 @@ internal object GameClientProtId {
     const val WINDOW_STATUS = 76
     const val OPPLAYER5 = 77
     const val FRIENDLIST_DEL = 78
-    const val OPLOC4 = 79
+    const val OPLOC4_V1 = 79
     const val OPOBJ1 = 80
     const val BUG_REPORT = 81
     const val MOVE_GAMECLICK = 82

@@ -52,7 +52,7 @@ internal object GameClientProtId {
     const val CLICKWORLDMAP = 48
     const val OPPLAYER3 = 49
     const val DETECT_MODIFIED_CLIENT = 50
-    const val OPLOC4 = 51
+    const val OPLOC4_V1 = 51
     const val OPLOCT = 52
     const val OPPLAYER5 = 53
     const val RESUME_PAUSEBUTTON = 54

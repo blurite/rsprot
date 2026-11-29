@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val IDLE = 62
     const val MESSAGE_PRIVATE = 63
     const val MESSAGE_PUBLIC = 64
-    const val OPLOC4 = 65
+    const val OPLOC4_V1 = 65
     const val DETECT_MODIFIED_CLIENT = 66
     const val HISCORE_REQUEST = 67
     const val UPDATE_PLAYER_MODEL_V2 = 68

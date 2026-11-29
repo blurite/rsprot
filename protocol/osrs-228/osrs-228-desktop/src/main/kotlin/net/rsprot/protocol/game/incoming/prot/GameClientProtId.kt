@@ -45,7 +45,7 @@ internal object GameClientProtId {
     const val RESUME_P_COUNTDIALOG = 41
     const val OPNPC1 = 42
     const val RESUME_P_NAMEDIALOG = 43
-    const val OPLOC4 = 44
+    const val OPLOC4_V1 = 44
     const val CLANCHANNEL_FULL_REQUEST = 45
     const val EVENT_APPLET_FOCUS = 46
     const val OPLOC1_V1 = 47

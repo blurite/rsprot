@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val EVENT_APPLET_FOCUS = 2
     const val SOUND_JINGLEEND = 3
     const val OPNPC2 = 4
-    const val OPLOC4 = 5
+    const val OPLOC4_V1 = 5
     const val IF_BUTTON2 = 6
     const val FRIENDLIST_ADD = 7
     const val MOVE_MINIMAPCLICK = 8

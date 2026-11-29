@@ -40,7 +40,7 @@ internal object GameClientProtId {
     const val OPPLAYER6 = 36
     const val RESUME_P_STRINGDIALOG = 37
     const val DETECT_MODIFIED_CLIENT = 38
-    const val OPLOC4 = 39
+    const val OPLOC4_V1 = 39
     const val OPOBJ5 = 40
     const val OPNPCU = 41
     const val EVENT_MOUSE_MOVE = 42
