@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY1 = 51
     const val OPPLAYERU = 52
     const val REFLECTION_CHECK_REPLY = 53
-    const val OPLOC5 = 54
+    const val OPLOC5_V1 = 54
     const val NO_TIMEOUT = 55
     const val OPOBJ3 = 56
     const val OPNPC6 = 57

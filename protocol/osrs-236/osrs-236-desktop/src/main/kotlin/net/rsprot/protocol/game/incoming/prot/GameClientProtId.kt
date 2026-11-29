@@ -86,7 +86,7 @@ internal object GameClientProtId {
     const val SOUND_JINGLEEND = 82
     const val OPPLAYER7 = 83
     const val OPWORLDENTITY6 = 84
-    const val OPLOC5 = 85
+    const val OPLOC5_V1 = 85
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 86
     const val EVENT_CAMERA_POSITION = 87
     const val OPOBJ4 = 88

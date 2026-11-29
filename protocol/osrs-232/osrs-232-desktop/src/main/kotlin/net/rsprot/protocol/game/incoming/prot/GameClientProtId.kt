@@ -61,7 +61,7 @@ internal object GameClientProtId {
     const val RESUME_P_OBJDIALOG = 57
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 58
     const val OPOBJ3 = 59
-    const val OPLOC5 = 60
+    const val OPLOC5_V1 = 60
     const val IGNORELIST_DEL = 61
     const val IF_BUTTONT = 62
     const val EVENT_MOUSE_CLICK_V2 = 63

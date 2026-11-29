@@ -6,8 +6,8 @@ import net.rsprot.protocol.game.incoming.locs.OpLocV1
 import net.rsprot.protocol.game.incoming.prot.GameClientProt
 import net.rsprot.protocol.message.codec.MessageDecoder
 
-public class OpLoc5Decoder : MessageDecoder<OpLocV1> {
-    override val prot: ClientProt = GameClientProt.OPLOC5
+public class OpLoc5V1Decoder : MessageDecoder<OpLocV1> {
+    override val prot: ClientProt = GameClientProt.OPLOC5_V1
 
     override fun decode(buffer: JagByteBuf): OpLocV1 {
         val id = buffer.g2Alt1()

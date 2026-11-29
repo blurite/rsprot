@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val SET_CHATFILTERSETTINGS = 54
     const val OPNPCT = 55
     const val MOVE_GAMECLICK = 56
-    const val OPLOC5 = 57
+    const val OPLOC5_V1 = 57
     const val IF_BUTTON7 = 58
     const val RESUME_P_OBJDIALOG = 59
     const val TELEPORT = 60

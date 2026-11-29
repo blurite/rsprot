@@ -43,7 +43,7 @@ internal object GameClientProtId {
     const val EXIT_FREECAM = 39
     const val RESUME_PAUSEBUTTON = 40
     const val EVENT_CAMERA_POSITION = 41
-    const val OPLOC5 = 42
+    const val OPLOC5_V1 = 42
     const val NO_TIMEOUT = 43
     const val OPPLAYER3 = 44
     const val OPNPC6 = 45
