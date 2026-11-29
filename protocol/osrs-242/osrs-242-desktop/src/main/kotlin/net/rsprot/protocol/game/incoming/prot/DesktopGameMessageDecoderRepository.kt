@@ -24,6 +24,8 @@ import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseMoveDecode
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatKickDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatSetRankDecoder
+import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocV1Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocV2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1V2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1V3Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2V2Decoder
@@ -34,8 +36,6 @@ import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4V2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4V3Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5V2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5V3Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc6V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc6V2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLocTV1Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLocTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.messaging.MessagePrivateDecoder
@@ -140,8 +140,8 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpLoc4V3Decoder())
                 bind(OpLoc5V2Decoder())
                 bind(OpLoc5V3Decoder())
-                bind(OpLoc6V1Decoder())
-                bind(OpLoc6V2Decoder())
+                bind(ExamineLocV1Decoder())
+                bind(ExamineLocV2Decoder())
                 bind(OpLocTV1Decoder())
                 bind(OpLocTV2Decoder())
 

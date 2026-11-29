@@ -46,7 +46,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_CLICK = 42
     const val CLICKWORLDMAP = 43
     const val WINDOW_STATUS = 44
-    const val OPLOC6 = 45
+    const val EXAMINE_LOC_V1 = 45
     const val CLANSETTINGS_FULL_REQUEST = 46
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 47
     const val OPPLAYER5 = 48
