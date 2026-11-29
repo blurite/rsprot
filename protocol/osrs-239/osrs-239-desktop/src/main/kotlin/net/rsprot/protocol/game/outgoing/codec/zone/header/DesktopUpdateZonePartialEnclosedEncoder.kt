@@ -21,7 +21,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjEnabledOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjUncustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ScriptedProjAddEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ScriptedProjChangeEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosed
 import net.rsprot.protocol.internal.game.outgoing.codec.zone.payload.OldSchoolZoneProt
@@ -142,7 +142,7 @@ public class DesktopUpdateZonePartialEnclosedEncoder : MessageEncoder<UpdateZone
             OBJ_ENABLED_OPS(OldSchoolZoneProt.OBJ_ENABLED_OPS, ObjEnabledOpsEncoder()),
             SCRIPTEDPROJ_ADD(OldSchoolZoneProt.SCRIPTEDPROJ_ADD, ScriptedProjAddEncoder()),
             MAP_PROJANIM_V5(OldSchoolZoneProt.MAP_PROJANIM_V5, MapProjAnimV5Encoder()),
-            SOUND_AREA(OldSchoolZoneProt.SOUND_AREA, SoundAreaEncoder()),
+            SOUND_AREA_V2(OldSchoolZoneProt.SOUND_AREA_V2, SoundAreaV2Encoder()),
             ;
 
             companion object {

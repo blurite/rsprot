@@ -101,7 +101,7 @@ internal object GameServerProtId {
     const val MAP_ANIM_SPECIFIC = 97
     const val MESSAGE_GAME = 98
     const val LOGOUT_WITHREASON = 99
-    const val SOUND_AREA = 100
+    const val SOUND_AREA_V2 = 100
     const val UPDATE_FRIENDLIST = 101
     const val UPDATE_STAT_OLD = 102
     const val MINIMAP_TOGGLE = 103

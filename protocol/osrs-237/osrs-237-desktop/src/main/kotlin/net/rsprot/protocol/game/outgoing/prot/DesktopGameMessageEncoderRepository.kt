@@ -139,7 +139,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV1
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
 import net.rsprot.protocol.game.outgoing.map.RebuildNormalV1
@@ -197,7 +197,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(LocAnimEncoder())
                 bind(LocMergeEncoder())
                 bind(MapAnimEncoder())
-                bind(SoundAreaEncoder())
+                bind(SoundAreaV2Encoder())
 
                 bind(ProjAnimSpecificV4Encoder())
                 bind(MapAnimSpecificEncoder())

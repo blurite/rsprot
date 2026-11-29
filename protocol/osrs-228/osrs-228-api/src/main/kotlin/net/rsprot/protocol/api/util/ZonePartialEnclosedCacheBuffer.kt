@@ -52,7 +52,7 @@ public class ZonePartialEnclosedCacheBuffer
          * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3]: *Only for "publicly-visible" objs*
          * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3]: *Only for "publicly-visible" objs*
          * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps]
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.SoundArea]
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2]
          */
         public fun <T : ZoneProt> computeZone(
             pendingTickProtList: Collection<T>,

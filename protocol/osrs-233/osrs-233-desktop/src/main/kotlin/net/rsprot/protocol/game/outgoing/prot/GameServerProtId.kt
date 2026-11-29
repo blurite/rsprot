@@ -3,7 +3,7 @@ package net.rsprot.protocol.game.outgoing.prot
 internal object GameServerProtId {
     const val VARP_SMALL = 0
     const val MIDI_SONG_V2 = 1
-    const val SOUND_AREA = 2
+    const val SOUND_AREA_V2 = 2
     const val IF_SETPLAYERMODEL_OBJ = 3
     const val IF_SETPLAYERMODEL_BODYTYPE = 4
     const val IF_SETSCROLLPOS = 5

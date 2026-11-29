@@ -12,7 +12,7 @@ import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
-import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
+import net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -189,6 +189,6 @@ class ZonePartialEnclosedCacheBufferTest {
             ObjCountV2(id = 123, oldQuantity = 0, newQuantity = 0, xInZone = 0, zInZone = 0),
             ObjDelV3(id = 123, quantity = 0, xInZone = 0, zInZone = 0),
             ObjEnabledOps(id = 123, opFlags = OpFlags.ALL_SHOWN, xInZone = 0, zInZone = 0),
-            SoundArea(id = 123, delay = 0, loops = 0, radius = 0, size = 0, xInZone = 0, zInZone = 0),
+            SoundAreaV2(id = 123, delay = 0, loops = 0, radius = 0, size = 0, xInZone = 0, zInZone = 0),
         )
 }

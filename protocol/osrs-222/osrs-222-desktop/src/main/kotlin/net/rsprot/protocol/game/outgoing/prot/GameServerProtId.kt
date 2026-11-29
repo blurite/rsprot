@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val MIDI_SONG_STOP = 62
     const val SERVER_TICK_END = 63
     const val CAM_LOOKAT_EASED_ANGLE_ABSOLUTE = 64
-    const val SOUND_AREA = 65
+    const val SOUND_AREA_V2 = 65
     const val CAM_RESET = 66
     const val PROJANIM_SPECIFIC = 67
     const val IF_SETPLAYERMODEL_BASECOLOUR = 68
