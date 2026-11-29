@@ -9,7 +9,7 @@ import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import net.rsprot.protocol.game.outgoing.zone.payload.LocMerge
 import net.rsprot.protocol.game.outgoing.zone.payload.MapAnim
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnim
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
@@ -201,7 +201,7 @@ class ZonePartialEnclosedCacheBufferTest {
                 deltaX = 0,
                 deltaZ = 0,
             ),
-            ObjAdd(id = 123, quantity = 0, xInZone = 0, zInZone = 0, opFlags = OpFlags.ALL_SHOWN),
+            ObjAddV3(id = 123, quantity = 0, xInZone = 0, zInZone = 0, opFlags = OpFlags.ALL_SHOWN),
             ObjCount(id = 123, oldQuantity = 0, newQuantity = 0, xInZone = 0, zInZone = 0),
             ObjDel(id = 123, quantity = 0, xInZone = 0, zInZone = 0),
             ObjEnabledOps(id = 123, opFlags = OpFlags.ALL_SHOWN, xInZone = 0, zInZone = 0),

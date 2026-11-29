@@ -12,7 +12,7 @@ import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCustomise
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
@@ -193,7 +193,7 @@ public class Session<R>(
             )
         }
         if (message is MapProjAnimV2 ||
-            message is ObjAdd ||
+            message is ObjAddV3 ||
             message is ObjDel ||
             message is ObjCount ||
             message is ObjEnabledOps ||
