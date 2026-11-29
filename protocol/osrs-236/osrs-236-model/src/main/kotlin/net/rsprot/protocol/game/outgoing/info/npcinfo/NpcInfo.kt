@@ -281,18 +281,6 @@ public class NpcInfo internal constructor(
 
     /**
      * Sets the render distance, meaning how far the player can see NPCs.
-     * @param num the distance from which NPCs become visible
-     */
-    @Deprecated(
-        "Deprecated for consistent naming. Use setRenderDistance()",
-        ReplaceWith("setRenderDistance(num)"),
-    )
-    public fun setViewDistance(num: Int) {
-        setRenderDistance(num)
-    }
-
-    /**
-     * Sets the render distance, meaning how far the player can see NPCs.
      * Note that you may need to also call [setZoneSearchRadius] to increase
      * the search range for new NPCs.
      * @param num the distance from which NPCs become visible
@@ -301,17 +289,6 @@ public class NpcInfo internal constructor(
         checkCommunicationThread()
         if (isDestroyed()) return
         this.renderDistance = num
-    }
-
-    /**
-     * Resets the render distance back to a default value of 15 tile radius.
-     */
-    @Deprecated(
-        "Deprecated for consistent naming. Use resetRenderDistance()",
-        ReplaceWith("resetRenderDistance()"),
-    )
-    public fun resetViewDistance() {
-        resetRenderDistance()
     }
 
     /**

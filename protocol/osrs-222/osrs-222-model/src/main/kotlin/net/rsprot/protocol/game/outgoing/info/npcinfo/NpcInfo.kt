@@ -308,16 +308,6 @@ public class NpcInfo internal constructor(
      * Turns this npc info structure into a respective npc info packet, depending
      * on the current known view distance.
      */
-    @Deprecated(
-        message = "Deprecated. Prefer toPacket(worldId) function instead for consistency.",
-        replaceWith = ReplaceWith("toPacket(worldId)"),
-    )
-    public fun toNpcInfoPacket(worldId: Int): OutgoingGameMessage = toPacket(worldId)
-
-    /**
-     * Turns this npc info structure into a respective npc info packet, depending
-     * on the current known view distance.
-     */
     public fun toPacket(worldId: Int): OutgoingGameMessage {
         val exception = this.exception
         if (exception != null) {
