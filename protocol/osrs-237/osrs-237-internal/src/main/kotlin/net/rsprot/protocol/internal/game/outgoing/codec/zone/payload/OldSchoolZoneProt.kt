@@ -13,5 +13,5 @@ public object OldSchoolZoneProt {
     public const val SOUND_AREA: Int = 9
     public const val OBJ_CUSTOMISE: Int = 10
     public const val OBJ_UNCUSTOMISE: Int = 11
-    public const val MAP_PROJANIM_V2: Int = 12
+    public const val MAP_PROJANIM_V5: Int = 12
 }

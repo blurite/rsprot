@@ -12,7 +12,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCustomiseEncoder
@@ -133,7 +133,7 @@ public class DesktopUpdateZonePartialEnclosedEncoder : MessageEncoder<UpdateZone
             LOC_ADD_CHANGE_V3(OldSchoolZoneProt.LOC_ADD_CHANGE_V3, LocAddChangeV3Encoder()),
             OBJ_ENABLED_OPS(OldSchoolZoneProt.OBJ_ENABLED_OPS, ObjEnabledOpsEncoder()),
             OBJ_ADD_V3(OldSchoolZoneProt.OBJ_ADD_V3, ObjAddV3Encoder()),
-            MAP_PROJANIM(OldSchoolZoneProt.MAP_PROJANIM, MapProjAnimEncoder()),
+            MAP_PROJANIM_V4(OldSchoolZoneProt.MAP_PROJANIM_V4, MapProjAnimV4Encoder()),
             OBJ_COUNT_V2(OldSchoolZoneProt.OBJ_COUNT_V2, ObjCountV2Encoder()),
             LOC_ANIM(OldSchoolZoneProt.LOC_ANIM, LocAnimEncoder()),
             SOUND_AREA(OldSchoolZoneProt.SOUND_AREA, SoundAreaEncoder()),

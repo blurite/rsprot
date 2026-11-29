@@ -13,7 +13,7 @@ public object OldSchoolZoneProt {
     public const val SOUND_AREA: Int = 9
     public const val OBJ_CUSTOMISE: Int = 10
     public const val OBJ_UNCUSTOMISE: Int = 11
-    public const val MAP_PROJANIM_V2: Int = 12
+    public const val MAP_PROJANIM_V5: Int = 12
     public const val SCRIPTEDPROJ_ADD: Int = 13
     public const val SCRIPTEDPROJ_CHANGE: Int = 14
     public const val LOC_ADD_CHANGE_V4: Int = 15

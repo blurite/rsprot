@@ -12,7 +12,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCustomiseEncoder
@@ -138,7 +138,7 @@ public class DesktopUpdateZonePartialEnclosedEncoder : MessageEncoder<UpdateZone
             SOUND_AREA(OldSchoolZoneProt.SOUND_AREA, SoundAreaEncoder()),
             LOC_ANIM(OldSchoolZoneProt.LOC_ANIM, LocAnimEncoder()),
             LOC_ADD_CHANGE_V3(OldSchoolZoneProt.LOC_ADD_CHANGE_V3, LocAddChangeV3Encoder()),
-            MAP_PROJANIM_V2(OldSchoolZoneProt.MAP_PROJANIM_V2, MapProjAnimV2Encoder()),
+            MAP_PROJANIM_V5(OldSchoolZoneProt.MAP_PROJANIM_V5, MapProjAnimV5Encoder()),
             ;
 
             companion object {

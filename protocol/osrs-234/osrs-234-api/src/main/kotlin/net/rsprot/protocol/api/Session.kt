@@ -11,7 +11,7 @@ import net.rsprot.protocol.api.logging.networkLog
 import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCustomise
@@ -192,7 +192,7 @@ public class Session<R>(
                     "partial enclosed as of revision 221 on Java clients. Packet: $message",
             )
         }
-        if (message is MapProjAnimV2 ||
+        if (message is MapProjAnimV5 ||
             message is ObjAddV3 ||
             message is ObjDelV3 ||
             message is ObjCountV2 ||

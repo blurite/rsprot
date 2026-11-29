@@ -124,7 +124,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 120
     const val IF_SETNPCHEAD = 121
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V2 = 122
-    const val MAP_PROJANIM = 123
+    const val MAP_PROJANIM_V4 = 123
     const val SET_PLAYER_OP = 124
     const val SET_NPC_UPDATE_ORIGIN = 125
     const val MESSAGE_GAME = 126

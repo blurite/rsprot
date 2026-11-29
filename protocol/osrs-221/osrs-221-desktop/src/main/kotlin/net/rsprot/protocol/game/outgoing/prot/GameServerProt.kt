@@ -57,7 +57,7 @@ public enum class GameServerProt(
     OBJ_COUNT_V2(GameServerProtId.OBJ_COUNT_V2, 11),
     OBJ_OPFILTER(GameServerProtId.OBJ_OPFILTER, 4),
     MAP_ANIM(GameServerProtId.MAP_ANIM, 6),
-    MAP_PROJANIM(GameServerProtId.MAP_PROJANIM, 20),
+    MAP_PROJANIM_V4(GameServerProtId.MAP_PROJANIM_V4, 20),
     SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
 
     // Specific packets

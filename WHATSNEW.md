@@ -258,7 +258,7 @@ revision 232 rolls out in server.
 A few now-unused packets were removed with this revision:
 - IF_SET_EVENTS_V1
 - IF_RESYNC_V1
-- MAP_PROJANIM_V1
+- MAP_PROJANIM_V4
 - PROJANIM_SPECIFIC_V3
 
 Additionally, the face-coord NPC extended info is no longer utilized by
@@ -279,7 +279,7 @@ Below is a list of additions to __server__ prots.
   up from the previous 10.
 - IF_RESYNC_V2 - a new variant of IF_RESYNC that adds support for the expanded
   ifbuttons, just like IF_SETEVENTS_V2
-- MAP_PROJANIM_V2 - a new variant of the regular MAP_PROJANIM, supporting
+- MAP_PROJANIM_V5 - a new variant of the regular MAP_PROJANIM_V4, supporting
   the end as an absolute coordinate, not relative to the start, allowing
   the projectile to be shot across-worlds.
   Additionally, the packet no longer multiplies the heights by 4 in the client,

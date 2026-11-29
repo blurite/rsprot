@@ -5,7 +5,7 @@ public object OldSchoolZoneProt {
     public const val LOC_ADD_CHANGE_V2: Int = 1
     public const val OBJ_ADD_V3: Int = 2
     public const val LOC_ANIM: Int = 3
-    public const val MAP_PROJANIM: Int = 4
+    public const val MAP_PROJANIM_V4: Int = 4
     public const val LOC_DEL: Int = 5
     public const val OBJ_OPFILTER: Int = 6
     public const val SOUND_AREA: Int = 7

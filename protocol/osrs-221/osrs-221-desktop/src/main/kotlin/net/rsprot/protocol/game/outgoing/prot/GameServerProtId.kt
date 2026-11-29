@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val RESET_ANIMS = 109
     const val MESSAGE_PRIVATE = 110
     const val IF_SETSCROLLPOS = 111
-    const val MAP_PROJANIM = 112
+    const val MAP_PROJANIM_V4 = 112
     const val VARP_SYNC = 113
     const val UPDATE_INV_STOPTRANSMIT = 114
     const val SYNTH_SOUND = 115

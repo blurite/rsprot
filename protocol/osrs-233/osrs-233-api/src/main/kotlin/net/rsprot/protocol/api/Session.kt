@@ -11,7 +11,7 @@ import net.rsprot.protocol.api.logging.networkLog
 import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.loginprot.incoming.util.LoginBlock
@@ -172,8 +172,8 @@ public class Session<R>(
                         "partial enclosed as of revision 221 on Java clients. Packet: $message",
                 )
             }
-            if (message is MapProjAnimV2) {
-                throw IllegalArgumentException("MapProjAnimV2 can only be sent as part of UpdateZonePartialEnclosed.")
+            if (message is MapProjAnimV5) {
+                throw IllegalArgumentException("MapProjAnimV5 can only be sent as part of UpdateZonePartialEnclosed.")
             }
         }
         val categoryId = category.id

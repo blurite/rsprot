@@ -8,7 +8,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
 /**
  * Proj anim specific packets are used to send a projectile for a specific user,
  * without anyone else in the world seeing it.
- * Unlike the regular [net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnim]
+ * Unlike the regular [net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV4]
  * zone packet, this packet does not support transmitting the source index.
 
  * @property id the id of the spotanim that is this projectile

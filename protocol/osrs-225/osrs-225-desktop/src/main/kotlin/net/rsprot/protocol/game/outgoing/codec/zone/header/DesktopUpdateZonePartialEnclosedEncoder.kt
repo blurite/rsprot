@@ -12,7 +12,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjDelV3Encoder
@@ -151,9 +151,9 @@ public class DesktopUpdateZonePartialEnclosedEncoder : MessageEncoder<UpdateZone
                 OldSchoolZoneProt.LOC_MERGE,
                 LocMergeEncoder(),
             ),
-            MAP_PROJANIM(
-                OldSchoolZoneProt.MAP_PROJANIM,
-                MapProjAnimEncoder(),
+            MAP_PROJANIM_V4(
+                OldSchoolZoneProt.MAP_PROJANIM_V4,
+                MapProjAnimV4Encoder(),
             ),
             OBJ_COUNT_V2(
                 OldSchoolZoneProt.OBJ_COUNT_V2,
