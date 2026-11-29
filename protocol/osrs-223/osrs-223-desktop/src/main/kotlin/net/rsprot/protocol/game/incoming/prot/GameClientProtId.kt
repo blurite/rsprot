@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 62
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 63
     const val EVENT_MOUSE_MOVE = 64
-    const val OPLOC2 = 65
+    const val OPLOC2_V1 = 65
     const val OPPLAYER5 = 66
     const val OPPLAYER1 = 67
     const val OPOBJ1 = 68

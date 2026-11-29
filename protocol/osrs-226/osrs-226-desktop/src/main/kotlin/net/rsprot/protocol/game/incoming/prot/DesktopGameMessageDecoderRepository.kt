@@ -25,7 +25,7 @@ import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatKickDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatSetRankDecoder
 import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocV1Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2V1Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc3Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5Decoder
@@ -123,7 +123,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpNpcTDecoder())
 
                 bind(OpLoc1V1Decoder())
-                bind(OpLoc2Decoder())
+                bind(OpLoc2V1Decoder())
                 bind(OpLoc3Decoder())
                 bind(OpLoc4Decoder())
                 bind(OpLoc5Decoder())

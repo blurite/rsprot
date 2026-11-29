@@ -44,7 +44,7 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_MOVE = 40
     const val OPLOC4 = 41
     const val OPLOC1_V1 = 42
-    const val OPLOC2 = 43
+    const val OPLOC2_V1 = 43
     const val OPNPC1 = 44
     const val REFLECTION_CHECK_REPLY = 45
     const val FRIENDLIST_DEL = 46

@@ -40,7 +40,7 @@ internal object GameClientProtId {
     const val IF_BUTTON1 = 36
     const val OPPLAYER5 = 37
     const val OPOBJ2 = 38
-    const val OPLOC2 = 39
+    const val OPLOC2_V1 = 39
     const val SEND_SNAPSHOT = 40
     const val IF_BUTTON10 = 41
     const val OPLOC5 = 42

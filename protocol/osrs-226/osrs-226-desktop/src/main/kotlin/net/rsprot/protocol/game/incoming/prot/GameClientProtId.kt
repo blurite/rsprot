@@ -96,7 +96,7 @@ internal object GameClientProtId {
     const val OPPLAYER4 = 92
     const val IF_BUTTON10 = 93
     const val EVENT_CAMERA_POSITION = 94
-    const val OPLOC2 = 95
+    const val OPLOC2_V1 = 95
     const val IF_CRMVIEW_OP = 96
     const val CLANSETTINGS_FULL_REQUEST = 97
     const val OPNPC4 = 98

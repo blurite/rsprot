@@ -1,7 +1,7 @@
 package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
-    const val OPLOC2 = 0
+    const val OPLOC2_V1 = 0
     const val EVENT_KEYBOARD = 1
     const val RESUME_P_COUNTDIALOG = 2
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 3

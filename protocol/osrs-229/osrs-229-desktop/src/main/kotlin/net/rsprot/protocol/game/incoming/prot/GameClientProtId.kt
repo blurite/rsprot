@@ -87,7 +87,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 83
     const val IF_BUTTONT = 84
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 85
-    const val OPLOC2 = 86
+    const val OPLOC2_V1 = 86
     const val IF_BUTTON7 = 87
     const val OPPLAYERU = 88
     const val BUG_REPORT = 89

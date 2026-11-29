@@ -99,7 +99,7 @@ internal object GameClientProtId {
     const val IF_SCRIPT_TRIGGER = 95
     const val IDLE = 96
     const val OPLOC1_V1 = 97
-    const val OPLOC2 = 98
+    const val OPLOC2_V1 = 98
     const val NO_TIMEOUT = 99
     const val IF_SUBOP = 100
 }

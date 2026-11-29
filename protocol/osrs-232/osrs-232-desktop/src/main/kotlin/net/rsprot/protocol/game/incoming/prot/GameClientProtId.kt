@@ -30,7 +30,7 @@ internal object GameClientProtId {
     const val RESUME_PAUSEBUTTON = 26
     const val RSEVEN_STATUS = 27
     const val OPLOC1_V1 = 28
-    const val OPLOC2 = 29
+    const val OPLOC2_V1 = 29
     const val CLANCHANNEL_KICKUSER = 30
     const val OPOBJ2 = 31
     const val EXAMINE_LOC_V1 = 32

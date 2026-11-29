@@ -79,7 +79,7 @@ internal object GameClientProtId {
     const val OPOBJ5 = 75
     const val HISCORE_REQUEST = 76
     const val OPLOCU = 77
-    const val OPLOC2 = 78
+    const val OPLOC2_V1 = 78
     const val EVENT_NATIVE_MOUSE_CLICK = 79
     const val MESSAGE_PUBLIC = 80
     const val OPNPC3 = 81

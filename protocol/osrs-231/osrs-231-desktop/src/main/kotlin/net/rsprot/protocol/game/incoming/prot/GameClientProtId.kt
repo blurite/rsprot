@@ -35,7 +35,7 @@ internal object GameClientProtId {
     const val SOUND_JINGLEEND = 31
     const val SET_HEADING = 32
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 33
-    const val OPLOC2 = 34
+    const val OPLOC2_V1 = 34
     const val BUG_REPORT = 35
     const val SEND_SNAPSHOT = 36
     const val OPNPC1 = 37

@@ -86,7 +86,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_SCROLL = 82
     const val OPPLAYERU = 83
     const val OPLOC3 = 84
-    const val OPLOC2 = 85
+    const val OPLOC2_V1 = 85
     const val MOVE_GAMECLICK = 86
     const val IF_BUTTON3 = 87
     const val OPLOCT = 88

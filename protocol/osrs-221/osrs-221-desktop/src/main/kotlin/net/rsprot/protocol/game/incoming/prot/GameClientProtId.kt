@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val IF_BUTTON3 = 87
     const val IF_BUTTON9 = 88
     const val OPNPCT = 89
-    const val OPLOC2 = 90
+    const val OPLOC2_V1 = 90
     const val IF_BUTTON2 = 91
     const val IF_CRMVIEW_OP = 92
     const val OPOBJ5 = 93
