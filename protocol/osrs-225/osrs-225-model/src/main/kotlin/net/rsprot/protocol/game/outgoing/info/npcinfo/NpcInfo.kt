@@ -612,7 +612,7 @@ public class NpcInfo internal constructor(
             }
             details.previousPacket =
                 if (this.viewDistance > MAX_SMALL_PACKET_DISTANCE) {
-                    NpcInfoLarge(backingBuffer(details.worldId))
+                    NpcInfoLargeV4(backingBuffer(details.worldId))
                 } else {
                     NpcInfoSmallV4(backingBuffer(details.worldId))
                 }

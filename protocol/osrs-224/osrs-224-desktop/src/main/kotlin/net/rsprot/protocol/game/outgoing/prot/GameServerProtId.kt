@@ -97,7 +97,7 @@ internal object GameServerProtId {
     const val CLANCHANNEL_FULL = 93
     const val NPC_INFO_SMALL_V4 = 94
     const val UPDATE_TRADINGPOST = 95
-    const val NPC_INFO_LARGE = 96
+    const val NPC_INFO_LARGE_V4 = 96
     const val IF_SETSCROLLPOS = 97
     const val MESSAGE_GAME = 98
     const val MIDI_JINGLE = 99

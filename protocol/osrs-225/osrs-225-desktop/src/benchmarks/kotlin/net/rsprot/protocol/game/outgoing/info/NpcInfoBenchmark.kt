@@ -13,7 +13,7 @@ import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatar
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarExceptionHandler
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfo
-import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoLarge
+import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoLargeV4
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoSmallV4
 import net.rsprot.protocol.game.outgoing.info.util.BuildArea
@@ -130,7 +130,7 @@ class NpcInfoBenchmark {
             packet.markConsumed()
             when (packet) {
                 is NpcInfoSmallV4 -> packet.release()
-                is NpcInfoLarge -> packet.release()
+                is NpcInfoLargeV4 -> packet.release()
                 else -> throw IllegalStateException("Unknown packet type: $packet")
             }
         }

@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val IF_OPENSUB = 106
     const val MIDI_SONG = 107
     const val UPDATE_IGNORELIST = 108
-    const val NPC_INFO_LARGE = 109
+    const val NPC_INFO_LARGE_V4 = 109
     const val CAM_MOVETO_ARC = 110
     const val NPC_ANIM_SPECIFIC = 111
     const val SEND_PING = 112

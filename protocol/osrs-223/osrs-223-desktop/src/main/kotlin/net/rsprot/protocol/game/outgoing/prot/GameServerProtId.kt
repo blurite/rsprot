@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val MIDI_SONG = 29
     const val RUNCLIENTSCRIPT = 30
     const val CLANSETTINGS_FULL = 31
-    const val NPC_INFO_LARGE = 32
+    const val NPC_INFO_LARGE_V4 = 32
     const val SET_HEATMAP_ENABLED = 33
     const val URL_OPEN = 34
     const val IF_MOVESUB = 35
