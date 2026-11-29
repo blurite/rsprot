@@ -113,7 +113,7 @@ import net.rsprot.protocol.game.outgoing.codec.specific.NpcHeadIconSpecificEncod
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjAddSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCountSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificEncoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
@@ -214,7 +214,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ObjDelSpecificEncoder())
                 bind(ObjCountSpecificEncoder())
                 bind(ObjEnabledOpsSpecificEncoder())
-                bind(ObjCustomiseSpecificEncoder())
+                bind(ObjCustomiseSpecificV1Encoder())
                 bind(ObjUncustomiseSpecificEncoder())
 
                 bind(PlayerInfoV2Encoder())
