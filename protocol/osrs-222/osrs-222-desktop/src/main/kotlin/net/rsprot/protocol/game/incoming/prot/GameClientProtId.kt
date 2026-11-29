@@ -83,7 +83,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_FULL_REQUEST = 79
     const val RESUME_P_COUNTDIALOG = 80
     const val MESSAGE_PUBLIC = 81
-    const val OPLOCT = 82
+    const val OPLOCT_V2 = 82
     const val NO_TIMEOUT = 83
     const val UPDATE_PLAYER_MODEL = 84
     const val OPLOC1_V1 = 85

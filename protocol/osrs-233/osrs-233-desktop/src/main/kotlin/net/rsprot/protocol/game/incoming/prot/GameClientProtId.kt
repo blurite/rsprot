@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
     const val OPLOC3_V1 = 0
-    const val OPLOCT = 1
+    const val OPLOCT_V2 = 1
     const val OPWORLDENTITY3 = 2
     const val OPOBJ4 = 3
     const val EVENT_MOUSE_MOVE = 4

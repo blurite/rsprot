@@ -48,12 +48,12 @@ public enum class GameClientProt(
     OPLOC4_V2(GameClientProtId.OPLOC4_V2, 8),
     OPLOC5_V2(GameClientProtId.OPLOC5_V2, 8),
     EXAMINE_LOC_V1(GameClientProtId.EXAMINE_LOC_V1, 2),
-    OPLOCT(GameClientProtId.OPLOCT, 15),
+    OPLOCT_V2(GameClientProtId.OPLOCT_V2, 15),
 
     @Deprecated(
         "Deprecated since inventory rework in revision 204, " +
-            "all usages go through OPLOCT now.",
-        replaceWith = ReplaceWith("OPLOCT"),
+            "all usages go through OPLOCT_V2 now.",
+        replaceWith = ReplaceWith("OPLOCT_V2"),
     )
     OPLOCU(GameClientProtId.OPLOCU, 15),
 
