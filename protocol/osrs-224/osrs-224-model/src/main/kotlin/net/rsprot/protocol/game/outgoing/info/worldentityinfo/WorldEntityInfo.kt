@@ -229,7 +229,7 @@ public class WorldEntityInfo internal constructor(
      * in a per-player perspective.
      * @return the world entity packet instance.
      */
-    public fun toPacket(): WorldEntityInfoPacket {
+    public fun toPacket(): WorldEntityInfoV1Packet {
         val exception = this.exception
         if (exception != null) {
             throw InfoProcessException(
@@ -237,7 +237,7 @@ public class WorldEntityInfo internal constructor(
                 exception,
             )
         }
-        return WorldEntityInfoPacket(backingBuffer())
+        return WorldEntityInfoV1Packet(backingBuffer())
     }
 
     /**

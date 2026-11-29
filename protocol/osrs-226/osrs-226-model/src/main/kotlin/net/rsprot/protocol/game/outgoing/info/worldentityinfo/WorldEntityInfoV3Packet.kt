@@ -27,5 +27,5 @@ public class WorldEntityInfoV3Packet(
 
     override fun isConsumed(): Boolean = this.consumed
 
-    override fun toString(): String = "WorldEntityInfoPacket()"
+    override fun toString(): String = "WorldEntityInfoV3Packet()"
 }

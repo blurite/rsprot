@@ -412,7 +412,7 @@ revisions, though.
 #### Additions
 1. A new server prot for PROJANIM_SPECIFIC_V4, which now includes the source index
    property. The old ones are now deprecated.
-2. A new server prot for WORLDENTITY_INFO, which has a new byte addition
+2. A new server prot for WORLDENTITY_INFO_V2, which has a new byte addition
    for the current height level of the world entity, allowing it to teleport up
    and down.
 3. EVENT_NATIVE_MOUSE_MOVE packet has been restored, and comes with a small
@@ -487,7 +487,7 @@ direction.
   position of the local player - instead it must be transmitted via the origin
   point. This coordinate should point to the local player coordinate in the build
   area for root world updates - it needs to be different for world entities, though.
-- WORLDENTITY_INFO: A new info protocol used to keep track of any world entities
+- WORLDENTITY_INFO_V1: A new info protocol used to keep track of any world entities
   for a given player. This packet is quite similar to player and NPC info,
   except it does not have any extended info support.
 - REBUILD_WORLDENTITY: A packet to draw an instance into the build area of

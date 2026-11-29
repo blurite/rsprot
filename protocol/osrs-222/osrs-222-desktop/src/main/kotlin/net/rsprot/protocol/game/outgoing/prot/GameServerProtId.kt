@@ -87,7 +87,7 @@ internal object GameServerProtId {
     const val IF_MOVESUB = 83
     const val MIDI_SONG_OLD = 84
     const val CHAT_FILTER_SETTINGS = 85
-    const val WORLDENTITY_INFO = 86
+    const val WORLDENTITY_INFO_V1 = 86
     const val IF_SETNPCHEAD_ACTIVE = 87
     const val UPDATE_STOCKMARKET_SLOT = 88
     const val MIDI_SONG_WITHSECONDARY = 89

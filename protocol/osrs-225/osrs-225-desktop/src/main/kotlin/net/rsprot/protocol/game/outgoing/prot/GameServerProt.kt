@@ -92,13 +92,13 @@ public enum class GameServerProt(
     // World entity packets
     CLEAR_ENTITIES(GameServerProtId.CLEAR_ENTITIES, 0),
     SET_ACTIVE_WORLD(GameServerProtId.SET_ACTIVE_WORLD, 4),
-    WORLDENTITY_INFO(GameServerProtId.WORLDENTITY_INFO, Prot.VAR_SHORT),
+    WORLDENTITY_INFO_V2(GameServerProtId.WORLDENTITY_INFO_V2, Prot.VAR_SHORT),
 
     @Deprecated(
         "Deprecated as a new variant that supports fine height was introduced.",
-        replaceWith = ReplaceWith("WORLDENTITY_INFO"),
+        replaceWith = ReplaceWith("WORLDENTITY_INFO_V2"),
     )
-    WORLDENTITY_INFO_OLD(GameServerProtId.WORLDENTITY_INFO_OLD, Prot.VAR_SHORT),
+    WORLDENTITY_INFO_V1(GameServerProtId.WORLDENTITY_INFO_V1, Prot.VAR_SHORT),
 
     // Map packets
     REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),

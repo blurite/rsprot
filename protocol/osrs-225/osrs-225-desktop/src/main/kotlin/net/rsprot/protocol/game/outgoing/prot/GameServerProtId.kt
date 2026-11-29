@@ -76,7 +76,7 @@ internal object GameServerProtId {
     const val LOC_ADD_CHANGE_V2 = 72
     const val CAM_ROTATETO = 73
     const val UPDATE_INV_STOPTRANSMIT = 74
-    const val WORLDENTITY_INFO_OLD = 75
+    const val WORLDENTITY_INFO_V1 = 75
     const val MIDI_SONG_WITHSECONDARY = 76
     const val UPDATE_STOCKMARKET_SLOT = 77
     const val RUNCLIENTSCRIPT = 78
@@ -135,7 +135,7 @@ internal object GameServerProtId {
     const val REBUILD_WORLDENTITY_V2 = 131
     const val HIDENPCOPS = 132
     const val HIDELOCOPS = 133
-    const val WORLDENTITY_INFO = 134
+    const val WORLDENTITY_INFO_V2 = 134
     const val PROJANIM_SPECIFIC_V4 = 135
     const val UNKNOWN_STRING = 136
 }
