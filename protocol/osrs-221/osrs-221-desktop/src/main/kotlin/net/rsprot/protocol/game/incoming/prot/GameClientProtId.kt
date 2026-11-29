@@ -33,7 +33,7 @@ internal object GameClientProtId {
     const val IGNORELIST_DEL = 29
     const val OPOBJU = 30
     const val FRIENDCHAT_SETRANK = 31
-    const val OPNPC1 = 32
+    const val OPNPC1_V1 = 32
     const val OPPLAYER7 = 33
     const val EVENT_NATIVE_MOUSE_CLICK = 34
     const val OPNPC2 = 35

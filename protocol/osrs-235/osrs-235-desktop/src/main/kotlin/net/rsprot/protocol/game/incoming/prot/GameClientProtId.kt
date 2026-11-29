@@ -24,7 +24,7 @@ internal object GameClientProtId {
     const val DETECT_MODIFIED_CLIENT = 20
     const val RESUME_P_NAMEDIALOG = 21
     const val CLOSE_MODAL = 22
-    const val OPNPC1 = 23
+    const val OPNPC1_V1 = 23
     const val MOVE_MINIMAPCLICK = 24
     const val CLIENT_CHEAT = 25
     const val OPNPC2 = 26

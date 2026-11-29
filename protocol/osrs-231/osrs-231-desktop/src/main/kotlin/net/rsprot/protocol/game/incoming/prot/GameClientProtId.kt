@@ -38,7 +38,7 @@ internal object GameClientProtId {
     const val OPLOC2_V1 = 34
     const val BUG_REPORT = 35
     const val SEND_SNAPSHOT = 36
-    const val OPNPC1 = 37
+    const val OPNPC1_V1 = 37
     const val RESUME_P_NAMEDIALOG = 38
     const val OPNPC4 = 39
     const val OPLOC4_V1 = 40

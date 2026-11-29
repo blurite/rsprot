@@ -33,7 +33,7 @@ internal object GameClientProtId {
     const val OPOBJ4 = 29
     const val OPPLAYER2 = 30
     const val OPPLAYER7 = 31
-    const val OPNPC1 = 32
+    const val OPNPC1_V1 = 32
     const val OPPLAYER4 = 33
     const val FRIENDCHAT_SETRANK = 34
     const val OPNPCU = 35

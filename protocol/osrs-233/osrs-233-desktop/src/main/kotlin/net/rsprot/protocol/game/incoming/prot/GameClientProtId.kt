@@ -54,7 +54,7 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 50
     const val RESUME_P_OBJDIALOG = 51
     const val FRIENDCHAT_JOIN_LEAVE = 52
-    const val OPNPC1 = 53
+    const val OPNPC1_V1 = 53
     const val SEND_SNAPSHOT = 54
     const val OPWORLDENTITY2 = 55
     const val OPLOC5_V1 = 56

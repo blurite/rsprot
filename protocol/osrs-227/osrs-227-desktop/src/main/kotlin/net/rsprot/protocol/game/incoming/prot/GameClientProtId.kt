@@ -62,7 +62,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_KICK = 58
     const val CLANSETTINGS_FULL_REQUEST = 59
     const val OPLOCU_V1 = 60
-    const val OPNPC1 = 61
+    const val OPNPC1_V1 = 61
     const val IDLE = 62
     const val MESSAGE_PRIVATE = 63
     const val MESSAGE_PUBLIC = 64

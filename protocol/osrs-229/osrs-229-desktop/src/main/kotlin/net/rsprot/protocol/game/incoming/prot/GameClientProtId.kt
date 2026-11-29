@@ -16,7 +16,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 12
     const val FRIENDCHAT_JOIN_LEAVE = 13
     const val OPLOCT_V2 = 14
-    const val OPNPC1 = 15
+    const val OPNPC1_V1 = 15
     const val IF_BUTTON = 16
     const val TELEPORT = 17
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 18

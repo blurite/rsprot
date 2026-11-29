@@ -33,7 +33,7 @@ internal object GameClientProtId {
     const val IF_BUTTON1 = 29
     const val IF_CRMVIEW_OP = 30
     const val RESUME_P_NAMEDIALOG = 31
-    const val OPNPC1 = 32
+    const val OPNPC1_V1 = 32
     const val IF_BUTTON10 = 33
     const val OPNPC3 = 34
     const val OPLOCT_V2 = 35

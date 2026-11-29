@@ -2,17 +2,17 @@ package net.rsprot.protocol.game.incoming.codec.npcs
 
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.protocol.ClientProt
-import net.rsprot.protocol.game.incoming.npcs.OpNpc
+import net.rsprot.protocol.game.incoming.npcs.OpNpcV1
 import net.rsprot.protocol.game.incoming.prot.GameClientProt
 import net.rsprot.protocol.message.codec.MessageDecoder
 
-public class OpNpc5Decoder : MessageDecoder<OpNpc> {
+public class OpNpc5Decoder : MessageDecoder<OpNpcV1> {
     override val prot: ClientProt = GameClientProt.OPNPC5
 
-    override fun decode(buffer: JagByteBuf): OpNpc {
+    override fun decode(buffer: JagByteBuf): OpNpcV1 {
         val index = buffer.g2Alt2()
         val controlKey = buffer.g1Alt1() == 1
-        return OpNpc(
+        return OpNpcV1(
             index,
             controlKey,
             5,

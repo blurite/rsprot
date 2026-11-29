@@ -59,7 +59,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_CLICK = 55
     const val IF_BUTTON6 = 56
     const val BUG_REPORT = 57
-    const val OPNPC1 = 58
+    const val OPNPC1_V1 = 58
     const val CONNECTION_TELEMETRY = 59
     const val MESSAGE_PRIVATE = 60
     const val IF_BUTTOND = 61

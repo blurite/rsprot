@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val MAP_BUILD_COMPLETE = 54
     const val MOVE_MINIMAPCLICK = 55
     const val RESUME_P_NAMEDIALOG = 56
-    const val OPNPC1 = 57
+    const val OPNPC1_V1 = 57
     const val EVENT_KEYBOARD = 58
     const val FRIENDLIST_DEL = 59
     const val OPNPC5 = 60
