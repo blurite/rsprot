@@ -17,7 +17,7 @@ import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCustomise
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjUncustomise
 import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
@@ -203,7 +203,7 @@ public class Session<R>(
         }
         if (message is MapProjAnimV2 ||
             message is ObjAddV3 ||
-            message is ObjDel ||
+            message is ObjDelV3 ||
             message is ObjCountV2 ||
             message is ObjEnabledOps ||
             message is ObjCustomise ||

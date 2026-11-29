@@ -81,7 +81,7 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 77
     const val IF_SETNPCHEAD_ACTIVE = 78
     const val CAM_LOOKAT_EASED_ANGLE_RELATIVE = 79
-    const val OBJ_DEL = 80
+    const val OBJ_DEL_V3 = 80
     const val CAM_LOOKAT_EASED_ANGLE_ABSOLUTE = 81
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 82
     const val IF_CLEARINV = 83

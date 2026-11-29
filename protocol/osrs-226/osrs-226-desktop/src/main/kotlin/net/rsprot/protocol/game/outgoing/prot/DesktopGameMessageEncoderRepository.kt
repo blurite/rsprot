@@ -135,7 +135,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapProjAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjAddV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCountV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjCustomiseEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjDelEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjDelV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjEnabledOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.ObjUncustomiseEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaEncoder
@@ -194,7 +194,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(LocAnimEncoder())
                 bind(LocMergeEncoder())
                 bind(ObjAddV3Encoder())
-                bind(ObjDelEncoder())
+                bind(ObjDelV3Encoder())
                 bind(ObjCountV2Encoder())
                 bind(ObjCustomiseEncoder())
                 bind(ObjUncustomiseEncoder())
