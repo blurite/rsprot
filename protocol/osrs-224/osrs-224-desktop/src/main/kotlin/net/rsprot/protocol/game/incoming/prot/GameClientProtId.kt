@@ -56,7 +56,7 @@ internal object GameClientProtId {
     const val EXAMINE_LOC_V1 = 52
     const val OPOBJT_V2 = 53
     const val RESUME_PAUSEBUTTON = 54
-    const val OPOBJ1 = 55
+    const val OPOBJ1_V1 = 55
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 56
     const val BUG_REPORT = 57
     const val RESUME_P_NAMEDIALOG = 58

@@ -23,7 +23,7 @@ internal object GameClientProtId {
     const val OPLOCU_V1 = 19
     const val REFLECTION_CHECK_REPLY = 20
     const val EVENT_NATIVE_MOUSE_CLICK = 21
-    const val OPOBJ1 = 22
+    const val OPOBJ1_V1 = 22
     const val BUG_REPORT = 23
     const val IF_BUTTON9 = 24
     const val IF_BUTTON6 = 25

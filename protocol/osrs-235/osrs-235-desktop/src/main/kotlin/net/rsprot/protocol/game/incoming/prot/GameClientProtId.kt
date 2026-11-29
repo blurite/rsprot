@@ -32,7 +32,7 @@ internal object GameClientProtId {
     const val OPLOC4_V1 = 28
     const val OPPLAYER7 = 29
     const val IF_SCRIPT_TRIGGER = 30
-    const val OPOBJ1 = 31
+    const val OPOBJ1_V1 = 31
     const val RESUME_P_STRINGDIALOG = 32
     const val EVENT_MOUSE_SCROLL = 33
     const val CLANSETTINGS_FULL_REQUEST = 34

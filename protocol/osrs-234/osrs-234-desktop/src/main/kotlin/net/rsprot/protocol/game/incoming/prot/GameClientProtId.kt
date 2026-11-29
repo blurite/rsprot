@@ -88,7 +88,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITYT = 84
     const val BUG_REPORT = 85
     const val MESSAGE_PRIVATE = 86
-    const val OPOBJ1 = 87
+    const val OPOBJ1_V1 = 87
     const val RESUME_P_STRINGDIALOG = 88
     const val SET_HEADING = 89
     const val OPOBJ4 = 90

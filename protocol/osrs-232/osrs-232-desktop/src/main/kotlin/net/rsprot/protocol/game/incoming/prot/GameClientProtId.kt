@@ -72,7 +72,7 @@ internal object GameClientProtId {
     const val OPNPC2_V1 = 68
     const val SET_HEADING = 69
     const val OPOBJ5 = 70
-    const val OPOBJ1 = 71
+    const val OPOBJ1_V1 = 71
     const val SEND_SNAPSHOT = 72
     const val FRIENDLIST_ADD = 73
     const val IF_SCRIPT_TRIGGER = 74

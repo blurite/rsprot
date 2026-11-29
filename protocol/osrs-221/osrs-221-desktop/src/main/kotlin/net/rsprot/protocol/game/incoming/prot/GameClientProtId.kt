@@ -81,7 +81,7 @@ internal object GameClientProtId {
     const val OPPLAYER5 = 77
     const val FRIENDLIST_DEL = 78
     const val OPLOC4_V1 = 79
-    const val OPOBJ1 = 80
+    const val OPOBJ1_V1 = 80
     const val BUG_REPORT = 81
     const val MOVE_GAMECLICK = 82
     const val HISCORE_REQUEST = 83

@@ -91,7 +91,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL = 87
     const val OPPLAYER4 = 88
     const val OPOBJU = 89
-    const val OPOBJ1 = 90
+    const val OPOBJ1_V1 = 90
     const val RESUME_P_COUNTDIALOG = 91
     const val FRIENDLIST_ADD = 92
     const val RESUME_PAUSEBUTTON = 93

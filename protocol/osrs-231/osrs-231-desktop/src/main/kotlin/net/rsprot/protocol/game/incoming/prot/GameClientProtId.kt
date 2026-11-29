@@ -100,7 +100,7 @@ internal object GameClientProtId {
     const val DETECT_MODIFIED_CLIENT = 96
     const val OPLOCU_V1 = 97
     const val CONNECTION_TELEMETRY = 98
-    const val OPOBJ1 = 99
+    const val OPOBJ1_V1 = 99
     const val OPPLAYER4 = 100
     const val IF_BUTTONX = 101
 }

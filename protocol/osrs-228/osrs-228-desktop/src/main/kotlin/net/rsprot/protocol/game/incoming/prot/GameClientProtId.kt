@@ -27,7 +27,7 @@ internal object GameClientProtId {
     const val OPPLAYER3 = 23
     const val CLOSE_MODAL = 24
     const val OPPLAYERU = 25
-    const val OPOBJ1 = 26
+    const val OPOBJ1_V1 = 26
     const val OPOBJ2 = 27
     const val CLIENT_CHEAT = 28
     const val OPOBJ4 = 29

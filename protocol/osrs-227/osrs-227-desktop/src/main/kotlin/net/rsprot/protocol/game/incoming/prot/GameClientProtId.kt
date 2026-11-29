@@ -23,7 +23,7 @@ internal object GameClientProtId {
     const val IF_BUTTON4 = 19
     const val CLICKWORLDMAP = 20
     const val IF_BUTTON6 = 21
-    const val OPOBJ1 = 22
+    const val OPOBJ1_V1 = 22
     const val IF_BUTTON8 = 23
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 24
     const val OPNPCU = 25

@@ -27,7 +27,7 @@ internal object GameClientProtId {
     const val IF_BUTTON8 = 23
     const val WINDOW_STATUS = 24
     const val MOVE_GAMECLICK = 25
-    const val OPOBJ1 = 26
+    const val OPOBJ1_V1 = 26
     const val MAP_BUILD_COMPLETE = 27
     const val SEND_SNAPSHOT = 28
     const val CLOSE_MODAL = 29

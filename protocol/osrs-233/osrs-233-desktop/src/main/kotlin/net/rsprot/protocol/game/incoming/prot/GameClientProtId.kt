@@ -17,7 +17,7 @@ internal object GameClientProtId {
     const val CONNECTION_TELEMETRY = 13
     const val CLANSETTINGS_FULL_REQUEST = 14
     const val OPPLAYER2 = 15
-    const val OPOBJ1 = 16
+    const val OPOBJ1_V1 = 16
     const val BUG_REPORT = 17
     const val OPOBJ3 = 18
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 19

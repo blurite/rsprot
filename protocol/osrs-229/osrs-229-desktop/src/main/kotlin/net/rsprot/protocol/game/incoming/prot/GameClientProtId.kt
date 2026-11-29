@@ -8,7 +8,7 @@ internal object GameClientProtId {
     const val OPLOC1_V1 = 4
     const val IF_BUTTON1 = 5
     const val SEND_PING_REPLY = 6
-    const val OPOBJ1 = 7
+    const val OPOBJ1_V1 = 7
     const val EVENT_CAMERA_POSITION = 8
     const val CLANCHANNEL_KICKUSER = 9
     const val OPOBJ3 = 10
