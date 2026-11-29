@@ -90,7 +90,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Enco
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
@@ -287,7 +287,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ChatFilterSettingsEncoder())
                 bind(ChatFilterSettingsPrivateChatEncoder())
                 bind(UpdateTradingPostEncoder())
-                bind(UpdateStockMarketSlotEncoder())
+                bind(UpdateStockMarketSlotV1Encoder())
 
                 bind(HintArrowEncoder())
                 bind(ResetAnimsEncoder())

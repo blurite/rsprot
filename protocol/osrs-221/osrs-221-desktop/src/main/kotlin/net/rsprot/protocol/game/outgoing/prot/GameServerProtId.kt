@@ -66,7 +66,7 @@ internal object GameServerProtId {
     const val IF_SETANIM = 62
     const val LOC_MERGE = 63
     const val URL_OPEN = 64
-    const val UPDATE_STOCKMARKET_SLOT = 65
+    const val UPDATE_STOCKMARKET_SLOT_V1 = 65
     const val IF_SETPOSITION = 66
     const val IF_SETPLAYERMODEL_OBJ = 67
     const val SERVER_TICK_END = 68
