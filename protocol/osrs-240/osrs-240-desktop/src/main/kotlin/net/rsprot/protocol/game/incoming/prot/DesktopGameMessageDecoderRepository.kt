@@ -64,12 +64,12 @@ import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4V2Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5V2Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc6Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpcTDecoder
+import net.rsprot.protocol.game.incoming.codec.objs.ExamineObjV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj1V2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj2V2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj3V2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj4V2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj5V2Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj6Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObjTDecoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer1Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer2Decoder
@@ -136,7 +136,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpObj3V2Decoder())
                 bind(OpObj4V2Decoder())
                 bind(OpObj5V2Decoder())
-                bind(OpObj6Decoder())
+                bind(ExamineObjV2Decoder())
                 bind(OpObjTDecoder())
 
                 bind(OpPlayer1Decoder())
