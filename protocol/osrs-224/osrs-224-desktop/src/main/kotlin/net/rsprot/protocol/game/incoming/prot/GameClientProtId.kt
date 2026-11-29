@@ -63,7 +63,7 @@ internal object GameClientProtId {
     const val OPLOCT_V2 = 59
     const val IF_BUTTONT = 60
     const val OPNPCT_V2 = 61
-    const val OPOBJ5 = 62
+    const val OPOBJ5_V1 = 62
     const val MAP_BUILD_COMPLETE = 63
     const val OPLOC2_V1 = 64
     const val IF_CRMVIEW_OP = 65

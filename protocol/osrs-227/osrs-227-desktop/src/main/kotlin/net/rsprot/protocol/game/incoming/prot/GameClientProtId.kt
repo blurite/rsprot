@@ -81,7 +81,7 @@ internal object GameClientProtId {
     const val OPPLAYER7 = 77
     const val FRIENDLIST_ADD = 78
     const val NO_TIMEOUT = 79
-    const val OPOBJ5 = 80
+    const val OPOBJ5_V1 = 80
     const val OPLOCT_V2 = 81
     const val FRIENDLIST_DEL = 82
     const val SEND_PING_REPLY = 83

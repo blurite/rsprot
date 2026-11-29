@@ -15,7 +15,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val FRIENDLIST_DEL = 13
-    const val OPOBJ5 = 14
+    const val OPOBJ5_V1 = 14
     const val IF_BUTTONT = 15
     const val IF_BUTTON5 = 16
     const val IF_BUTTON6 = 17

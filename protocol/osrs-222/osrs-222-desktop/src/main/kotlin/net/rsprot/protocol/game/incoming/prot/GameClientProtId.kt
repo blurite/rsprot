@@ -26,7 +26,7 @@ internal object GameClientProtId {
     const val BUG_REPORT = 22
     const val OPPLAYER6 = 23
     const val MOVE_GAMECLICK = 24
-    const val OPOBJ5 = 25
+    const val OPOBJ5_V1 = 25
     const val OPOBJ2_V1 = 26
     const val FRIENDLIST_DEL = 27
     const val EXAMINE_OBJ_V2 = 28

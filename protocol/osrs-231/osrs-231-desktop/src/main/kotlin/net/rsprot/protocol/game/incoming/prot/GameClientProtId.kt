@@ -20,7 +20,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 16
     const val IF_BUTTON2 = 17
     const val IF_BUTTON3 = 18
-    const val OPOBJ5 = 19
+    const val OPOBJ5_V1 = 19
     const val RSEVEN_STATUS = 20
     const val IF_CRMVIEW_OP = 21
     const val CLANCHANNEL_KICKUSER = 22

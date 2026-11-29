@@ -7,7 +7,7 @@ internal object GameClientProtId {
     const val OPOBJ4_V1 = 3
     const val EVENT_MOUSE_MOVE = 4
     const val RESUME_PAUSEBUTTON = 5
-    const val OPOBJ5 = 6
+    const val OPOBJ5_V1 = 6
     const val SOUND_JINGLEEND = 7
     const val CLICKWORLDMAP = 8
     const val IF_BUTTONX = 9

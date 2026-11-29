@@ -92,7 +92,7 @@ internal object GameClientProtId {
     const val SET_HEADING = 88
     const val RSEVEN_STATUS = 89
     const val OPNPCT_V2 = 90
-    const val OPOBJ5 = 91
+    const val OPOBJ5_V1 = 91
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 92
     const val WINDOW_STATUS = 93
     const val EVENT_NATIVE_MOUSE_CLICK_V1 = 94

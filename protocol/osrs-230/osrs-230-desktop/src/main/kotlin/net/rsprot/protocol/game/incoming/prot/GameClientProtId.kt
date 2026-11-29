@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
     const val NO_TIMEOUT = 0
-    const val OPOBJ5 = 1
+    const val OPOBJ5_V1 = 1
     const val SET_HEADING = 2
     const val EVENT_APPLET_FOCUS = 3
     const val MESSAGE_PUBLIC = 4

@@ -31,7 +31,7 @@ internal object GameClientProtId {
     const val MESSAGE_PRIVATE = 27
     const val CLOSE_MODAL = 28
     const val EXIT_FREECAM = 29
-    const val OPOBJ5 = 30
+    const val OPOBJ5_V1 = 30
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 31
     const val TELEPORT = 32
     const val OPNPCT_V2 = 33

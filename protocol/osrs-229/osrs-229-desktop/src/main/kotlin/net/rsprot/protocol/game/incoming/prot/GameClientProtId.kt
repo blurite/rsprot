@@ -71,7 +71,7 @@ internal object GameClientProtId {
     const val MOVE_GAMECLICK = 67
     const val EXAMINE_LOC_V1 = 68
     const val IF_BUTTON8 = 69
-    const val OPOBJ5 = 70
+    const val OPOBJ5_V1 = 70
     const val MOVE_MINIMAPCLICK = 71
     const val OPOBJT_V2 = 72
     const val OPNPC6 = 73

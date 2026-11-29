@@ -33,7 +33,7 @@ internal object GameClientProtId {
     const val CLIENT_CHEAT = 29
     const val DETECT_MODIFIED_CLIENT = 30
     const val SEND_SNAPSHOT = 31
-    const val OPOBJ5 = 32
+    const val OPOBJ5_V1 = 32
     const val HISCORE_REQUEST = 33
     const val OPPLAYER1 = 34
     const val RESUME_PAUSEBUTTON = 35

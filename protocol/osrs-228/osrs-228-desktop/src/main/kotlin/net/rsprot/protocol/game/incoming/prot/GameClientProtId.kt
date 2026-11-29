@@ -76,7 +76,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_SCROLL = 72
     const val EVENT_CAMERA_POSITION = 73
     const val IF_CRMVIEW_OP = 74
-    const val OPOBJ5 = 75
+    const val OPOBJ5_V1 = 75
     const val HISCORE_REQUEST = 76
     const val OPLOCU_V1 = 77
     const val OPLOC2_V1 = 78
