@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 14
     const val IF_CRMVIEW_OP = 15
     const val OPWORLDENTITYU = 16
-    const val EVENT_MOUSE_CLICK_V2 = 17
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 17
     const val OPLOC5_V3 = 18
     const val EVENT_MOUSE_MOVE = 19
     const val MESSAGE_PUBLIC = 20
@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val EVENT_CAMERA_POSITION = 51
     const val IF_SCRIPT_TRIGGER = 52
     const val OPLOCU_V1 = 53
-    const val EVENT_NATIVE_MOUSE_CLICK = 54
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 54
     const val EXAMINE_OBJ_V2 = 55
     const val OPWORLDENTITY5 = 56
     const val RESUME_P_LONGDIALOG = 57

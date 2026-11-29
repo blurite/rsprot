@@ -34,7 +34,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_KICKUSER = 30
     const val OPOBJ2_V1 = 31
     const val EXAMINE_LOC_V1 = 32
-    const val EVENT_NATIVE_MOUSE_CLICK = 33
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 33
     const val OPPLAYER4 = 34
     const val OPPLAYER2 = 35
     const val FRIENDLIST_DEL = 36
@@ -64,7 +64,7 @@ internal object GameClientProtId {
     const val OPLOC5_V1 = 60
     const val IGNORELIST_DEL = 61
     const val IF_BUTTONT = 62
-    const val EVENT_MOUSE_CLICK_V2 = 63
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 63
     const val OPNPCU = 64
     const val EVENT_MOUSE_CLICK_V1 = 65
     const val OPPLAYER3 = 66

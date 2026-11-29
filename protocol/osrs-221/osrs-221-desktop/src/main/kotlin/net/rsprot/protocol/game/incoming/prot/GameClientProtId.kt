@@ -35,7 +35,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 31
     const val OPNPC1_V1 = 32
     const val OPPLAYER7 = 33
-    const val EVENT_NATIVE_MOUSE_CLICK = 34
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 34
     const val OPNPC2_V1 = 35
     const val OPOBJ4_V1 = 36
     const val MESSAGE_PUBLIC = 37

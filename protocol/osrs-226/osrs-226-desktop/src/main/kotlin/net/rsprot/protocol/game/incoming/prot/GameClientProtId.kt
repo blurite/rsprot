@@ -72,7 +72,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_FULL_REQUEST = 68
     const val EXIT_FREECAM = 69
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 70
-    const val EVENT_NATIVE_MOUSE_CLICK = 71
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 71
     const val MOVE_MINIMAPCLICK = 72
     const val IF_BUTTON = 73
     const val RESUME_P_STRINGDIALOG = 74

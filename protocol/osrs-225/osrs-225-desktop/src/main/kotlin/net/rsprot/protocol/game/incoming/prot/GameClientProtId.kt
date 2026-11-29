@@ -98,7 +98,7 @@ internal object GameClientProtId {
     const val CLICKWORLDMAP = 94
     const val IF_CRMVIEW_OP = 95
     const val MOVE_MINIMAPCLICK = 96
-    const val EVENT_NATIVE_MOUSE_CLICK = 97
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 97
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 98
     const val EXAMINE_LOC_V1 = 99
 }

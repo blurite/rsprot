@@ -249,10 +249,9 @@ The newly added packets:
 - OBJ_UNCUSTOMISE_SPECIFIC
 
 #### Changes
-EVENT_MOUSE_CLICK packet was changed to be uniform between the Native and
-Java clients. The old EVENT_NATIVE_MOUSE_CLICK packed is no longer in use,
-and instead a new variant was created that will be used by both ends when
-revision 232 rolls out in server.
+EVENT_NATIVE_MOUSE_CLICK_V2 was added as a shared format for the Native and
+Java clients. It supersedes EVENT_NATIVE_MOUSE_CLICK_V1 and EVENT_MOUSE_CLICK
+when revision 232 rolls out in the server.
 
 #### Removals
 A few now-unused packets were removed with this revision:

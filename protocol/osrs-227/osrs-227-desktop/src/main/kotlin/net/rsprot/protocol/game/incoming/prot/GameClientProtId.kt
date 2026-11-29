@@ -75,7 +75,7 @@ internal object GameClientProtId {
     const val IF_SUBOP = 71
     const val MOVE_GAMECLICK = 72
     const val IF_BUTTON2 = 73
-    const val EVENT_NATIVE_MOUSE_CLICK = 74
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 74
     const val EVENT_KEYBOARD = 75
     const val IF_BUTTON9 = 76
     const val OPPLAYER7 = 77

@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_SETRANK = 2
     const val IF_BUTTON10 = 3
     const val RESUME_P_OBJDIALOG = 4
-    const val EVENT_NATIVE_MOUSE_CLICK = 5
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 5
     const val OPPLAYER8 = 6
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 7
     const val SOUND_JINGLEEND = 8

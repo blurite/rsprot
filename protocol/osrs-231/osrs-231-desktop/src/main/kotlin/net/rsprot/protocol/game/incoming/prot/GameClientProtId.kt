@@ -43,7 +43,7 @@ internal object GameClientProtId {
     const val OPNPC4_V1 = 39
     const val OPLOC4_V1 = 40
     const val OPPLAYER3 = 41
-    const val EVENT_NATIVE_MOUSE_CLICK = 42
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 42
     const val CLICKWORLDMAP = 43
     const val WINDOW_STATUS = 44
     const val EXAMINE_LOC_V1 = 45

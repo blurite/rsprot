@@ -25,7 +25,7 @@ internal object GameClientProtId {
     const val OPLOCU_V1 = 21
     const val OPOBJ3_V1 = 22
     const val CLANSETTINGS_FULL_REQUEST = 23
-    const val EVENT_NATIVE_MOUSE_CLICK = 24
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 24
     const val OPNPC4_V1 = 25
     const val OPNPCU = 26
     const val CONNECTION_TELEMETRY = 27
@@ -41,7 +41,7 @@ internal object GameClientProtId {
     const val TELEPORT = 37
     const val EXAMINE_OBJ_V2 = 38
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 39
-    const val EVENT_MOUSE_CLICK_V2 = 40
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 40
     const val OPOBJU = 41
     const val OPWORLDENTITY5 = 42
     const val RESUME_P_COUNTDIALOG = 43

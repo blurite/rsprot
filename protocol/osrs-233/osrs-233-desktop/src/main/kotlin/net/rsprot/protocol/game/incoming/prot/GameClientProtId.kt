@@ -46,7 +46,7 @@ internal object GameClientProtId {
     const val OPPLAYER8 = 42
     const val OPPLAYER5 = 43
     const val SET_CHATFILTERSETTINGS = 44
-    const val EVENT_NATIVE_MOUSE_CLICK = 45
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 45
     const val RESUME_P_STRINGDIALOG = 46
     const val MAP_BUILD_COMPLETE = 47
     const val EVENT_CAMERA_POSITION = 48
@@ -93,7 +93,7 @@ internal object GameClientProtId {
     const val EXAMINE_LOC_V1 = 89
     const val MOVE_GAMECLICK = 90
     const val OPPLAYER6 = 91
-    const val EVENT_MOUSE_CLICK_V2 = 92
+    const val EVENT_NATIVE_MOUSE_CLICK_V2 = 92
     const val OPNPC3_V1 = 93
     const val IF_BUTTOND = 94
     const val IF_SCRIPT_TRIGGER = 95

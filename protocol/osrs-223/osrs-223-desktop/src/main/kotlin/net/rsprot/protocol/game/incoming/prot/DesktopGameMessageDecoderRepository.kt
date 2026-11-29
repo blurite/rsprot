@@ -17,7 +17,7 @@ import net.rsprot.protocol.game.incoming.codec.events.EventKeyboardDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseClickDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseMoveDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseScrollDecoder
-import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseClickDecoder
+import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseClickV1Decoder
 import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseMoveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatKickDecoder
@@ -152,7 +152,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(EventMouseMoveDecoder())
                 bind(EventNativeMouseMoveDecoder())
                 bind(EventMouseClickDecoder())
-                bind(EventNativeMouseClickDecoder())
+                bind(EventNativeMouseClickV1Decoder())
 
                 bind(ResumePauseButtonDecoder())
                 bind(ResumePNameDialogDecoder())

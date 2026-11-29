@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val OPLOC4_V1 = 91
     const val OPNPC2_V1 = 92
     const val OPPLAYER3 = 93
-    const val EVENT_NATIVE_MOUSE_CLICK = 94
+    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 94
     const val CLOSE_MODAL = 95
     const val IF_BUTTON3 = 96
     const val CLANCHANNEL_KICKUSER = 97
