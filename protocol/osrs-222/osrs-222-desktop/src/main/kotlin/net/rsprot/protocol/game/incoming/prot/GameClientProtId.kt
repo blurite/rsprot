@@ -48,7 +48,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 44
     const val SET_CHATFILTERSETTINGS = 45
     const val IF_BUTTON7 = 46
-    const val OPOBJ3 = 47
+    const val OPOBJ3_V1 = 47
     const val IF_BUTTON4 = 48
     const val FRIENDCHAT_KICK = 49
     const val RESUME_PAUSEBUTTON = 50

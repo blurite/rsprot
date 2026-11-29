@@ -19,7 +19,7 @@ internal object GameClientProtId {
     const val OPPLAYER2 = 15
     const val OPOBJ1_V1 = 16
     const val BUG_REPORT = 17
-    const val OPOBJ3 = 18
+    const val OPOBJ3_V1 = 18
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 19
     const val FRIENDCHAT_SETRANK = 20
     const val EXAMINE_OBJ_V2 = 21

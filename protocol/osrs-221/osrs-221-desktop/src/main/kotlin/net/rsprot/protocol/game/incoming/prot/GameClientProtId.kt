@@ -63,7 +63,7 @@ internal object GameClientProtId {
     const val EVENT_KEYBOARD = 59
     const val TELEPORT = 60
     const val RESUME_P_OBJDIALOG = 61
-    const val OPOBJ3 = 62
+    const val OPOBJ3_V1 = 62
     const val FRIENDCHAT_JOIN_LEAVE = 63
     const val EVENT_NATIVE_MOUSE_MOVE = 64
     const val MESSAGE_PRIVATE = 65

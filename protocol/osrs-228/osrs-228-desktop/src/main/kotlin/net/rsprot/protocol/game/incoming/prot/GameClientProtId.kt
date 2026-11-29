@@ -3,7 +3,7 @@ package net.rsprot.protocol.game.incoming.prot
 internal object GameClientProtId {
     const val OPNPCU = 0
     const val EXIT_FREECAM = 1
-    const val OPOBJ3 = 2
+    const val OPOBJ3_V1 = 2
     const val CONNECTION_TELEMETRY = 3
     const val EVENT_MOUSE_MOVE = 4
     const val OPPLAYER4 = 5

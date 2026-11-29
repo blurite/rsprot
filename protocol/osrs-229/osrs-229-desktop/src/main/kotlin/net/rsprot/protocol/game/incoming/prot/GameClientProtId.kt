@@ -11,7 +11,7 @@ internal object GameClientProtId {
     const val OPOBJ1_V1 = 7
     const val EVENT_CAMERA_POSITION = 8
     const val CLANCHANNEL_KICKUSER = 9
-    const val OPOBJ3 = 10
+    const val OPOBJ3_V1 = 10
     const val MESSAGE_PRIVATE = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val FRIENDCHAT_JOIN_LEAVE = 13

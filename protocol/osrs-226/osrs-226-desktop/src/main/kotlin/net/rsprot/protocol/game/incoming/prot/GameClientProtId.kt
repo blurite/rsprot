@@ -101,5 +101,5 @@ internal object GameClientProtId {
     const val CLANSETTINGS_FULL_REQUEST = 97
     const val OPNPC4_V1 = 98
     const val OPNPCU = 99
-    const val OPOBJ3 = 100
+    const val OPOBJ3_V1 = 100
 }

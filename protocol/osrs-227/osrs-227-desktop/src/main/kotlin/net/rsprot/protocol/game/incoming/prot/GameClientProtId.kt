@@ -34,7 +34,7 @@ internal object GameClientProtId {
     const val IGNORELIST_ADD = 30
     const val OPOBJU = 31
     const val WINDOW_STATUS = 32
-    const val OPOBJ3 = 33
+    const val OPOBJ3_V1 = 33
     const val RESUME_PAUSEBUTTON = 34
     const val REFLECTION_CHECK_REPLY = 35
     const val IF_BUTTON1 = 36

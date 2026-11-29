@@ -44,7 +44,7 @@ internal object GameClientProtId {
     const val FRIENDCHAT_JOIN_LEAVE = 40
     const val OPNPCU = 41
     const val OPLOC5_V1 = 42
-    const val OPOBJ3 = 43
+    const val OPOBJ3_V1 = 43
     const val OPNPC3_V1 = 44
     const val EXIT_FREECAM = 45
     const val IDLE = 46

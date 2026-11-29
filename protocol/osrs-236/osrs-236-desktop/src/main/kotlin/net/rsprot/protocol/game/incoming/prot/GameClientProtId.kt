@@ -45,7 +45,7 @@ internal object GameClientProtId {
     const val OPNPCU = 41
     const val EVENT_MOUSE_MOVE = 42
     const val CLOSE_MODAL = 43
-    const val OPOBJ3 = 44
+    const val OPOBJ3_V1 = 44
     const val OPOBJ1_V1 = 45
     const val RESUME_P_COUNTDIALOG = 46
     const val EXIT_FREECAM = 47

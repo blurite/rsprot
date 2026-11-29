@@ -42,7 +42,7 @@ internal object GameClientProtId {
     const val OPLOC1_V1 = 38
     const val OPLOCU_V1 = 39
     const val EVENT_NATIVE_MOUSE_MOVE = 40
-    const val OPOBJ3 = 41
+    const val OPOBJ3_V1 = 41
     const val OPLOC5_V1 = 42
     const val IF_BUTTON4 = 43
     const val CLANSETTINGS_FULL_REQUEST = 44
