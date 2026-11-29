@@ -17,7 +17,7 @@ public class RebuildNormalV1Encoder : MessageEncoder<StaticRebuildMessageV1> {
     ) {
         // We have to use the same encoder as it relies on the prot
         // under the hood to map the encoders down
-        // if (message is RebuildLogin) {
+        // if (message is RebuildLoginV2) {
         //     val gpiInitBlock = message.gpiInitBlock
         //     buffer.buffer.writeBytes(
         //         gpiInitBlock,

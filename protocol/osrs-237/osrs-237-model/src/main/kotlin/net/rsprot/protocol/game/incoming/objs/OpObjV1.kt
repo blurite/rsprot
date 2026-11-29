@@ -5,7 +5,7 @@ import net.rsprot.protocol.game.incoming.GameClientProtCategory
 import net.rsprot.protocol.message.IncomingGameMessage
 
 /**
- * OpObj messages are fired when the player interacts with an obj on the ground,
+ * OpObjV2 messages are fired when the player interacts with an obj on the ground,
  * e.g. picking an obj up off the ground. This does not include examining objs.
  * @property id the id of the obj interacted with
  * @property x the absolute x coordinate of the obj on the ground
