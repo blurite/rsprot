@@ -110,7 +110,7 @@ internal object GameServerProtId {
     const val SEND_PING = 106
     const val IF_SETPLAYERMODEL_BODYTYPE = 107
     const val OBJ_DEL_V3 = 108
-    const val CAM_MOVETO_EASED = 109
+    const val CAM_MOVETO_CYCLES_V1 = 109
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 110
     const val MIDI_JINGLE = 111
     const val REFLECTION_CHECKER = 112

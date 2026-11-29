@@ -6,8 +6,8 @@ import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleAbsolut
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleRelativeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamModeEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEasedCircularEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEasedEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateEncoder
@@ -224,7 +224,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamResetEncoder())
                 bind(CamSmoothResetEncoder())
                 bind(CamMoveToV1Encoder())
-                bind(CamMoveToEasedEncoder())
+                bind(CamMoveToCyclesV1Encoder())
                 bind(CamMoveToEasedCircularEncoder())
                 bind(CamLookAtV1Encoder())
                 bind(CamRotateToCoordinateEncoder())

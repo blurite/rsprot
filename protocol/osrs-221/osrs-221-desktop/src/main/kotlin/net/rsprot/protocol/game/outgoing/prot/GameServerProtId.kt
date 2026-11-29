@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.outgoing.prot
 
 internal object GameServerProtId {
     const val UPDATE_RUNWEIGHT = 0
-    const val CAM_MOVETO_EASED = 1
+    const val CAM_MOVETO_CYCLES_V1 = 1
     const val IF_SETROTATESPEED = 2
     const val MIDI_SWAP = 3
     const val UPDATE_TRADINGPOST = 4
