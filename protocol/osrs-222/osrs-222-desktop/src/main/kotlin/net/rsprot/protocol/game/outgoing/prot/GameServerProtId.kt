@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val MAP_ANIM_SPECIFIC = 34
     const val IF_SETANGLE = 35
     const val HISCORE_REPLY = 36
-    const val PLAYER_INFO = 37
+    const val PLAYER_INFO_V2 = 37
     const val OBJ_ADD_V3 = 38
     const val CLANCHANNEL_FULL = 39
     const val UPDATE_INV_STOPTRANSMIT = 40

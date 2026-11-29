@@ -241,7 +241,7 @@ public class PlayerInfo internal constructor(
      * @throws InfoProcessException if there was an exception during the computation of player info
      * for this specific playerinfo object,
      */
-    public fun toPacket(): PlayerInfoPacket {
+    public fun toPacket(): PlayerInfoV2Packet {
         val exception = this.exception
         if (exception != null) {
             throw InfoProcessException(
@@ -249,7 +249,7 @@ public class PlayerInfo internal constructor(
                 exception,
             )
         }
-        return PlayerInfoPacket(backingBuffer())
+        return PlayerInfoV2Packet(backingBuffer())
     }
 
     /**

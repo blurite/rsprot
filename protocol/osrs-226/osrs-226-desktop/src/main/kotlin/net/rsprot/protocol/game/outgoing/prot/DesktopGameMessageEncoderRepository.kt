@@ -95,7 +95,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEnco
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
-import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoEncoder
+import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.social.FriendListLoadedEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEchoEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEncoder
@@ -212,7 +212,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(AnimSpecificEncoder())
                 bind(PlayerSpotAnimSpecificEncoder())
 
-                bind(PlayerInfoEncoder())
+                bind(PlayerInfoV2Encoder())
                 bind(NpcInfoSmallV5Encoder())
                 bind(NpcInfoLargeV5Encoder())
                 bind(SetNpcUpdateOriginEncoder())

@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.outgoing.info
 
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoPacket
 import net.rsprot.protocol.game.outgoing.info.npcinfo.SetNpcUpdateOrigin
-import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoPacket
+import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoV2Packet
 import net.rsprot.protocol.game.outgoing.info.util.PacketResult
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityInfoV6Packet
 import net.rsprot.protocol.game.outgoing.worldentity.SetActiveWorldV2
@@ -28,7 +28,7 @@ public class RootWorldInfoPackets(
     public val activeWorld: SetActiveWorldV2,
     public val npcUpdateOrigin: SetNpcUpdateOrigin,
     public val worldEntityInfo: PacketResult<WorldEntityInfoV6Packet>,
-    public val playerInfo: PacketResult<PlayerInfoPacket>,
+    public val playerInfo: PacketResult<PlayerInfoV2Packet>,
     public val npcInfo: PacketResult<NpcInfoPacket>,
 ) {
     public val worldId: Int

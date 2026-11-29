@@ -86,7 +86,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlot
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV4Encoder
-import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoEncoder
+import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.social.FriendListLoadedEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEchoEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEncoder
@@ -196,7 +196,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(AnimSpecificEncoder())
                 bind(PlayerSpotAnimSpecificEncoder())
 
-                bind(PlayerInfoEncoder())
+                bind(PlayerInfoV2Encoder())
                 bind(NpcInfoSmallV4Encoder())
                 bind(NpcInfoLargeV4Encoder())
 

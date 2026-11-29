@@ -172,7 +172,7 @@ public class PlayerInfo internal constructor(
      * We ensure that a server hasn't accidentally left a packet unwritten, which would
      * de-synchronize the client and cause errors.
      */
-    internal var previousPacket: PlayerInfoPacket? = null
+    internal var previousPacket: PlayerInfoV2Packet? = null
 
     /**
      * An array of world details, containing all the player info properties specific to a single world.
@@ -480,7 +480,7 @@ public class PlayerInfo internal constructor(
      * @throws InfoProcessException if there was an exception during the computation of player info
      * for this specific playerinfo object,
      */
-    public fun toPacket(): PlayerInfoPacket {
+    public fun toPacket(): PlayerInfoV2Packet {
         val exception = this.exception
         if (exception != null) {
             throw InfoProcessException(
@@ -1148,7 +1148,7 @@ public class PlayerInfo internal constructor(
                 "Previous player info packet was calculated but not sent out to the client for index $localIndex!"
             }
         }
-        val packet = PlayerInfoPacket(backingBuffer())
+        val packet = PlayerInfoV2Packet(backingBuffer())
         this.previousPacket = packet
     }
 
