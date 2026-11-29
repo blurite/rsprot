@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 14
     const val OPNPC5 = 15
     const val OPHELD6 = 16
-    const val OPNPCT = 17
+    const val OPNPCT_V2 = 17
     const val MAP_BUILD_COMPLETE = 18
     const val WINDOW_STATUS = 19
     const val IDLE = 20
