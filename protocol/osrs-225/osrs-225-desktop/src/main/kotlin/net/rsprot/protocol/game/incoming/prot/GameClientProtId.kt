@@ -48,7 +48,7 @@ internal object GameClientProtId {
     const val OPNPC1_V1 = 44
     const val REFLECTION_CHECK_REPLY = 45
     const val FRIENDLIST_DEL = 46
-    const val OPNPC3 = 47
+    const val OPNPC3_V1 = 47
     const val SEND_SNAPSHOT = 48
     const val IF_BUTTON1 = 49
     const val NO_TIMEOUT = 50

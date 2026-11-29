@@ -6,8 +6,8 @@ import net.rsprot.protocol.game.incoming.npcs.OpNpcV1
 import net.rsprot.protocol.game.incoming.prot.GameClientProt
 import net.rsprot.protocol.message.codec.MessageDecoder
 
-public class OpNpc3Decoder : MessageDecoder<OpNpcV1> {
-    override val prot: ClientProt = GameClientProt.OPNPC3
+public class OpNpc3V1Decoder : MessageDecoder<OpNpcV1> {
+    override val prot: ClientProt = GameClientProt.OPNPC3_V1
 
     override fun decode(buffer: JagByteBuf): OpNpcV1 {
         val index = buffer.g2Alt1()

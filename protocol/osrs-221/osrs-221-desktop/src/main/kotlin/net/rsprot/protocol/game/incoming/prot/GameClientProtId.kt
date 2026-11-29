@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
     const val IF_BUTTON4 = 0
-    const val OPNPC3 = 1
+    const val OPNPC3_V1 = 1
     const val OPHELD6 = 2
     const val CLANCHANNEL_FULL_REQUEST = 3
     const val IF_BUTTON = 4

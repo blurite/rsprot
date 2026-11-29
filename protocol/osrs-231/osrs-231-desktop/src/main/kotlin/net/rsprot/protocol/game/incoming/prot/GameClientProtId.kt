@@ -15,7 +15,7 @@ internal object GameClientProtId {
     const val OPNPCU = 11
     const val OPPLAYER7 = 12
     const val EVENT_MOUSE_CLICK = 13
-    const val OPNPC3 = 14
+    const val OPNPC3_V1 = 14
     const val MESSAGE_PUBLIC = 15
     const val UPDATE_PLAYER_MODEL_V2 = 16
     const val IF_BUTTON2 = 17

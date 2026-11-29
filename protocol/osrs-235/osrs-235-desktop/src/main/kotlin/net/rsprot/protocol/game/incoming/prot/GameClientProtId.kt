@@ -81,7 +81,7 @@ internal object GameClientProtId {
     const val OPOBJ2 = 77
     const val IF_SUBOP = 78
     const val EXAMINE_OBJ_V2 = 79
-    const val OPNPC3 = 80
+    const val OPNPC3_V1 = 80
     const val HISCORE_REQUEST = 81
     const val OPOBJU = 82
     const val EVENT_NATIVE_MOUSE_MOVE = 83

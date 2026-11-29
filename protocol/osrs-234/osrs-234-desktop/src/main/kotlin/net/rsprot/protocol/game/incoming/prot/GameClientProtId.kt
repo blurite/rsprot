@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val IF_BUTTONX = 91
     const val SEND_PING_REPLY = 92
     const val OPPLAYER6 = 93
-    const val OPNPC3 = 94
+    const val OPNPC3_V1 = 94
     const val EXIT_FREECAM = 95
     const val IF_CRMVIEW_OP = 96
     const val SET_CHATFILTERSETTINGS = 97

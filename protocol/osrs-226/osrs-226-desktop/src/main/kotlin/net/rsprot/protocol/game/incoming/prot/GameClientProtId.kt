@@ -35,7 +35,7 @@ internal object GameClientProtId {
     const val OPNPCT_V2 = 31
     const val CLIENT_CHEAT = 32
     const val IF_SUBOP = 33
-    const val OPNPC3 = 34
+    const val OPNPC3_V1 = 34
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 35
     const val EVENT_KEYBOARD = 36
     const val EVENT_APPLET_FOCUS = 37

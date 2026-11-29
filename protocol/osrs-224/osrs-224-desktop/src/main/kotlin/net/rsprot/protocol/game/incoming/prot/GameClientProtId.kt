@@ -84,7 +84,7 @@ internal object GameClientProtId {
     const val RESUME_P_STRINGDIALOG = 80
     const val MOVE_MINIMAPCLICK = 81
     const val EVENT_MOUSE_MOVE = 82
-    const val OPNPC3 = 83
+    const val OPNPC3_V1 = 83
     const val IF_BUTTON2 = 84
     const val CLANCHANNEL_KICKUSER = 85
     const val OPPLAYER6 = 86

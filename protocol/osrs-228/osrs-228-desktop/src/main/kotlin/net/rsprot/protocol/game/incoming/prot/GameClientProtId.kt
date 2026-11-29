@@ -82,7 +82,7 @@ internal object GameClientProtId {
     const val OPLOC2_V1 = 78
     const val EVENT_NATIVE_MOUSE_CLICK = 79
     const val MESSAGE_PUBLIC = 80
-    const val OPNPC3 = 81
+    const val OPNPC3_V1 = 81
     const val MAP_BUILD_COMPLETE = 82
     const val IGNORELIST_DEL = 83
     const val RESUME_P_OBJDIALOG = 84

@@ -76,7 +76,7 @@ internal object GameClientProtId {
     const val OPOBJT_V2 = 72
     const val OPNPC6 = 73
     const val EXAMINE_OBJ_V2 = 74
-    const val OPNPC3 = 75
+    const val OPNPC3_V1 = 75
     const val EVENT_NATIVE_MOUSE_CLICK = 76
     const val EVENT_MOUSE_CLICK = 77
     const val MAP_BUILD_COMPLETE = 78

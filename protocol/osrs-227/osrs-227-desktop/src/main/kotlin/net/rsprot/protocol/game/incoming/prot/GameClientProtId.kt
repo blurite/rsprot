@@ -28,7 +28,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 24
     const val OPNPCU = 25
     const val OPNPCT_V2 = 26
-    const val OPNPC3 = 27
+    const val OPNPC3_V1 = 27
     const val MAP_BUILD_COMPLETE = 28
     const val OPOBJ4 = 29
     const val IGNORELIST_ADD = 30

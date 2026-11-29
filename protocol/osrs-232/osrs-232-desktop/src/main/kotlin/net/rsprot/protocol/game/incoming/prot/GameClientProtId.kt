@@ -92,6 +92,6 @@ internal object GameClientProtId {
     const val EVENT_NATIVE_MOUSE_MOVE = 88
     const val SET_CHATFILTERSETTINGS = 89
     const val NO_TIMEOUT = 90
-    const val OPNPC3 = 91
+    const val OPNPC3_V1 = 91
     const val IGNORELIST_ADD = 92
 }
