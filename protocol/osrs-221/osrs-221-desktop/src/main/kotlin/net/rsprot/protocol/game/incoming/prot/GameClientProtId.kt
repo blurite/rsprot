@@ -98,5 +98,5 @@ internal object GameClientProtId {
     const val OPPLAYERU = 94
     const val EVENT_MOUSE_SCROLL = 95
     const val EVENT_MOUSE_CLICK = 96
-    const val UPDATE_PLAYER_MODEL = 97
+    const val UPDATE_PLAYER_MODEL_V1 = 97
 }

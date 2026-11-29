@@ -55,7 +55,7 @@ import net.rsprot.protocol.game.incoming.codec.misc.user.SendSnapshotDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetHeadingDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.TeleportDecoder
-import net.rsprot.protocol.game.incoming.codec.misc.user.UpdatePlayerModelDecoderV1
+import net.rsprot.protocol.game.incoming.codec.misc.user.UpdatePlayerModelV1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1V1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2V1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc3V1Decoder
@@ -194,7 +194,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(SendSnapshotDecoder())
                 bind(HiscoreRequestDecoder())
                 bind(IfCrmViewOpDecoder())
-                bind(UpdatePlayerModelDecoderV1())
+                bind(UpdatePlayerModelV1Decoder())
 
                 bind(ConnectionTelemetryDecoder())
                 bind(SendPingReplyDecoder())

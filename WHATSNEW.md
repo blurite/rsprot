@@ -424,12 +424,12 @@ more diversity changes.
 
 #### Additions
 Two client-to-server packets, and one server-to-client packet was introduced.
-1. UPDATE_PLAYER_MODEL
+1. UPDATE_PLAYER_MODEL_V2
 2. IF_SUBOP
 3. UNKNOWN
 
 The update player model is a newer 224-specific variant of the previous
-UPDATE_PLAYER_MODEL, which was renamed to UPDATE_PLAYER_MODEL_OLD.
+UPDATE_PLAYER_MODEL_V1.
 Neither of these packets is actually in use. The new addition is also riddled
 with bugs: In the C++ client, the revision check if >= 24 rather than >= 224,
 and the size defined for this packet is 26, when the sum of the payload only

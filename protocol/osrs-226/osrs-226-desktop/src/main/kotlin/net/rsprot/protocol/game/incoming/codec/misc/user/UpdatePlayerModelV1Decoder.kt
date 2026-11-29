@@ -8,7 +8,7 @@ import net.rsprot.protocol.message.codec.MessageDecoder
 import net.rsprot.protocol.metadata.Consistent
 
 @Consistent
-public class UpdatePlayerModelDecoderV1 : MessageDecoder<UpdatePlayerModelV1> {
+public class UpdatePlayerModelV1Decoder : MessageDecoder<UpdatePlayerModelV1> {
     override val prot: ClientProt = GameClientProt.UPDATE_PLAYER_MODEL_V1
 
     override fun decode(buffer: JagByteBuf): UpdatePlayerModelV1 {
