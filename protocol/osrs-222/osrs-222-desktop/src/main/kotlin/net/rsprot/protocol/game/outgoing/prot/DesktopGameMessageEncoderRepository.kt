@@ -96,9 +96,9 @@ import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.UpdateFriendListEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.UpdateIgnoreListEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiJingleEncoder
-import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongEncoder
-import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongOldEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongStopEncoder
+import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongWithSecondaryEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSwapEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.SynthSoundEncoder
@@ -169,11 +169,11 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfSetPlayerModelObjEncoder())
                 bind(IfSetPlayerModelSelfEncoder())
 
-                bind(MidiSongEncoder())
+                bind(MidiSongV2Encoder())
                 bind(MidiSongWithSecondaryEncoder())
                 bind(MidiSwapEncoder())
                 bind(MidiSongStopEncoder())
-                bind(MidiSongOldEncoder())
+                bind(MidiSongV1Encoder())
                 bind(MidiJingleEncoder())
                 bind(SynthSoundEncoder())
 

@@ -30,7 +30,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_FULL = 26
     const val UPDATE_RUNWEIGHT = 27
     const val SET_NPC_UPDATE_ORIGIN = 28
-    const val MIDI_SONG = 29
+    const val MIDI_SONG_V2 = 29
     const val RUNCLIENTSCRIPT = 30
     const val CLANSETTINGS_FULL = 31
     const val NPC_INFO_LARGE_V4 = 32
@@ -85,7 +85,7 @@ internal object GameServerProtId {
     const val UPDATE_TRADINGPOST = 81
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 82
     const val MESSAGE_PRIVATE = 83
-    const val MIDI_SONG_OLD = 84
+    const val MIDI_SONG_V1 = 84
     const val UPDATE_STOCKMARKET_SLOT = 85
     const val IF_SETCOLOUR = 86
     const val LOC_DEL = 87

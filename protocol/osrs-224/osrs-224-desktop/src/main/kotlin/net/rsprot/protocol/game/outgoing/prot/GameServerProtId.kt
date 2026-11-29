@@ -75,7 +75,7 @@ internal object GameServerProtId {
     const val VARP_SMALL = 71
     const val LOGOUT_TRANSFER = 72
     const val VARCLAN_ENABLE = 73
-    const val MIDI_SONG_OLD = 74
+    const val MIDI_SONG_V1 = 74
     const val ANIM_SPECIFIC = 75
     const val CAM_TARGET_V2 = 76
     const val MINIMAP_TOGGLE = 77
@@ -119,7 +119,7 @@ internal object GameServerProtId {
     const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 116
     const val UPDATE_INV_STOPTRANSMIT = 117
-    const val MIDI_SONG = 118
+    const val MIDI_SONG_V2 = 118
     const val HISCORE_REPLY = 119
     const val MIDI_SONG_WITHSECONDARY = 120
     const val IF_SETNPCHEAD = 121

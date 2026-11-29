@@ -34,11 +34,11 @@ public enum class GameServerProt(
     IF_SETPLAYERMODEL_SELF(GameServerProtId.IF_SETPLAYERMODEL_SELF, 5),
 
     // Music-system related packets (excl. zone ones)
-    MIDI_SONG(GameServerProtId.MIDI_SONG, 10),
+    MIDI_SONG_V2(GameServerProtId.MIDI_SONG_V2, 10),
     MIDI_SONG_WITHSECONDARY(GameServerProtId.MIDI_SONG_WITHSECONDARY, 12),
     MIDI_SWAP(GameServerProtId.MIDI_SWAP, 8),
     MIDI_SONG_STOP(GameServerProtId.MIDI_SONG_STOP, 4),
-    MIDI_SONG_OLD(GameServerProtId.MIDI_SONG_OLD, 2),
+    MIDI_SONG_V1(GameServerProtId.MIDI_SONG_V1, 2),
     MIDI_JINGLE(GameServerProtId.MIDI_JINGLE, 5),
     SYNTH_SOUND(GameServerProtId.SYNTH_SOUND, 5),
 

@@ -82,10 +82,10 @@ internal object GameServerProtId {
     const val CAM_MOVETO_EASED_CIRCULAR = 78
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 79
     const val LOC_MERGE = 80
-    const val MIDI_SONG = 81
+    const val MIDI_SONG_V2 = 81
     const val IF_SETPLAYERMODEL_SELF = 82
     const val IF_MOVESUB = 83
-    const val MIDI_SONG_OLD = 84
+    const val MIDI_SONG_V1 = 84
     const val CHAT_FILTER_SETTINGS = 85
     const val WORLDENTITY_INFO_V1 = 86
     const val IF_SETNPCHEAD_ACTIVE = 87

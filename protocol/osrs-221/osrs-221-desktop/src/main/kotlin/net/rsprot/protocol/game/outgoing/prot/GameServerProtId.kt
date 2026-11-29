@@ -34,7 +34,7 @@ internal object GameServerProtId {
     const val PROJANIM_SPECIFIC_V3 = 30
     const val CAM_SHAKE = 31
     const val IF_SETCOLOUR = 32
-    const val MIDI_SONG_OLD = 33
+    const val MIDI_SONG_V1 = 33
     const val CAM_ROTATETO_COORDINATE = 34
     const val PLAYER_INFO_V2 = 35
     const val HISCORE_REPLY = 36
@@ -97,7 +97,7 @@ internal object GameServerProtId {
     const val MESSAGE_CLANCHANNEL = 93
     const val CAM_SMOOTH_RESET = 94
     const val OBJ_COUNT_V2 = 95
-    const val MIDI_SONG = 96
+    const val MIDI_SONG_V2 = 96
     const val MAP_ANIM_SPECIFIC = 97
     const val MESSAGE_GAME = 98
     const val LOGOUT_WITHREASON = 99

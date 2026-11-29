@@ -108,7 +108,7 @@ internal object GameServerProtId {
     const val OCULUS_SYNC = 104
     const val NPC_INFO_SMALL_V4 = 105
     const val IF_OPENSUB = 106
-    const val MIDI_SONG = 107
+    const val MIDI_SONG_V2 = 107
     const val UPDATE_IGNORELIST = 108
     const val NPC_INFO_LARGE_V4 = 109
     const val CAM_MOVETO_ARC = 110
@@ -125,7 +125,7 @@ internal object GameServerProtId {
     const val SITE_SETTINGS = 121
     const val LOGOUT_TRANSFER = 122
     const val MAP_PROJANIM_V4 = 123
-    const val MIDI_SONG_OLD = 124
+    const val MIDI_SONG_V1 = 124
     const val CAM_TARGET_V2 = 125
     const val SET_NPC_UPDATE_ORIGIN = 126
     const val UPDATE_UID192 = 127
