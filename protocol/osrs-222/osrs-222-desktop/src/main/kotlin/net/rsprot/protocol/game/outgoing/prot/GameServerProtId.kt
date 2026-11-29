@@ -116,7 +116,7 @@ internal object GameServerProtId {
     const val REFLECTION_CHECKER = 112
     const val UPDATE_RUNWEIGHT = 113
     const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 114
-    const val NPC_SPOTANIM_SPECIFIC = 115
+    const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val RUNCLIENTSCRIPT = 116
     const val URL_OPEN = 117
     const val UPDATE_TRADINGPOST = 118
