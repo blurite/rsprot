@@ -95,7 +95,7 @@ internal object GameClientProtId {
     const val EVENT_MOUSE_MOVE = 91
     const val SOUND_JINGLEEND = 92
     const val EVENT_MOUSE_SCROLL = 93
-    const val OPNPC5 = 94
+    const val OPNPC5_V1 = 94
     const val TELEPORT = 95
     const val OPNPC2_V1 = 96
     const val IF_BUTTON5 = 97

@@ -44,7 +44,7 @@ internal object GameClientProtId {
     const val TELEPORT = 40
     const val OPWORLDENTITY4 = 41
     const val SEND_PING_REPLY = 42
-    const val OPNPC5 = 43
+    const val OPNPC5_V1 = 43
     const val IDLE = 44
     const val IF_CRMVIEW_OP = 45
     const val OPOBJT_V2 = 46

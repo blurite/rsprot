@@ -2,7 +2,7 @@ package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
     const val IF_BUTTONX = 0
-    const val OPNPC5 = 1
+    const val OPNPC5_V1 = 1
     const val OPNPC1_V1 = 2
     const val OPNPC6 = 3
     const val RESUME_P_COUNTDIALOG = 4

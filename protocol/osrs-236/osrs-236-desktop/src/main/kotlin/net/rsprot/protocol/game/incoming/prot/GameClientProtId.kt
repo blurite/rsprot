@@ -74,7 +74,7 @@ internal object GameClientProtId {
     const val OPNPC2_V1 = 70
     const val OPPLAYER1 = 71
     const val CLANCHANNEL_FULL_REQUEST = 72
-    const val OPNPC5 = 73
+    const val OPNPC5_V1 = 73
     const val IDLE = 74
     const val OPPLAYER3 = 75
     const val CLICKWORLDMAP = 76

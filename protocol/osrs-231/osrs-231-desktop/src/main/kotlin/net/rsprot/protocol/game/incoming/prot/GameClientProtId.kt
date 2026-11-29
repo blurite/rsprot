@@ -6,7 +6,7 @@ internal object GameClientProtId {
     const val SEND_PING_REPLY = 2
     const val FRIENDLIST_DEL = 3
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 4
-    const val OPNPC5 = 5
+    const val OPNPC5_V1 = 5
     const val OPOBJ3 = 6
     const val IF_BUTTOND = 7
     const val FRIENDCHAT_SETRANK = 8

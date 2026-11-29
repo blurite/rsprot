@@ -47,7 +47,7 @@ internal object GameClientProtId {
     const val RESUME_P_COUNTDIALOG = 43
     const val OPPLAYERT_V2 = 44
     const val IDLE = 45
-    const val OPNPC5 = 46
+    const val OPNPC5_V1 = 46
     const val OPPLAYER2 = 47
     const val RESUME_P_NAMEDIALOG = 48
     const val OPWORLDENTITY3 = 49

@@ -16,7 +16,7 @@ internal object GameClientProtId {
     const val REFLECTION_CHECK_REPLY = 12
     const val OPOBJU = 13
     const val IF_BUTTOND = 14
-    const val OPNPC5 = 15
+    const val OPNPC5_V1 = 15
     const val OPHELD6 = 16
     const val OPNPCT_V2 = 17
     const val MAP_BUILD_COMPLETE = 18

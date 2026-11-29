@@ -20,7 +20,7 @@ internal object GameClientProtId {
     const val IF_BUTTON1 = 16
     const val IDLE = 17
     const val FRIENDCHAT_KICK = 18
-    const val OPNPC5 = 19
+    const val OPNPC5_V1 = 19
     const val IF_BUTTON7 = 20
     const val IF_BUTTON6 = 21
     const val CLIENT_CHEAT = 22

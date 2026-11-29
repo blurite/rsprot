@@ -65,7 +65,7 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 61
     const val FRIENDCHAT_JOIN_LEAVE = 62
     const val RESUME_P_NAMEDIALOG = 63
-    const val OPNPC5 = 64
+    const val OPNPC5_V1 = 64
     const val IF_BUTTONT = 65
     const val SET_CHATFILTERSETTINGS = 66
     const val SEND_PING_REPLY = 67

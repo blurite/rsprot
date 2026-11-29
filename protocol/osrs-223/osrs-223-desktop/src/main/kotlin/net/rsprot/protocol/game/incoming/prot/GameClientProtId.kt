@@ -37,7 +37,7 @@ internal object GameClientProtId {
     const val IF_BUTTON10 = 33
     const val OPNPC3_V1 = 34
     const val OPLOCT_V2 = 35
-    const val OPNPC5 = 36
+    const val OPNPC5_V1 = 36
     const val CLANCHANNEL_FULL_REQUEST = 37
     const val OPLOC1_V1 = 38
     const val FRIENDCHAT_SETRANK = 39

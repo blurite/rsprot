@@ -66,7 +66,7 @@ internal object GameClientProtId {
     const val MOVE_GAMECLICK = 62
     const val FRIENDCHAT_SETRANK = 63
     const val OPPLAYER1 = 64
-    const val OPNPC5 = 65
+    const val OPNPC5_V1 = 65
     const val OPNPC2_V1 = 66
     const val OPNPC6 = 67
     const val BUG_REPORT = 68
