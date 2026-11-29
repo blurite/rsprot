@@ -312,7 +312,7 @@ introduced.
 Revision 229 brings the following changes:
 
 #### Additions
-1. SET_ACTIVE_WORLD_V2: A simplified variant of the V1 packet.
+1. SET_ACTIVE_WORLD_V2: A simplified variant of the original packet.
 2. An unknown var-short packet: Good chance this is the removed
    WORLDENTITY_INFO_V3 packet, but it's hard to say with certainty.
    It is unused on both Java and C++ clients, and only reads g1()
@@ -480,7 +480,7 @@ direction.
 - CLEAR_ENTITIES: A packet which can be used to destroy a new world entity
   in the client's perspective, removing any NPCs and nested world entities
   as a result of it.
-- SET_ACTIVE_WORLD: Marks a specific world active, meaning the updates which
+- SET_ACTIVE_WORLD_V1: Marks a specific world active, meaning the updates which
   rely on the active world that follow will be applied to this world.
 - SET_NPC_UPDATE_ORIGIN: Sets the origin point for the next NPC info that
   will follow. As of this revision, NPC info is no longer attached to the relative

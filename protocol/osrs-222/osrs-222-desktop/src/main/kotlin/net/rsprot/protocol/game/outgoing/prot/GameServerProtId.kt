@@ -130,5 +130,5 @@ internal object GameServerProtId {
     const val MESSAGE_GAME = 126
     const val CAM_TARGET = 127
     const val CLEAR_ENTITIES = 128
-    const val SET_ACTIVE_WORLD = 129
+    const val SET_ACTIVE_WORLD_V1 = 129
 }

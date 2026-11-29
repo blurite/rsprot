@@ -121,7 +121,7 @@ import net.rsprot.protocol.game.outgoing.codec.varp.VarpResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSmallEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.worldentity.ClearEntitiesEncoder
-import net.rsprot.protocol.game.outgoing.codec.worldentity.SetActiveWorldEncoder
+import net.rsprot.protocol.game.outgoing.codec.worldentity.SetActiveWorldV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.worldentity.WorldEntityInfoV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZoneFullFollowsV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
@@ -218,7 +218,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(SetNpcUpdateOriginEncoder())
 
                 bind(ClearEntitiesEncoder())
-                bind(SetActiveWorldEncoder())
+                bind(SetActiveWorldV1Encoder())
                 bind(WorldEntityInfoV3Encoder())
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
