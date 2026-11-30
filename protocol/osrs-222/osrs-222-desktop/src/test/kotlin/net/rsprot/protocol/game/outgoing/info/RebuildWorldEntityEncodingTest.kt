@@ -9,13 +9,13 @@ import net.rsprot.compression.provider.DefaultHuffmanCodecProvider
 import net.rsprot.crypto.cipher.NopStreamCipher
 import net.rsprot.crypto.xtea.XteaKey
 import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityEncoder
 import net.rsprot.protocol.game.outgoing.codec.playerinfo.extendedinfo.writer.PlayerAvatarExtendedInfoDesktopWriter
 import net.rsprot.protocol.game.outgoing.info.filter.DefaultExtendedInfoFilter
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
-import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV1
+import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntity
 import net.rsprot.protocol.game.outgoing.map.util.RebuildRegionZone
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import org.junit.jupiter.api.Test
@@ -49,7 +49,7 @@ class RebuildWorldEntityEncodingTest {
             playerInfo.updateCoord(0, 3200, 3208)
             playerInfo.allocateWorld(7)
             val message =
-                RebuildWorldEntityV1(
+                RebuildWorldEntity(
                     index = 7,
                     baseX = 3200,
                     baseZ = 3208,
@@ -62,10 +62,10 @@ class RebuildWorldEntityEncodingTest {
                 )
             val expectedGpi = ByteArray(message.gpiInitBlock.readableBytes())
             message.gpiInitBlock.getBytes(message.gpiInitBlock.readerIndex(), expectedGpi)
-            val encoder = RebuildWorldEntityV1Encoder()
+            val encoder = RebuildWorldEntityEncoder()
             encoder.encode(NopStreamCipher, buffer.toJagByteBuf(), message)
 
-            assertEquals(GameServerProt.REBUILD_WORLDENTITY_V1, encoder.prot)
+            assertEquals(GameServerProt.REBUILD_WORLDENTITY, encoder.prot)
             assertEquals(7, buffer.readUnsignedShort())
             assertEquals(3200, buffer.readUnsignedShort())
             assertEquals(3208, buffer.readUnsignedShort())

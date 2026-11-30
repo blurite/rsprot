@@ -3,17 +3,17 @@ package net.rsprot.protocol.game.outgoing.codec.map
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.crypto.cipher.StreamCipher
 import net.rsprot.protocol.ServerProt
-import net.rsprot.protocol.game.outgoing.map.StaticRebuildMessageV1
+import net.rsprot.protocol.game.outgoing.map.StaticRebuildMessage
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import net.rsprot.protocol.message.codec.MessageEncoder
 
-public class RebuildNormalV2Encoder : MessageEncoder<StaticRebuildMessageV1> {
+public class RebuildNormalV2Encoder : MessageEncoder<StaticRebuildMessage> {
     override val prot: ServerProt = GameServerProt.REBUILD_NORMAL_V2
 
     override fun encode(
         streamCipher: StreamCipher,
         buffer: JagByteBuf,
-        message: StaticRebuildMessageV1,
+        message: StaticRebuildMessage,
     ) {
         // We have to use the same encoder as it relies on the prot
         // under the hood to map the encoders down

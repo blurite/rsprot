@@ -1,7 +1,7 @@
 package net.rsprot.protocol.game.outgoing.prot
 
 internal object GameServerProtId {
-    const val CAM_LOOKAT_V1 = 0
+    const val CAM_LOOKAT = 0
     const val IF_CLEARINV = 1
     const val PROJANIM_SPECIFIC_V2 = 2
     const val MESSAGE_FRIENDCHANNEL = 3
@@ -16,8 +16,8 @@ internal object GameServerProtId {
     const val IF_SETHIDE = 12
     const val SYNTH_SOUND = 13
     const val UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER = 14
-    const val CAM_ROTATETO_COORDINATE_V1 = 15
-    const val CAM_MOVETO_V1 = 16
+    const val CAM_ROTATETO_COORDINATE = 15
+    const val CAM_MOVETO = 16
     const val IF_OPENTOP = 17
     const val MESSAGE_PRIVATE_ECHO = 18
     const val OCULUS_SYNC = 19
@@ -33,7 +33,7 @@ internal object GameServerProtId {
     const val UPDATE_INV_PARTIAL = 29
     const val TRIGGER_ONDIALOGABORT = 30
     const val MAP_ANIM = 31
-    const val IF_SETEVENTS_V1 = 32
+    const val IF_SETEVENTS = 32
     const val OBJ_OPFILTER = 33
     const val MAP_ANIM_SPECIFIC = 34
     const val IF_SETANGLE = 35
@@ -54,7 +54,7 @@ internal object GameServerProtId {
     const val VARP_SMALL = 50
     const val LOC_ADD_CHANGE_V2 = 51
     const val CLANSETTINGS_DELTA = 52
-    const val REBUILD_WORLDENTITY_V1 = 53
+    const val REBUILD_WORLDENTITY = 53
     const val LOGOUT_TRANSFER = 54
     const val CAM_LOOKAT_EASED_ANGLE_RELATIVE = 55
     const val VARCLAN_ENABLE = 56
@@ -62,7 +62,7 @@ internal object GameServerProtId {
     const val IF_SETCOLOUR = 58
     const val IF_SETOBJECT = 59
     const val HINT_ARROW = 60
-    const val REBUILD_REGION_V1 = 61
+    const val REBUILD_REGION = 61
     const val MIDI_SONG_STOP = 62
     const val SERVER_TICK_END = 63
     const val CAM_LOOKAT_EASED_ANGLE_ABSOLUTE = 64
@@ -79,17 +79,17 @@ internal object GameServerProtId {
     const val VARP_RESET = 75
     const val FRIENDLIST_LOADED = 76
     const val IF_OPENSUB = 77
-    const val CAM_MOVETO_ARC_V1 = 78
+    const val CAM_MOVETO_ARC = 78
     const val UPDATE_ZONE_FULL_FOLLOWS_V2 = 79
     const val LOC_MERGE = 80
     const val MIDI_SONG_V2 = 81
     const val IF_SETPLAYERMODEL_SELF = 82
     const val IF_MOVESUB = 83
-    const val MIDI_SONG_V1 = 84
+    const val MIDI_SONG = 84
     const val CHAT_FILTER_SETTINGS = 85
-    const val WORLDENTITY_INFO_V1 = 86
+    const val WORLDENTITY_INFO = 86
     const val IF_SETNPCHEAD_ACTIVE = 87
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 88
+    const val UPDATE_STOCKMARKET_SLOT = 88
     const val MIDI_SONG_WITHSECONDARY = 89
     const val NPC_INFO_SMALL_V4 = 90
     const val IF_SETPOSITION = 91
@@ -97,29 +97,29 @@ internal object GameServerProtId {
     const val IF_SETPLAYERHEAD = 93
     const val IF_SETANIM = 94
     const val NPC_ANIM_SPECIFIC = 95
-    const val UPDATE_REBOOT_TIMER_V1 = 96
+    const val UPDATE_REBOOT_TIMER = 96
     const val REBUILD_NORMAL_V2 = 97
-    const val UPDATE_STAT_V1 = 98
-    const val IF_SETMODEL_V1 = 99
+    const val UPDATE_STAT = 98
+    const val IF_SETMODEL = 99
     const val CLANSETTINGS_FULL = 100
     const val CAM_SHAKE = 101
     const val NPC_INFO_LARGE_V4 = 102
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 103
     const val VARP_LARGE = 104
-    const val SET_MAP_FLAG_V1 = 105
+    const val SET_MAP_FLAG = 105
     const val SEND_PING = 106
     const val IF_SETPLAYERMODEL_BODYTYPE = 107
     const val OBJ_DEL_V3 = 108
-    const val CAM_MOVETO_CYCLES_V1 = 109
+    const val CAM_MOVETO_CYCLES = 109
     const val UPDATE_ZONE_PARTIAL_FOLLOWS_V2 = 110
     const val MIDI_JINGLE = 111
     const val REFLECTION_CHECKER = 112
     const val UPDATE_RUNWEIGHT = 113
-    const val UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 = 114
+    const val UPDATE_FRIENDCHAT_CHANNEL_FULL = 114
     const val NPC_SPOTANIM_SPECIFIC_V2 = 115
     const val RUNCLIENTSCRIPT = 116
     const val URL_OPEN = 117
-    const val UPDATE_TRADINGPOST_V1 = 118
+    const val UPDATE_TRADINGPOST = 118
     const val IF_SETROTATESPEED = 119
     const val MESSAGE_CLANCHANNEL = 120
     const val IF_SETNPCHEAD = 121
@@ -128,7 +128,7 @@ internal object GameServerProtId {
     const val SET_PLAYER_OP = 124
     const val SET_NPC_UPDATE_ORIGIN = 125
     const val MESSAGE_GAME = 126
-    const val CAM_TARGET_V1 = 127
+    const val CAM_TARGET = 127
     const val CLEAR_ENTITIES = 128
-    const val SET_ACTIVE_WORLD_V1 = 129
+    const val SET_ACTIVE_WORLD = 129
 }

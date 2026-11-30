@@ -102,8 +102,8 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortE
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
@@ -129,7 +129,7 @@ import net.rsprot.protocol.game.outgoing.codec.specific.NpcHeadIconSpecificEncod
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjAddSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCountSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
@@ -220,7 +220,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ObjDelSpecificEncoder())
                 bind(ObjCountSpecificEncoder())
                 bind(ObjEnabledOpsSpecificEncoder())
-                bind(ObjCustomiseSpecificV1Encoder())
+                bind(ObjCustomiseSpecificEncoder())
                 bind(ObjUncustomiseSpecificEncoder())
 
                 bind(PlayerInfoV2Encoder())
@@ -308,8 +308,8 @@ public object DesktopGameMessageEncoderRepository {
                 bind(MessageGameEncoder())
                 bind(ChatFilterSettingsEncoder())
                 bind(ChatFilterSettingsPrivateChatEncoder())
-                bind(UpdateTradingPostV1Encoder())
-                bind(UpdateStockMarketSlotV1Encoder())
+                bind(UpdateTradingPostEncoder())
+                bind(UpdateStockMarketSlotEncoder())
                 bind(AccountFlagsEncoder())
 
                 bind(HintArrowEncoder())

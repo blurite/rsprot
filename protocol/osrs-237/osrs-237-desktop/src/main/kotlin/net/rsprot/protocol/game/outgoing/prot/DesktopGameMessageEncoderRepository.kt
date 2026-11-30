@@ -38,7 +38,7 @@ import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetColourEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetEventsV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetHideEncoder
-import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadActiveEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadEncoder
@@ -60,9 +60,9 @@ import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV3Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideLocOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideNpcOpsEncoder
@@ -94,8 +94,8 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortE
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
@@ -119,7 +119,7 @@ import net.rsprot.protocol.game.outgoing.codec.specific.NpcHeadIconSpecificEncod
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjAddSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCountSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
@@ -140,7 +140,7 @@ import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
-import net.rsprot.protocol.game.outgoing.map.RebuildLoginV1
+import net.rsprot.protocol.game.outgoing.map.RebuildLogin
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
 import net.rsprot.protocol.game.outgoing.map.RebuildNormalV2
 import net.rsprot.protocol.game.outgoing.map.RebuildNormalV3
@@ -174,7 +174,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfSetNpcHeadEncoder())
                 bind(IfSetNpcHeadActiveEncoder())
                 bind(IfSetPlayerHeadEncoder())
-                bind(IfSetModelV1Encoder())
+                bind(IfSetModelEncoder())
                 bind(IfSetModelV2Encoder())
                 bind(IfSetPlayerModelBaseColourEncoder())
                 bind(IfSetPlayerModelBodyTypeEncoder())
@@ -211,7 +211,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ObjDelSpecificEncoder())
                 bind(ObjCountSpecificEncoder())
                 bind(ObjEnabledOpsSpecificEncoder())
-                bind(ObjCustomiseSpecificV1Encoder())
+                bind(ObjCustomiseSpecificEncoder())
                 bind(ObjUncustomiseSpecificEncoder())
 
                 bind(PlayerInfoV2Encoder())
@@ -222,12 +222,12 @@ public object DesktopGameMessageEncoderRepository {
                 bind(SetActiveWorldV2Encoder())
                 bind(WorldEntityInfoV7Encoder())
 
-                bindWithAlts(RebuildNormalV2Encoder(), RebuildLoginV1::class.java, RebuildNormalV2::class.java)
+                bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
                 bindWithAlts(RebuildNormalV3Encoder(), RebuildLoginV2::class.java, RebuildNormalV3::class.java)
 
-                bind(RebuildRegionV1Encoder())
+                bind(RebuildRegionEncoder())
                 bind(RebuildRegionV2Encoder())
-                bind(RebuildWorldEntityV1Encoder())
+                bind(RebuildWorldEntityEncoder())
                 bind(RebuildWorldEntityV2Encoder())
 
                 bind(VarpSmallEncoder())
@@ -288,8 +288,8 @@ public object DesktopGameMessageEncoderRepository {
                 bind(MessageGameEncoder())
                 bind(ChatFilterSettingsEncoder())
                 bind(ChatFilterSettingsPrivateChatEncoder())
-                bind(UpdateTradingPostV1Encoder())
-                bind(UpdateStockMarketSlotV1Encoder())
+                bind(UpdateTradingPostEncoder())
+                bind(UpdateStockMarketSlotEncoder())
                 bind(AccountFlagsEncoder())
 
                 bind(HintArrowEncoder())

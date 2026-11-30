@@ -14,7 +14,7 @@ internal object GameServerProtId {
     const val SEND_PING = 10
     const val IF_SETPLAYERMODEL_BASECOLOUR = 11
     const val IF_SETTEXT = 12
-    const val UPDATE_TRADINGPOST_V1 = 13
+    const val UPDATE_TRADINGPOST = 13
     const val MAP_ANIM_SPECIFIC = 14
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 15
     const val IF_SETEVENTS_V2 = 16
@@ -38,7 +38,7 @@ internal object GameServerProtId {
     const val PACKET_GROUP_START = 34
     const val IF_CLEARINV = 35
     const val CAM_TARGET_V3 = 36
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 37
+    const val UPDATE_STOCKMARKET_SLOT = 37
     const val HIDEOBJOPS = 38
     const val LOC_ADD_CHANGE_V3 = 39
     const val SITE_SETTINGS = 40
@@ -118,7 +118,7 @@ internal object GameServerProtId {
     const val CLANSETTINGS_DELTA = 114
     const val LOGOUT_WITHREASON = 115
     const val HISCORE_REPLY = 116
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 117
+    const val OBJ_CUSTOMISE_SPECIFIC = 117
     const val SET_INTERACTION_MODE = 118
     const val RESET_INTERACTION_MODE = 119
     const val UPDATE_INV_FULL = 120

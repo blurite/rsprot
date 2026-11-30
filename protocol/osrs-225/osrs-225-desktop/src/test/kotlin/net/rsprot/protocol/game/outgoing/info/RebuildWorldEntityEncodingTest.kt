@@ -5,8 +5,8 @@ import io.netty.buffer.Unpooled
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.cipher.NopStreamCipher
 import net.rsprot.crypto.xtea.XteaKey
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
-import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV1
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityEncoder
+import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntity
 import net.rsprot.protocol.game.outgoing.map.util.RebuildRegionZone
 import net.rsprot.protocol.game.outgoing.prot.GameServerProt
 import org.junit.jupiter.api.Test
@@ -17,7 +17,7 @@ class RebuildWorldEntityEncodingTest {
     @Test
     fun `revision 225 original prot preserves its revision-specific header and XTEAs`() {
         val message =
-            RebuildWorldEntityV1(
+            RebuildWorldEntity(
                 index = 7,
                 baseX = 3200,
                 baseZ = 3208,
@@ -26,11 +26,11 @@ class RebuildWorldEntityEncodingTest {
             ) { _, _, _, level ->
                 if (level == 0) RebuildRegionZone(8, 16, 0, 0, XteaKey(1, 2, 3, 4)) else null
             }
-        val encoder = RebuildWorldEntityV1Encoder()
+        val encoder = RebuildWorldEntityEncoder()
         val buffer = Unpooled.buffer()
         try {
             encoder.encode(NopStreamCipher, buffer.toJagByteBuf(), message)
-            assertEquals(GameServerProt.REBUILD_WORLDENTITY_V1, encoder.prot)
+            assertEquals(GameServerProt.REBUILD_WORLDENTITY, encoder.prot)
             assertEquals(7, buffer.readUnsignedShort())
             assertEquals(3200, buffer.readUnsignedShort())
             assertEquals(3208, buffer.readUnsignedShort())

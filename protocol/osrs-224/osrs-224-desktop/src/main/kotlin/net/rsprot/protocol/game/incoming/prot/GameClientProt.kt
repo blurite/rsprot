@@ -24,11 +24,11 @@ public enum class GameClientProt(
     IF_BUTTONT(GameClientProtId.IF_BUTTONT, 16),
 
     // Op npc
-    OPNPC1_V1(GameClientProtId.OPNPC1_V1, 3),
-    OPNPC2_V1(GameClientProtId.OPNPC2_V1, 3),
-    OPNPC3_V1(GameClientProtId.OPNPC3_V1, 3),
-    OPNPC4_V1(GameClientProtId.OPNPC4_V1, 3),
-    OPNPC5_V1(GameClientProtId.OPNPC5_V1, 3),
+    OPNPC1(GameClientProtId.OPNPC1, 3),
+    OPNPC2(GameClientProtId.OPNPC2, 3),
+    OPNPC3(GameClientProtId.OPNPC3, 3),
+    OPNPC4(GameClientProtId.OPNPC4, 3),
+    OPNPC5(GameClientProtId.OPNPC5, 3),
     OPNPC6(GameClientProtId.OPNPC6, 2),
     OPNPCT_V2(GameClientProtId.OPNPCT_V2, 11),
 
@@ -40,12 +40,12 @@ public enum class GameClientProt(
     OPNPCU(GameClientProtId.OPNPCU, 11),
 
     // Op loc
-    OPLOC1_V1(GameClientProtId.OPLOC1_V1, 7),
-    OPLOC2_V1(GameClientProtId.OPLOC2_V1, 7),
-    OPLOC3_V1(GameClientProtId.OPLOC3_V1, 7),
-    OPLOC4_V1(GameClientProtId.OPLOC4_V1, 7),
-    OPLOC5_V1(GameClientProtId.OPLOC5_V1, 7),
-    EXAMINE_LOC_V1(GameClientProtId.EXAMINE_LOC_V1, 2),
+    OPLOC1(GameClientProtId.OPLOC1, 7),
+    OPLOC2(GameClientProtId.OPLOC2, 7),
+    OPLOC3(GameClientProtId.OPLOC3, 7),
+    OPLOC4(GameClientProtId.OPLOC4, 7),
+    OPLOC5(GameClientProtId.OPLOC5, 7),
+    EXAMINE_LOC(GameClientProtId.EXAMINE_LOC, 2),
     OPLOCT_V2(GameClientProtId.OPLOCT_V2, 15),
 
     @Deprecated(
@@ -53,14 +53,14 @@ public enum class GameClientProt(
             "use all usages go through OPLOCT_V2 now.",
         replaceWith = ReplaceWith("OPLOCT_V2"),
     )
-    OPLOCU_V1(GameClientProtId.OPLOCU_V1, 15),
+    OPLOCU(GameClientProtId.OPLOCU, 15),
 
     // Op obj
-    OPOBJ1_V1(GameClientProtId.OPOBJ1_V1, 7),
-    OPOBJ2_V1(GameClientProtId.OPOBJ2_V1, 7),
-    OPOBJ3_V1(GameClientProtId.OPOBJ3_V1, 7),
-    OPOBJ4_V1(GameClientProtId.OPOBJ4_V1, 7),
-    OPOBJ5_V1(GameClientProtId.OPOBJ5_V1, 7),
+    OPOBJ1(GameClientProtId.OPOBJ1, 7),
+    OPOBJ2(GameClientProtId.OPOBJ2, 7),
+    OPOBJ3(GameClientProtId.OPOBJ3, 7),
+    OPOBJ4(GameClientProtId.OPOBJ4, 7),
+    OPOBJ5(GameClientProtId.OPOBJ5, 7),
     EXAMINE_OBJ_V2(GameClientProtId.EXAMINE_OBJ_V2, 6),
     OPOBJT_V2(GameClientProtId.OPOBJT_V2, 15),
 
@@ -105,7 +105,7 @@ public enum class GameClientProt(
     EVENT_MOUSE_MOVE(GameClientProtId.EVENT_MOUSE_MOVE, Prot.VAR_BYTE),
     EVENT_NATIVE_MOUSE_MOVE(GameClientProtId.EVENT_NATIVE_MOUSE_MOVE, Prot.VAR_BYTE),
     EVENT_MOUSE_CLICK(GameClientProtId.EVENT_MOUSE_CLICK, 6),
-    EVENT_NATIVE_MOUSE_CLICK_V1(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK_V1, 7),
+    EVENT_NATIVE_MOUSE_CLICK(GameClientProtId.EVENT_NATIVE_MOUSE_CLICK, 7),
 
     // Resume events
     RESUME_PAUSEBUTTON(GameClientProtId.RESUME_PAUSEBUTTON, 6),
@@ -153,7 +153,7 @@ public enum class GameClientProt(
     HISCORE_REQUEST(GameClientProtId.HISCORE_REQUEST, Prot.VAR_BYTE),
     IF_CRMVIEW_OP(GameClientProtId.IF_CRMVIEW_OP, 22),
     UPDATE_PLAYER_MODEL_V2(GameClientProtId.UPDATE_PLAYER_MODEL_V2, 26),
-    UPDATE_PLAYER_MODEL_V1(GameClientProtId.UPDATE_PLAYER_MODEL_V1, 13),
+    UPDATE_PLAYER_MODEL(GameClientProtId.UPDATE_PLAYER_MODEL, 13),
 
     // Misc. client packets
     CONNECTION_TELEMETRY(GameClientProtId.CONNECTION_TELEMETRY, Prot.VAR_BYTE),

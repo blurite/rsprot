@@ -49,7 +49,7 @@ internal object GameClientProtId {
     const val UPDATE_PLAYER_MODEL_V2 = 53
     const val OPOBJ4_V2 = 54
     const val FRIENDCHAT_SETRANK = 55
-    const val EXAMINE_LOC_V1 = 57
+    const val EXAMINE_LOC = 57
     const val CLIENT_CHEAT = 58
     const val OPNPC4_V2 = 59
     const val IGNORELIST_ADD = 60
@@ -92,7 +92,7 @@ internal object GameClientProtId {
     const val OPWORLDENTITY1 = 102
     const val OPOBJ5_V2 = 103
     const val CLANSETTINGS_FULL_REQUEST = 105
-    const val OPLOCU_V1 = 106
+    const val OPLOCU = 106
     const val OPNPC1_V2 = 107
     const val OPWORLDENTITY3 = 108
     const val IF_BUTTONT = 109

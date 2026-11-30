@@ -4,16 +4,16 @@ import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.ProtRepository
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleAbsoluteEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEasedAngleRelativeEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamModeEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArcV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArcEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamResetEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamShakeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSmoothResetEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.OculusSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.ClanChannelDeltaEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.ClanChannelFullEncoder
@@ -25,7 +25,7 @@ import net.rsprot.protocol.game.outgoing.codec.clan.VarClanDisableEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.VarClanEnableEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.VarClanEncoder
 import net.rsprot.protocol.game.outgoing.codec.friendchat.MessageFriendChannelEncoder
-import net.rsprot.protocol.game.outgoing.codec.friendchat.UpdateFriendChatChannelFullV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.friendchat.UpdateFriendChatChannelFullEncoder
 import net.rsprot.protocol.game.outgoing.codec.friendchat.UpdateFriendChatChannelFullV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.friendchat.UpdateFriendChatChannelSingleUserEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfClearInvEncoder
@@ -37,9 +37,9 @@ import net.rsprot.protocol.game.outgoing.codec.interfaces.IfOpenTopEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetAngleEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetColourEncoder
-import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetEventsV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetEventsEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetHideEncoder
-import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadActiveEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetObjectEncoder
@@ -59,8 +59,8 @@ import net.rsprot.protocol.game.outgoing.codec.logout.LogoutEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionEncoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HeatmapToggleEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HintArrowEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HiscoreReplyEncoder
@@ -69,7 +69,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.client.ReflectionCheckerEnco
 import net.rsprot.protocol.game.outgoing.codec.misc.client.ResetAnimsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SendPingEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.ServerTickEndEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateSiteSettingsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateUid192Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UrlOpenEncoder
@@ -77,15 +77,15 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsEnc
 import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsPrivateChatEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.MessageGameEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.RunClientScriptEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetPlayerOpEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
@@ -96,8 +96,8 @@ import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.UpdateFriendListEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.UpdateIgnoreListEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiJingleEncoder
+import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongStopEncoder
-import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongV1Encoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSongWithSecondaryEncoder
 import net.rsprot.protocol.game.outgoing.codec.sound.MidiSwapEncoder
@@ -115,8 +115,8 @@ import net.rsprot.protocol.game.outgoing.codec.varp.VarpResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSmallEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.worldentity.ClearEntitiesEncoder
-import net.rsprot.protocol.game.outgoing.codec.worldentity.SetActiveWorldV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.worldentity.WorldEntityInfoV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.worldentity.SetActiveWorldEncoder
+import net.rsprot.protocol.game.outgoing.codec.worldentity.WorldEntityInfoEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZoneFullFollowsV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialFollowsV2Encoder
@@ -150,7 +150,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfCloseSubEncoder())
                 bind(IfMoveSubEncoder())
                 bind(IfClearInvEncoder())
-                bind(IfSetEventsV1Encoder())
+                bind(IfSetEventsEncoder())
                 bind(IfSetPositionEncoder())
                 bind(IfSetScrollPosEncoder())
                 bind(IfSetRotateSpeedEncoder())
@@ -163,7 +163,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfSetNpcHeadEncoder())
                 bind(IfSetNpcHeadActiveEncoder())
                 bind(IfSetPlayerHeadEncoder())
-                bind(IfSetModelV1Encoder())
+                bind(IfSetModelEncoder())
                 bind(IfSetPlayerModelBaseColourEncoder())
                 bind(IfSetPlayerModelBodyTypeEncoder())
                 bind(IfSetPlayerModelObjEncoder())
@@ -173,7 +173,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(MidiSongWithSecondaryEncoder())
                 bind(MidiSwapEncoder())
                 bind(MidiSongStopEncoder())
-                bind(MidiSongV1Encoder())
+                bind(MidiSongEncoder())
                 bind(MidiJingleEncoder())
                 bind(SynthSoundEncoder())
 
@@ -208,12 +208,12 @@ public object DesktopGameMessageEncoderRepository {
                 bind(SetNpcUpdateOriginEncoder())
 
                 bind(ClearEntitiesEncoder())
-                bind(SetActiveWorldV1Encoder())
-                bind(WorldEntityInfoV1Encoder())
+                bind(SetActiveWorldEncoder())
+                bind(WorldEntityInfoEncoder())
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
-                bind(RebuildRegionV1Encoder())
-                bind(RebuildWorldEntityV1Encoder())
+                bind(RebuildRegionEncoder())
+                bind(RebuildWorldEntityEncoder())
 
                 bind(VarpSmallEncoder())
                 bind(VarpLargeEncoder())
@@ -223,15 +223,15 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamShakeEncoder())
                 bind(CamResetEncoder())
                 bind(CamSmoothResetEncoder())
-                bind(CamMoveToV1Encoder())
-                bind(CamMoveToCyclesV1Encoder())
-                bind(CamMoveToArcV1Encoder())
-                bind(CamLookAtV1Encoder())
-                bind(CamRotateToCoordinateV1Encoder())
+                bind(CamMoveToEncoder())
+                bind(CamMoveToCyclesEncoder())
+                bind(CamMoveToArcEncoder())
+                bind(CamLookAtEncoder())
+                bind(CamRotateToCoordinateEncoder())
                 bind(CamLookAtEasedAngleRelativeEncoder())
                 bind(CamLookAtEasedAngleAbsoluteEncoder())
                 bind(CamModeEncoder())
-                bind(CamTargetV1Encoder())
+                bind(CamTargetEncoder())
                 bind(OculusSyncEncoder())
 
                 bind(UpdateInvFullEncoder())
@@ -244,7 +244,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(UpdateFriendListEncoder())
                 bind(UpdateIgnoreListEncoder())
 
-                bind(UpdateFriendChatChannelFullV1Encoder())
+                bind(UpdateFriendChatChannelFullEncoder())
                 bind(UpdateFriendChatChannelFullV2Encoder())
                 bind(UpdateFriendChatChannelSingleUserEncoder())
                 bind(MessageFriendChannelEncoder(huffmanCodecProvider))
@@ -265,22 +265,22 @@ public object DesktopGameMessageEncoderRepository {
 
                 bind(UpdateRunWeightEncoder())
                 bind(UpdateRunEnergyV2Encoder())
-                bind(SetMapFlagV1Encoder())
+                bind(SetMapFlagEncoder())
                 bind(SetPlayerOpEncoder())
                 bind(UpdateStatV2Encoder())
-                bind(UpdateStatV1Encoder())
+                bind(UpdateStatEncoder())
 
                 bind(RunClientScriptEncoder())
                 bind(TriggerOnDialogAbortEncoder())
                 bind(MessageGameEncoder())
                 bind(ChatFilterSettingsEncoder())
                 bind(ChatFilterSettingsPrivateChatEncoder())
-                bind(UpdateTradingPostV1Encoder())
-                bind(UpdateStockMarketSlotV1Encoder())
+                bind(UpdateTradingPostEncoder())
+                bind(UpdateStockMarketSlotEncoder())
 
                 bind(HintArrowEncoder())
                 bind(ResetAnimsEncoder())
-                bind(UpdateRebootTimerV1Encoder())
+                bind(UpdateRebootTimerEncoder())
                 bind(HeatmapToggleEncoder())
                 bind(MinimapToggleEncoder())
                 bind(ServerTickEndEncoder())

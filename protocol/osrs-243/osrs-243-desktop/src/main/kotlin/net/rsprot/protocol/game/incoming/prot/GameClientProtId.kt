@@ -42,7 +42,7 @@ internal object GameClientProtId {
     const val OPNPC2_V2 = 38
     const val EXIT_FREECAM = 39
     const val OPWORLDENTITY6 = 40
-    const val EXAMINE_LOC_V1 = 41
+    const val EXAMINE_LOC = 41
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 42
     const val EVENT_MOUSE_CLICK = 43
     const val EVENT_APPLET_FOCUS = 44
@@ -54,8 +54,8 @@ internal object GameClientProtId {
     const val OPWORLDENTITY4 = 50
     const val EVENT_CAMERA_POSITION = 51
     const val IF_SCRIPT_TRIGGER = 52
-    const val OPLOCU_V1 = 53
-    const val EVENT_NATIVE_MOUSE_CLICK_V1 = 54
+    const val OPLOCU = 53
+    const val EVENT_NATIVE_MOUSE_CLICK = 54
     const val EXAMINE_OBJ_V2 = 55
     const val OPWORLDENTITY5 = 56
     const val RESUME_P_LONGDIALOG = 57

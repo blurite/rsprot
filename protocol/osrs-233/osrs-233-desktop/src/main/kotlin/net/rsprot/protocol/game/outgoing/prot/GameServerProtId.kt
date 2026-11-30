@@ -8,10 +8,10 @@ internal object GameServerProtId {
     const val IF_SETPLAYERMODEL_BODYTYPE = 4
     const val IF_SETSCROLLPOS = 5
     const val OBJ_ADD_V3 = 6
-    const val CAM_LOOKAT_V1 = 7
-    const val UPDATE_REBOOT_TIMER_V1 = 8
-    const val UPDATE_STOCKMARKET_SLOT_V1 = 9
-    const val CAM_MOVETO_V1 = 10
+    const val CAM_LOOKAT = 7
+    const val UPDATE_REBOOT_TIMER = 8
+    const val UPDATE_STOCKMARKET_SLOT = 9
+    const val CAM_MOVETO = 10
     const val IF_SETOBJECT = 11
     const val IF_SETPOSITION = 12
     const val IF_SETROTATESPEED = 13
@@ -39,7 +39,7 @@ internal object GameServerProtId {
     const val OBJ_DEL_SPECIFIC = 35
     const val RESET_INTERACTION_MODE = 36
     const val REBUILD_NORMAL_V2 = 37
-    const val REBUILD_REGION_V1 = 38
+    const val REBUILD_REGION = 38
     const val HINT_ARROW = 39
     const val CAM_ROTATETO = 40
     const val LOC_DEL = 41
@@ -52,7 +52,7 @@ internal object GameServerProtId {
     const val CAM_RESET = 48
     const val HIDENPCOPS = 49
     const val MESSAGE_PRIVATE = 50
-    const val SET_MAP_FLAG_V1 = 51
+    const val SET_MAP_FLAG = 51
     const val CAM_MODE = 52
     const val PLAYER_SPOTANIM_SPECIFIC_V2 = 53
     const val CLANCHANNEL_DELTA = 54
@@ -72,7 +72,7 @@ internal object GameServerProtId {
     const val IF_CLEARINV = 68
     const val IF_OPENTOP = 69
     const val OCULUS_SYNC = 70
-    const val CAM_MOVETO_ARC_V1 = 71
+    const val CAM_MOVETO_ARC = 71
     const val VARCLAN_DISABLE = 72
     const val LOC_ADD_CHANGE_V3 = 73
     const val CHAT_FILTER_SETTINGS_PRIVATECHAT = 74
@@ -85,7 +85,7 @@ internal object GameServerProtId {
     const val UNKNOWN_STRING = 81
     const val IF_SETTEXT = 82
     const val CLANCHANNEL_FULL = 83
-    const val CAM_MOVETO_CYCLES_V1 = 84
+    const val CAM_MOVETO_CYCLES = 84
     const val VARCLAN = 85
     const val IF_MOVESUB = 86
     const val IF_SETANGLE = 87
@@ -94,15 +94,15 @@ internal object GameServerProtId {
     const val ANIM_SPECIFIC = 90
     const val CAM_ROTATEBY = 91
     const val MAP_ANIM_SPECIFIC = 92
-    const val REBUILD_WORLDENTITY_V1 = 93
+    const val REBUILD_WORLDENTITY = 93
     const val NPC_INFO_LARGE_V5 = 94
     const val UPDATE_ZONE_PARTIAL_ENCLOSED_V2 = 95
     const val REFLECTION_CHECKER = 96
-    const val UPDATE_TRADINGPOST_V1 = 97
+    const val UPDATE_TRADINGPOST = 97
     const val UPDATE_STAT_V2 = 98
     const val MESSAGE_CLANCHANNEL = 99
     const val IF_SETPLAYERHEAD = 100
-    const val CAM_ROTATETO_COORDINATE_V1 = 101
+    const val CAM_ROTATETO_COORDINATE = 101
     const val LOGOUT_WITHREASON = 102
     const val CAM_TARGET_V2 = 103
     const val LOGOUT_TRANSFER = 104
@@ -113,7 +113,7 @@ internal object GameServerProtId {
     const val MESSAGE_PRIVATE_ECHO = 109
     const val FRIENDLIST_LOADED = 110
     const val IF_SETANIM = 111
-    const val IF_SETMODEL_V1 = 112
+    const val IF_SETMODEL = 112
     const val MESSAGE_CLANCHANNEL_SYSTEM = 113
     const val MIDI_SONG_STOP = 114
     const val NPC_INFO_SMALL_V5 = 115
@@ -138,7 +138,7 @@ internal object GameServerProtId {
     const val IF_RESYNC_V2 = 134
     const val PROJANIM_SPECIFIC_V5 = 135
     const val ACCOUNT_FLAGS = 136
-    const val OBJ_CUSTOMISE_SPECIFIC_V1 = 137
+    const val OBJ_CUSTOMISE_SPECIFIC = 137
     const val OBJ_CUSTOMISE = 138
     const val WORLDENTITY_INFO_V6 = 139
     const val SET_ACTIVE_WORLD_V2 = 140

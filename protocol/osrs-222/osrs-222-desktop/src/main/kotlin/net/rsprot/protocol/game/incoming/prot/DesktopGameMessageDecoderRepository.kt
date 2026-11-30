@@ -17,17 +17,17 @@ import net.rsprot.protocol.game.incoming.codec.events.EventKeyboardDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseClickDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseMoveDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventMouseScrollDecoder
-import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseClickV1Decoder
+import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseClickDecoder
 import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseMoveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatKickDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatSetRankDecoder
-import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocV1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc3V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4V1Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5V1Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocDecoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc3Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4Decoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLocTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.messaging.MessagePrivateDecoder
 import net.rsprot.protocol.game.incoming.codec.messaging.MessagePublicDecoder
@@ -53,20 +53,20 @@ import net.rsprot.protocol.game.incoming.codec.misc.user.MoveMinimapClickDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SendSnapshotDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.TeleportDecoder
-import net.rsprot.protocol.game.incoming.codec.misc.user.UpdatePlayerModelV1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1V1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2V1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc3V1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4V1Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5V1Decoder
+import net.rsprot.protocol.game.incoming.codec.misc.user.UpdatePlayerModelDecoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1Decoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2Decoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc3Decoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4Decoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc6Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpcTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.ExamineObjV2Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj1V1Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj2V1Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj3V1Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj4V1Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj5V1Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj1Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj2Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj3Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj4Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObj5Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObjTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer1Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer2Decoder
@@ -111,27 +111,27 @@ public object DesktopGameMessageDecoderRepository {
                 bind(IfButtonDDecoder())
                 bind(IfButtonTDecoder())
 
-                bind(OpNpc1V1Decoder())
-                bind(OpNpc2V1Decoder())
-                bind(OpNpc3V1Decoder())
-                bind(OpNpc4V1Decoder())
-                bind(OpNpc5V1Decoder())
+                bind(OpNpc1Decoder())
+                bind(OpNpc2Decoder())
+                bind(OpNpc3Decoder())
+                bind(OpNpc4Decoder())
+                bind(OpNpc5Decoder())
                 bind(OpNpc6Decoder())
                 bind(OpNpcTV2Decoder())
 
-                bind(OpLoc1V1Decoder())
-                bind(OpLoc2V1Decoder())
-                bind(OpLoc3V1Decoder())
-                bind(OpLoc4V1Decoder())
-                bind(OpLoc5V1Decoder())
-                bind(ExamineLocV1Decoder())
+                bind(OpLoc1Decoder())
+                bind(OpLoc2Decoder())
+                bind(OpLoc3Decoder())
+                bind(OpLoc4Decoder())
+                bind(OpLoc5Decoder())
+                bind(ExamineLocDecoder())
                 bind(OpLocTV2Decoder())
 
-                bind(OpObj1V1Decoder())
-                bind(OpObj2V1Decoder())
-                bind(OpObj3V1Decoder())
-                bind(OpObj4V1Decoder())
-                bind(OpObj5V1Decoder())
+                bind(OpObj1Decoder())
+                bind(OpObj2Decoder())
+                bind(OpObj3Decoder())
+                bind(OpObj4Decoder())
+                bind(OpObj5Decoder())
                 bind(ExamineObjV2Decoder())
                 bind(OpObjTV2Decoder())
 
@@ -152,7 +152,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(EventMouseMoveDecoder())
                 bind(EventNativeMouseMoveDecoder())
                 bind(EventMouseClickDecoder())
-                bind(EventNativeMouseClickV1Decoder())
+                bind(EventNativeMouseClickDecoder())
 
                 bind(ResumePauseButtonDecoder())
                 bind(ResumePNameDialogDecoder())
@@ -190,7 +190,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(SendSnapshotDecoder())
                 bind(HiscoreRequestDecoder())
                 bind(IfCrmViewOpDecoder())
-                bind(UpdatePlayerModelV1Decoder())
+                bind(UpdatePlayerModelDecoder())
 
                 bind(TimingsDecoder())
                 bind(SendPingReplyDecoder())

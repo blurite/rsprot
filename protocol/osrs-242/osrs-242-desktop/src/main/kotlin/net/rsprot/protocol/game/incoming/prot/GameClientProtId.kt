@@ -12,7 +12,7 @@ internal object GameClientProtId {
     const val MESSAGE_PUBLIC = 9
     const val OPNPC3_V2 = 10
     const val SEND_PING_REPLY = 11
-    const val EXAMINE_LOC_V1 = 12
+    const val EXAMINE_LOC = 12
     const val OPWORLDENTITY1 = 13
     const val IF_SCRIPT_TRIGGER = 14
     const val OPWORLDENTITYT = 15
@@ -37,7 +37,7 @@ internal object GameClientProtId {
     const val OPNPC4_V2 = 34
     const val MAP_BUILD_COMPLETE = 35
     const val EVENT_MOUSE_CLICK = 36
-    const val OPLOCU_V1 = 37
+    const val OPLOCU = 37
     const val OPWORLDENTITY2 = 38
     const val RESUME_P_STRINGDIALOG = 39
     const val CLANCHANNEL_FULL_REQUEST = 40

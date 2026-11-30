@@ -44,9 +44,9 @@ colour.
 - CAM_ROTATETO_COORDINATE_V2
 - NPC_INFO_LARGE_V5
 - NPC_INFO_SMALL_V5
-- OPNPC 1-5 V1
-- OPLOC 1-5 V1
-- OPOBJ 1-5 V1
+- OPNPC 1-5
+- OPLOC 1-5
+- OPOBJ 1-5
 
 ### Revision 240
 
@@ -67,7 +67,7 @@ zero on Java.
 > 1.0.0-ALPHA-20260624.\
 > These packets are:\
 > PlayerAnimSpecific → AnimSpecific\
-> CamLookAtEasedCoord → CamRotateToCoordinateV1\
+> CamLookAtEasedCoord → CamRotateToCoordinate\
 > IfCrmViewClick → IfCrmViewOp\
 > OculusLeave → ExitFreecam
 
@@ -134,8 +134,8 @@ and the ability to face a world entity.
 
 #### Removals
 - REBUILD_NORMAL_V2
-- REBUILD_REGION_V1
-- IF_SETMODEL_V1
+- REBUILD_REGION
+- IF_SETMODEL
 - ZBUF
 - OP{LOC,NPC,OBJ}1..5
 
@@ -164,12 +164,12 @@ and the ability to face a world entity.
 - REBUILD_WORLDENTITY_V2 which removes XTEA support.
 
 #### Removals
-- UPDATE_REBOOT_TIMER_V1
-- SET_MAP_FLAG_V1
-- CAM_MOVETO_V1
-- CAM_LOOKAT_V1
-- CAM_MOVETO_CYCLES_V1
-- CAM_MOVETO_ARC_V1
+- UPDATE_REBOOT_TIMER
+- SET_MAP_FLAG
+- CAM_MOVETO
+- CAM_LOOKAT
+- CAM_MOVETO_CYCLES
+- CAM_MOVETO_ARC
 - WORLDENTITY_INFO_V6
 
 ### Revision 236
@@ -182,7 +182,7 @@ New features:
 The below packets all went through the same change - they now take absolute
 coordinates relative to root world (not active!), rather than the previous
 relative-to-build-area coordinates. Furthermore, all these packets are now
-obfuscated, unlike their V1 counterparts.
+obfuscated, unlike their original counterparts.
 - SET_MAP_FLAG_V2
 - CAM_MOVETO_V2
 - CAM_LOOKAT_V2
@@ -245,18 +245,18 @@ The newly added packets:
 - OBJ_DEL_SPECIFIC
 - OBJ_COUNT_SPECIFIC
 - OBJ_ENABLED_OPS_SPECIFIC
-- OBJ_CUSTOMISE_SPECIFIC_V1
+- OBJ_CUSTOMISE_SPECIFIC
 - OBJ_UNCUSTOMISE_SPECIFIC
 
 #### Changes
 EVENT_NATIVE_MOUSE_CLICK_V2 was added as a shared format for the Native and
-Java clients. It supersedes EVENT_NATIVE_MOUSE_CLICK_V1 and EVENT_MOUSE_CLICK
+Java clients. It supersedes EVENT_NATIVE_MOUSE_CLICK and EVENT_MOUSE_CLICK
 when revision 232 rolls out in the server.
 
 #### Removals
 A few now-unused packets were removed with this revision:
-- IF_SET_EVENTS_V1
-- IF_RESYNC_V1
+- IF_SET_EVENTS
+- IF_RESYNC
 - MAP_PROJANIM_V4
 - PROJANIM_SPECIFIC_V4
 
@@ -274,9 +274,9 @@ Below is a list of additions to __server__ prots.
   meaning the packet is no longer limited to within a single world.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
-- IF_SETEVENTS_V2 - a new variant of IF_SETEVENTS_V1, supporting up to 32 ifbuttons,
+- IF_SETEVENTS_V2 - a new variant of IF_SETEVENTS, supporting up to 32 ifbuttons,
   up from the previous 10.
-- IF_RESYNC_V2 - a new variant of IF_RESYNC_V1 that adds support for the expanded
+- IF_RESYNC_V2 - a new variant of IF_RESYNC that adds support for the expanded
   ifbuttons, just like IF_SETEVENTS_V2
 - MAP_PROJANIM_V5 - a new variant of the regular MAP_PROJANIM_V4, supporting
   the end as an absolute coordinate, not relative to the start, allowing
@@ -296,7 +296,7 @@ Below is a list of additions to __client__ prots.
 - IF_SCRIPT_TRIGGER - A way of invoking a serverscript in the server, by the client.
 
 #### Removals
-- SET_ACTIVE_WORLD_V1
+- SET_ACTIVE_WORLD
 
 
 ### Revision 230
@@ -357,17 +357,17 @@ Revision 227 was mostly a clean-up revision, doing little overall changes.
    for defining the offset for the ship model/center-point in fine client units.
 
 #### Removals
-1. WORLDENTITY_INFO_V1 (server)
+1. WORLDENTITY_INFO (server)
 2. WORLDENTITY_INFO_V2 (server)
 3. NPC_INFO_SMALL_V4 (server)
 4. NPC_INFO_LARGE_V5 (server)
 5. PROJANIM_SPECIFIC_V2 (server)
 6. PROJANIM_SPECIFIC_V3 (server)
-7. UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 (server)
-8. UPDATE_STAT_V1 (server)
-9. CAM_TARGET_V1 (server)
-10. UPDATE_PLAYER_MODEL_V1 (client)
-11. EXAMINE_OBJ_V1 (client)
+7. UPDATE_FRIENDCHAT_CHANNEL_FULL (server)
+8. UPDATE_STAT (server)
+9. CAM_TARGET (server)
+10. UPDATE_PLAYER_MODEL (client)
+11. EXAMINE_OBJ (client)
 
 
 ### Revision 226
@@ -428,7 +428,7 @@ Two client-to-server packets, and one server-to-client packet was introduced.
 3. UNKNOWN
 
 The update player model is a newer 224-specific variant of the previous
-UPDATE_PLAYER_MODEL_V1.
+UPDATE_PLAYER_MODEL.
 Neither of these packets is actually in use. The new addition is also riddled
 with bugs: In the C++ client, the revision check if >= 24 rather than >= 224,
 and the size defined for this packet is 26, when the sum of the payload only
@@ -447,7 +447,7 @@ Not many changes occurred in revision 223 - four new packets were introduced,
 one of which is an updated variant of an older one.
 
 #### Deprecations
-CAM_TARGET_V1 has been deprecated in favour of CAM_TARGET_V2, which supports passing in the
+CAM_TARGET has been deprecated in favour of CAM_TARGET_V2, which supports passing in the
 index of the player to focus on when on a world entity. Previously, you could
 only focus on a world entity itself.
 
@@ -471,22 +471,22 @@ As such, quite significant changes were done to player and NPC info packets.
 A total of 6 new packets were introduced with revision 222, in the server to
 client direction. No other changes were performed to other packets in either
 direction.
-- CAM_TARGET_V1: This packet can be used to focus the camera on any player,
+- CAM_TARGET: This packet can be used to focus the camera on any player,
   NPC or world entity in the root world. It will only work on entities which
   are visible to the local player, and will fall back to the local player
   in the root world if the respective entity cannot be found.
 - CLEAR_ENTITIES: A packet which can be used to destroy a new world entity
   in the client's perspective, removing any NPCs and nested world entities
   as a result of it.
-- SET_ACTIVE_WORLD_V1: Marks a specific world active, meaning the updates which
+- SET_ACTIVE_WORLD: Marks a specific world active, meaning the updates which
   rely on the active world that follow will be applied to this world.
 - SET_NPC_UPDATE_ORIGIN: Sets the origin point for the next NPC info that
   will follow. As of this revision, NPC info is no longer attached to the relative
   position of the local player - instead it must be transmitted via the origin
   point. This coordinate should point to the local player coordinate in the build
   area for root world updates - it needs to be different for world entities, though.
-- WORLDENTITY_INFO_V1: A new info protocol used to keep track of any world entities
+- WORLDENTITY_INFO: A new info protocol used to keep track of any world entities
   for a given player. This packet is quite similar to player and NPC info,
   except it does not have any extended info support.
-- REBUILD_WORLDENTITY_V1: A packet to draw an instance into the build area of
+- REBUILD_WORLDENTITY: A packet to draw an instance into the build area of
   the player, effectively rendering a specific world entity to the player.

@@ -2,18 +2,18 @@ package net.rsprot.protocol.game.outgoing.prot
 
 import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.ProtRepository
-import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamLookAtV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamModeEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArcV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArcEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToArcV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToCyclesV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamMoveToV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateByEncoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToCoordinateV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamShakeEncoder
@@ -43,7 +43,7 @@ import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetColourEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetEventsV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetHideEncoder
-import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetModelEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadActiveEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetNpcHeadEncoder
 import net.rsprot.protocol.game.outgoing.codec.interfaces.IfSetObjectEncoder
@@ -63,8 +63,8 @@ import net.rsprot.protocol.game.outgoing.codec.logout.LogoutEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionEncoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideLocOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideNpcOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideObjOpsEncoder
@@ -80,7 +80,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.client.ServerTickEndEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SetHeatmapEnabledEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SetInteractionModeEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.SiteSettingsEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateRebootTimerV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UpdateUid192Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.UrlOpenEncoder
@@ -90,15 +90,15 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsEnc
 import net.rsprot.protocol.game.outgoing.codec.misc.player.ChatFilterSettingsPrivateChatEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.MessageGameEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.RunClientScriptEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetPlayerOpEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotV1Encoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEncoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
@@ -122,7 +122,7 @@ import net.rsprot.protocol.game.outgoing.codec.specific.NpcHeadIconSpecificEncod
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjAddSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCountSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificV1Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
@@ -175,7 +175,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(IfSetNpcHeadEncoder())
                 bind(IfSetNpcHeadActiveEncoder())
                 bind(IfSetPlayerHeadEncoder())
-                bind(IfSetModelV1Encoder())
+                bind(IfSetModelEncoder())
                 bind(IfSetPlayerModelBaseColourEncoder())
                 bind(IfSetPlayerModelBodyTypeEncoder())
                 bind(IfSetPlayerModelObjEncoder())
@@ -211,7 +211,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ObjDelSpecificEncoder())
                 bind(ObjCountSpecificEncoder())
                 bind(ObjEnabledOpsSpecificEncoder())
-                bind(ObjCustomiseSpecificV1Encoder())
+                bind(ObjCustomiseSpecificEncoder())
                 bind(ObjUncustomiseSpecificEncoder())
 
                 bind(PlayerInfoV2Encoder())
@@ -223,8 +223,8 @@ public object DesktopGameMessageEncoderRepository {
                 bind(WorldEntityInfoV7Encoder())
 
                 bindWithAlts(RebuildNormalV2Encoder(), RebuildLogin::class.java, RebuildNormalV2::class.java)
-                bind(RebuildRegionV1Encoder())
-                bind(RebuildWorldEntityV1Encoder())
+                bind(RebuildRegionEncoder())
+                bind(RebuildWorldEntityEncoder())
 
                 bind(VarpSmallEncoder())
                 bind(VarpLargeEncoder())
@@ -234,15 +234,15 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamShakeEncoder())
                 bind(CamResetEncoder())
                 bind(CamSmoothResetEncoder())
-                bind(CamMoveToV1Encoder())
+                bind(CamMoveToEncoder())
                 bind(CamMoveToV2Encoder())
-                bind(CamMoveToCyclesV1Encoder())
+                bind(CamMoveToCyclesEncoder())
                 bind(CamMoveToCyclesV2Encoder())
-                bind(CamMoveToArcV1Encoder())
+                bind(CamMoveToArcEncoder())
                 bind(CamMoveToArcV2Encoder())
-                bind(CamLookAtV1Encoder())
+                bind(CamLookAtEncoder())
                 bind(CamLookAtV2Encoder())
-                bind(CamRotateToCoordinateV1Encoder())
+                bind(CamRotateToCoordinateEncoder())
                 bind(CamRotateToCoordinateV2Encoder())
                 bind(CamRotateByEncoder())
                 bind(CamRotateToEncoder())
@@ -280,7 +280,7 @@ public object DesktopGameMessageEncoderRepository {
 
                 bind(UpdateRunWeightEncoder())
                 bind(UpdateRunEnergyV2Encoder())
-                bind(SetMapFlagV1Encoder())
+                bind(SetMapFlagEncoder())
                 bind(SetMapFlagV2Encoder())
                 bind(SetPlayerOpEncoder())
                 bind(UpdateStatV2Encoder())
@@ -290,13 +290,13 @@ public object DesktopGameMessageEncoderRepository {
                 bind(MessageGameEncoder())
                 bind(ChatFilterSettingsEncoder())
                 bind(ChatFilterSettingsPrivateChatEncoder())
-                bind(UpdateTradingPostV1Encoder())
-                bind(UpdateStockMarketSlotV1Encoder())
+                bind(UpdateTradingPostEncoder())
+                bind(UpdateStockMarketSlotEncoder())
                 bind(AccountFlagsEncoder())
 
                 bind(HintArrowEncoder())
                 bind(ResetAnimsEncoder())
-                bind(UpdateRebootTimerV1Encoder())
+                bind(UpdateRebootTimerEncoder())
                 bind(UpdateRebootTimerV2Encoder())
                 bind(SetHeatmapEnabledEncoder())
                 bind(MinimapToggleEncoder())

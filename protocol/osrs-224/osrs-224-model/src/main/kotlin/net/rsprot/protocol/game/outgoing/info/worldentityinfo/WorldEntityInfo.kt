@@ -40,7 +40,7 @@ import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
  * perform accurate updates to player info, npc info and zones.
  * @property addedWorldEntities the indices of all the world entities that were added within
  * this cycle after it has been computed. The server can use this information to build the
- * REBUILD_WORLDENTITY_V1 packet, which is used to actually render the instance itself.
+ * REBUILD_WORLDENTITY packet, which is used to actually render the instance itself.
  * @property removedWorldEntities the indices of all the world entities that were removed
  * within this cycle after it has been computed. These are only removed from the high resolution,
  * and not necessarily the world itself. This allows the server to inform NPC and player info
@@ -104,7 +104,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
      * @param buildArea the build area in which everything is rendered.
      */
     public fun updateBuildArea(buildArea: BuildArea) {
@@ -114,7 +114,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION_V1 packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
      * @property zoneX the south-western zone x coordinate of the build area
      * @property zoneZ the south-western zone z coordinate of the build area
      * @property widthInZones the build area width in zones (typically 13, meaning 104 tiles)
@@ -229,7 +229,7 @@ public class WorldEntityInfo internal constructor(
      * in a per-player perspective.
      * @return the world entity packet instance.
      */
-    public fun toPacket(): WorldEntityInfoV1Packet {
+    public fun toPacket(): WorldEntityInfoPacket {
         val exception = this.exception
         if (exception != null) {
             throw InfoProcessException(
@@ -237,7 +237,7 @@ public class WorldEntityInfo internal constructor(
                 exception,
             )
         }
-        return WorldEntityInfoV1Packet(backingBuffer())
+        return WorldEntityInfoPacket(backingBuffer())
     }
 
     /**

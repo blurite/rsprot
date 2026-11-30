@@ -9,7 +9,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * Update friendchat channel full V2 is used to send full channel updates
  * where the list of entries has a size of more than 255.
  * It can also support sizes below that, but for sizes in range of 128..255,
- * it is more efficient by 1 byte to use V1 of this packet.
+ * it is more efficient by 1 byte to use the original version of this packet.
  */
 public class UpdateFriendChatChannelFullV2(
     public val updateType: UpdateType,
@@ -38,7 +38,7 @@ public class UpdateFriendChatChannelFullV2(
         public val channelNameBase37: Long,
         private val _kickRank: Byte,
         override val entries: List<FriendChatEntry>,
-    ) : UpdateFriendChatChannelFull(),
+    ) : FriendChatChannelFullJoinUpdate(),
         UpdateType {
         public constructor(
             channelOwner: String,

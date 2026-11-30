@@ -37,7 +37,7 @@ public class ClanSettingsDeltaEncoder : MessageEncoder<ClanSettingsDelta> {
                     }
                     buffer.pjstrnull(update.name)
                 }
-                is ClanSettingsDelta.AddMemberV1Update -> {
+                is ClanSettingsDelta.AddMemberUpdate -> {
                     buffer.p1(1)
                     val hash = update.hash
                     if (hash and 0xFF != 0xFF.toLong()) {

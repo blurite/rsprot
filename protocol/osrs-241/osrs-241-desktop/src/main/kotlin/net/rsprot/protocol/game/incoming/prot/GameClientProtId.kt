@@ -23,7 +23,7 @@ internal object GameClientProtId {
     const val SET_CHATFILTERSETTINGS = 19
     const val CONNECTION_TELEMETRY = 20
     const val OPWORLDENTITY4 = 21
-    const val OPLOCU_V1 = 22
+    const val OPLOCU = 22
     const val EVENT_MOUSE_SCROLL = 23
     const val OPLOC5_V2 = 24
     const val FRIENDCHAT_JOIN_LEAVE = 25
@@ -40,7 +40,7 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 36
     const val OPNPCU = 37
     const val IF_BUTTONX = 38
-    const val EXAMINE_LOC_V1 = 39
+    const val EXAMINE_LOC = 39
     const val OPPLAYER8 = 40
     const val CLOSE_MODAL = 41
     const val OPPLAYERU = 42

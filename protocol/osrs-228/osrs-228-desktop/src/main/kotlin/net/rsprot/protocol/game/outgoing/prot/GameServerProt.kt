@@ -8,13 +8,13 @@ public enum class GameServerProt(
     override val size: Int,
 ) : ServerProt {
     // Interface related packets
-    IF_RESYNC_V1(GameServerProtId.IF_RESYNC_V1, Prot.VAR_SHORT),
+    IF_RESYNC(GameServerProtId.IF_RESYNC, Prot.VAR_SHORT),
     IF_OPENTOP(GameServerProtId.IF_OPENTOP, 2),
     IF_OPENSUB(GameServerProtId.IF_OPENSUB, 7),
     IF_CLOSESUB(GameServerProtId.IF_CLOSESUB, 4),
     IF_MOVESUB(GameServerProtId.IF_MOVESUB, 8),
     IF_CLEARINV(GameServerProtId.IF_CLEARINV, 4),
-    IF_SETEVENTS_V1(GameServerProtId.IF_SETEVENTS_V1, 12),
+    IF_SETEVENTS(GameServerProtId.IF_SETEVENTS, 12),
     IF_SETPOSITION(GameServerProtId.IF_SETPOSITION, 8),
     IF_SETSCROLLPOS(GameServerProtId.IF_SETSCROLLPOS, 6),
     IF_SETROTATESPEED(GameServerProtId.IF_SETROTATESPEED, 8),
@@ -27,7 +27,7 @@ public enum class GameServerProt(
     IF_SETNPCHEAD(GameServerProtId.IF_SETNPCHEAD, 6),
     IF_SETNPCHEAD_ACTIVE(GameServerProtId.IF_SETNPCHEAD_ACTIVE, 6),
     IF_SETPLAYERHEAD(GameServerProtId.IF_SETPLAYERHEAD, 4),
-    IF_SETMODEL_V1(GameServerProtId.IF_SETMODEL_V1, 6),
+    IF_SETMODEL(GameServerProtId.IF_SETMODEL, 6),
     IF_SETPLAYERMODEL_BASECOLOUR(GameServerProtId.IF_SETPLAYERMODEL_BASECOLOUR, 6),
     IF_SETPLAYERMODEL_BODYTYPE(GameServerProtId.IF_SETPLAYERMODEL_BODYTYPE, 5),
     IF_SETPLAYERMODEL_OBJ(GameServerProtId.IF_SETPLAYERMODEL_OBJ, 8),
@@ -81,7 +81,7 @@ public enum class GameServerProt(
 
     // World entity packets
     CLEAR_ENTITIES(GameServerProtId.CLEAR_ENTITIES, 0),
-    SET_ACTIVE_WORLD_V1(GameServerProtId.SET_ACTIVE_WORLD_V1, 4),
+    SET_ACTIVE_WORLD(GameServerProtId.SET_ACTIVE_WORLD, 4),
 
     @Deprecated(
         "Deprecated as a new variant that supports defining center coord was introduced.",
@@ -92,8 +92,8 @@ public enum class GameServerProt(
 
     // Map packets
     REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),
-    REBUILD_REGION_V1(GameServerProtId.REBUILD_REGION_V1, Prot.VAR_SHORT),
-    REBUILD_WORLDENTITY_V1(GameServerProtId.REBUILD_WORLDENTITY_V1, Prot.VAR_SHORT),
+    REBUILD_REGION(GameServerProtId.REBUILD_REGION, Prot.VAR_SHORT),
+    REBUILD_WORLDENTITY(GameServerProtId.REBUILD_WORLDENTITY, Prot.VAR_SHORT),
 
     // Varp packets
     VARP_SMALL(GameServerProtId.VARP_SMALL, 3),
@@ -105,11 +105,11 @@ public enum class GameServerProt(
     CAM_SHAKE(GameServerProtId.CAM_SHAKE, 4),
     CAM_RESET(GameServerProtId.CAM_RESET, 0),
     CAM_SMOOTHRESET(GameServerProtId.CAM_SMOOTHRESET, 4),
-    CAM_MOVETO_V1(GameServerProtId.CAM_MOVETO_V1, 6),
-    CAM_MOVETO_CYCLES_V1(GameServerProtId.CAM_MOVETO_CYCLES_V1, 8),
-    CAM_MOVETO_ARC_V1(GameServerProtId.CAM_MOVETO_ARC_V1, 10),
-    CAM_LOOKAT_V1(GameServerProtId.CAM_LOOKAT_V1, 6),
-    CAM_ROTATETO_COORDINATE_V1(GameServerProtId.CAM_ROTATETO_COORDINATE_V1, 7),
+    CAM_MOVETO(GameServerProtId.CAM_MOVETO, 6),
+    CAM_MOVETO_CYCLES(GameServerProtId.CAM_MOVETO_CYCLES, 8),
+    CAM_MOVETO_ARC(GameServerProtId.CAM_MOVETO_ARC, 10),
+    CAM_LOOKAT(GameServerProtId.CAM_LOOKAT, 6),
+    CAM_ROTATETO_COORDINATE(GameServerProtId.CAM_ROTATETO_COORDINATE, 7),
     CAM_ROTATEBY(GameServerProtId.CAM_ROTATEBY, 7),
     CAM_ROTATETO(GameServerProtId.CAM_ROTATETO, 7),
     CAM_MODE(GameServerProtId.CAM_MODE, 1),
@@ -152,7 +152,7 @@ public enum class GameServerProt(
     // Misc. player state packets
     UPDATE_RUNWEIGHT(GameServerProtId.UPDATE_RUNWEIGHT, 2),
     UPDATE_RUNENERGY_V2(GameServerProtId.UPDATE_RUNENERGY_V2, 2),
-    SET_MAP_FLAG_V1(GameServerProtId.SET_MAP_FLAG_V1, 2),
+    SET_MAP_FLAG(GameServerProtId.SET_MAP_FLAG, 2),
     SET_PLAYER_OP(GameServerProtId.SET_PLAYER_OP, Prot.VAR_BYTE),
     UPDATE_STAT_V2(GameServerProtId.UPDATE_STAT_V2, 7),
 
@@ -162,13 +162,13 @@ public enum class GameServerProt(
     MESSAGE_GAME(GameServerProtId.MESSAGE_GAME, Prot.VAR_BYTE),
     CHAT_FILTER_SETTINGS(GameServerProtId.CHAT_FILTER_SETTINGS, 2),
     CHAT_FILTER_SETTINGS_PRIVATECHAT(GameServerProtId.CHAT_FILTER_SETTINGS_PRIVATECHAT, 1),
-    UPDATE_TRADINGPOST_V1(GameServerProtId.UPDATE_TRADINGPOST_V1, Prot.VAR_SHORT),
-    UPDATE_STOCKMARKET_SLOT_V1(GameServerProtId.UPDATE_STOCKMARKET_SLOT_V1, 20),
+    UPDATE_TRADINGPOST(GameServerProtId.UPDATE_TRADINGPOST, Prot.VAR_SHORT),
+    UPDATE_STOCKMARKET_SLOT(GameServerProtId.UPDATE_STOCKMARKET_SLOT, 20),
 
     // Misc. client state packets
     HINT_ARROW(GameServerProtId.HINT_ARROW, 6),
     RESET_ANIMS(GameServerProtId.RESET_ANIMS, 0),
-    UPDATE_REBOOT_TIMER_V1(GameServerProtId.UPDATE_REBOOT_TIMER_V1, 2),
+    UPDATE_REBOOT_TIMER(GameServerProtId.UPDATE_REBOOT_TIMER, 2),
     SET_HEATMAP_ENABLED(GameServerProtId.SET_HEATMAP_ENABLED, 1),
     MINIMAP_TOGGLE(GameServerProtId.MINIMAP_TOGGLE, 1),
     SERVER_TICK_END(GameServerProtId.SERVER_TICK_END, 0),
