@@ -20,7 +20,7 @@ internal object GameClientProtId {
     const val OPLOCU_V1 = 16
     const val RESUME_P_OBJDIALOG = 17
     const val EVENT_MOUSE_SCROLL = 18
-    const val EVENT_MOUSE_CLICK_V1 = 19
+    const val EVENT_MOUSE_CLICK = 19
     const val IF_SCRIPT_TRIGGER = 20
     const val OPOBJU = 21
     const val OPNPC1_V1 = 22
