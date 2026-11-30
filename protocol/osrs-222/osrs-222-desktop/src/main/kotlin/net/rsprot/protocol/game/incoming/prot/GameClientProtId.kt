@@ -68,7 +68,7 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 64
     const val OPNPC4 = 65
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 66
-    const val OPNPC6 = 67
+    const val EXAMINE_NPC = 67
     const val EVENT_MOUSE_CLICK = 68
     const val TIMINGS = 69
     const val IF_BUTTON3 = 70

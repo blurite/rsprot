@@ -62,6 +62,7 @@ import net.rsprot.protocol.game.incoming.codec.misc.user.SendSnapshotDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetHeadingDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.TeleportDecoder
+import net.rsprot.protocol.game.incoming.codec.npcs.ExamineNpcDecoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1V2Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2Decoder
@@ -72,7 +73,6 @@ import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4V2Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5V2Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc6Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpcTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.ExamineObjV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj1Decoder
@@ -140,7 +140,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpNpc3V2Decoder())
                 bind(OpNpc4V2Decoder())
                 bind(OpNpc5V2Decoder())
-                bind(OpNpc6Decoder())
+                bind(ExamineNpcDecoder())
                 bind(OpNpcTV2Decoder())
 
                 bind(OpLoc1Decoder())
