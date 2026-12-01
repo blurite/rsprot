@@ -27,7 +27,7 @@ private val distinctMapsquares =
             }
     }
 
-internal fun encodeRegionV1(
+internal fun encodeRegion(
     buffer: JagByteBuf,
     zones: List<RebuildRegionZone?>,
 ) {

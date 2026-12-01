@@ -5,7 +5,7 @@ import net.rsprot.protocol.game.incoming.GameClientProtCategory
 import net.rsprot.protocol.message.IncomingGameMessage
 
 /**
- * OpLoc messages are fired when a player clicks one of the five (excluding oploc6)
+ * OpLocV2 messages are fired when a player clicks one of the five (excluding oploc6)
  * options on a loc in the game.
  * @property id the base(non-multi-transformed) id of the loc the player clicked on
  * @property x the absolute x coordinate of the south-western corner of the loc

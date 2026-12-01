@@ -11,7 +11,7 @@
 #### Additions
 - SET_WEBSITE_TOKEN: Sets a token for name changes in the future.
 - All OPLOC* packets now have a new variant that reads 3 bytes for id.
-- LOC_ADD_CHANGE_V3 which uses 3 bytes for id.
+- LOC_ADD_CHANGE_V4 which uses 3 bytes for id.
 
 ### Revision 241
 
@@ -44,9 +44,9 @@ colour.
 - CAM_ROTATETO_COORDINATE_V2
 - NPC_INFO_LARGE_V5
 - NPC_INFO_SMALL_V5
-- OPNPC 1-5 V1
-- OPLOC 1-5 V1
-- OPOBJ 1-5 V1
+- OPNPC 1-5
+- OPLOC 1-5
+- OPOBJ 1-5
 
 ### Revision 240
 
@@ -123,7 +123,7 @@ with regular sound effects.
 - CAM_UNLOCK packet. Uncaps the pitch min and max values of the camera.
 - CAM_SKYBOX packet. Sets a skybox model at 0,0 coordinate. Currently only
 works on native - java has not fully been wired up.
-- CAM_TARGET_V4 packet. No longer takes world entity id with every type,
+- CAM_TARGET_V3 packet. No longer takes world entity id with every type,
 the client simply infers it based on context. Additionally now supports a
 coordinate target.
 
@@ -133,9 +133,9 @@ extended info for players and NPCs. It now supports more properties,
 and the ability to face a world entity.
 
 #### Removals
-- REBUILD_NORMAL_V1
-- REBUILD_REGION_V1
-- IF_SETMODEL_V1
+- REBUILD_NORMAL_V2
+- REBUILD_REGION
+- IF_SETMODEL
 - ZBUF
 - OP{LOC,NPC,OBJ}1..5
 
@@ -159,17 +159,17 @@ and the ability to face a world entity.
 - OPLOC*_V2 packets, supporting subops.
 - OPNPC*_V2 packets, supporting subops.
 - OPOBJ*_V2 packets, supporting subops.
-- REBUILD_NORMAL_V2 which removes XTEA support.
+- REBUILD_NORMAL_V3 which removes XTEA support.
 - REBUILD_REGION_V2 which removes XTEA support.
-- REBUILD_WORLDENTITY_V4 which removes XTEA support.
+- REBUILD_WORLDENTITY_V2 which removes XTEA support.
 
 #### Removals
-- UPDATE_REBOOT_TIMER_V1
-- SET_MAP_FLAG_V1
-- CAM_MOVETO_V1
-- CAM_LOOKAT_V1
-- CAM_MOVETO_CYCLES_V1
-- CAM_MOVETO_ARC_V1
+- UPDATE_REBOOT_TIMER
+- SET_MAP_FLAG
+- CAM_MOVETO
+- CAM_LOOKAT
+- CAM_MOVETO_CYCLES
+- CAM_MOVETO_ARC
 - WORLDENTITY_INFO_V6
 
 ### Revision 236
@@ -182,7 +182,7 @@ New features:
 The below packets all went through the same change - they now take absolute
 coordinates relative to root world (not active!), rather than the previous
 relative-to-build-area coordinates. Furthermore, all these packets are now
-obfuscated, unlike their V1 counterparts.
+obfuscated, unlike their original counterparts.
 - SET_MAP_FLAG_V2
 - CAM_MOVETO_V2
 - CAM_LOOKAT_V2
@@ -212,10 +212,10 @@ in client.
   currently playing animation of a worldentity at runtime.
 
 #### Removals
-- The following server prots have been removed (These packets can now only be sent as part of UPDATE_ZONE_PARTIAL_ENCLOSED):
-	- OBJ_ADD
-	- OBJ_DEL
-	- OBJ_COUNT
+- The following server prots have been removed (These packets can now only be sent as part of UPDATE_ZONE_PARTIAL_ENCLOSED_V2):
+	- OBJ_ADD_V3
+	- OBJ_DEL_V3
+	- OBJ_COUNT_V2
 	- OBJ_ENABLED_OPS
 	- OBJ_CUSTOMISE
 	- OBJ_UNCUSTOMISE
@@ -249,17 +249,16 @@ The newly added packets:
 - OBJ_UNCUSTOMISE_SPECIFIC
 
 #### Changes
-EVENT_MOUSE_CLICK packet was changed to be uniform between the Native and
-Java clients. The old EVENT_NATIVE_MOUSE_CLICK packed is no longer in use,
-and instead a new variant was created that will be used by both ends when
-revision 232 rolls out in server.
+EVENT_NATIVE_MOUSE_CLICK_V2 was added as a shared format for the Native and
+Java clients. It supersedes EVENT_NATIVE_MOUSE_CLICK and EVENT_MOUSE_CLICK
+when revision 232 rolls out in the server.
 
 #### Removals
 A few now-unused packets were removed with this revision:
-- IF_SET_EVENTS_V1
-- IF_RESYNC_V1
-- MAP_PROJANIM_V1
-- PROJANIM_SPECIFIC_V3
+- IF_SET_EVENTS
+- IF_RESYNC
+- MAP_PROJANIM_V4
+- PROJANIM_SPECIFIC_V4
 
 Additionally, the face-coord NPC extended info is no longer utilized by
 the client, and as such, has been removed from RSProt altogether as well.
@@ -271,7 +270,7 @@ Revision 231 comes with a handful of protocol changes.
 
 #### Additions
 Below is a list of additions to __server__ prots.
-- PROJANIM_SPECIFIC_V4 - now supports the start and end coordinates as absolutes,
+- PROJANIM_SPECIFIC_V5 - now supports the start and end coordinates as absolutes,
   meaning the packet is no longer limited to within a single world.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
@@ -279,13 +278,13 @@ Below is a list of additions to __server__ prots.
   up from the previous 10.
 - IF_RESYNC_V2 - a new variant of IF_RESYNC that adds support for the expanded
   ifbuttons, just like IF_SETEVENTS_V2
-- MAP_PROJANIM_V2 - a new variant of the regular MAP_PROJANIM, supporting
+- MAP_PROJANIM_V5 - a new variant of the regular MAP_PROJANIM_V4, supporting
   the end as an absolute coordinate, not relative to the start, allowing
   the projectile to be shot across-worlds.
   Additionally, the packet no longer multiplies the heights by 4 in the client,
   giving finer precision to servers.
   Unlike every other packet, this one does not come with a ServerProt instance,
-  and can only be transmitted through UPDATE_ZONE_PARTIAL_ENCLOSED.
+  and can only be transmitted through UPDATE_ZONE_PARTIAL_ENCLOSED_V2.
 - A new extended info block for NPC_INFO - face angle. The old face coord
   variant is still available for the time being, but is likely going to be removed
   in the future. The new face angle variant works nearly the same as for players,
@@ -297,7 +296,7 @@ Below is a list of additions to __client__ prots.
 - IF_SCRIPT_TRIGGER - A way of invoking a serverscript in the server, by the client.
 
 #### Removals
-- SET_ACTIVE_WORLD_V1
+- SET_ACTIVE_WORLD
 
 
 ### Revision 230
@@ -312,14 +311,14 @@ introduced.
 Revision 229 brings the following changes:
 
 #### Additions
-1. SET_ACTIVE_WORLD_V2: A simplified variant of the V1 packet.
+1. SET_ACTIVE_WORLD_V2: A simplified variant of the original packet.
 2. An unknown var-short packet: Good chance this is the removed
    WORLDENTITY_INFO_V3 packet, but it's hard to say with certainty.
    It is unused on both Java and C++ clients, and only reads g1()
    which it discards.
 
 #### Removals
-1. LOC_ADD_CHANGE_V1: Removed as revision 228 introduced the V2 variant
+1. LOC_ADD_CHANGE_V2: Removed as revision 228 introduced the V3 variant
    which has been in use since then.
 2. WORLDENTITY_INFO_V3: Removed since V4 has been in use starting with
    revision 227.
@@ -337,7 +336,7 @@ new server packet. This revision does not delete any other packets, or
 change almost anything else in the client, even outside of networking.
 
 #### Additions
-1. LOC_ADD_CHANGE_V2: A new variant of LOC_ADD_CHANGE that has support for
+1. LOC_ADD_CHANGE_V3: A new variant of LOC_ADD_CHANGE_V2 that has support for
    server-provided minimenu ops. An example of this would be "Cut-down" on trees,
    allowing the server to change that to something completely dynamic.
    OldSchool RuneScape is no longer using the older packet, even if no option
@@ -358,17 +357,17 @@ Revision 227 was mostly a clean-up revision, doing little overall changes.
    for defining the offset for the ship model/center-point in fine client units.
 
 #### Removals
-1. WORLDENTITY_INFO_V1 (server)
+1. WORLDENTITY_INFO (server)
 2. WORLDENTITY_INFO_V2 (server)
 3. NPC_INFO_SMALL_V4 (server)
 4. NPC_INFO_LARGE_V5 (server)
-5. PROJANIM_SPECIFIC_V1 (server)
-6. PROJANIM_SPECIFIC_V2 (server)
-7. UPDATE_FRIENDCHAT_CHANNEL_FULL_V1 (server)
-8. UPDATE_STAT_V1 (server)
-9. CAM_TARGET_V1 (server)
-10. UPDATE_PLAYER_MODEL_V1 (client)
-11. EXAMINE_OBJ_V1 (client)
+5. PROJANIM_SPECIFIC_V2 (server)
+6. PROJANIM_SPECIFIC_V3 (server)
+7. UPDATE_FRIENDCHAT_CHANNEL_FULL (server)
+8. UPDATE_STAT (server)
+9. CAM_TARGET (server)
+10. UPDATE_PLAYER_MODEL (client)
+11. EXAMINE_OBJ (client)
 
 
 ### Revision 226
@@ -410,9 +409,9 @@ These changes bring significant performance improvements over the past 3
 revisions, though.
 
 #### Additions
-1. A new server prot for PROJANIM_SPECIFIC, which now includes the source index
+1. A new server prot for PROJANIM_SPECIFIC_V4, which now includes the source index
    property. The old ones are now deprecated.
-2. A new server prot for WORLDENTITY_INFO, which has a new byte addition
+2. A new server prot for WORLDENTITY_INFO_V2, which has a new byte addition
    for the current height level of the world entity, allowing it to teleport up
    and down.
 3. EVENT_NATIVE_MOUSE_MOVE packet has been restored, and comes with a small
@@ -424,12 +423,12 @@ more diversity changes.
 
 #### Additions
 Two client-to-server packets, and one server-to-client packet was introduced.
-1. UPDATE_PLAYER_MODEL
+1. UPDATE_PLAYER_MODEL_V2
 2. IF_SUBOP
 3. UNKNOWN
 
 The update player model is a newer 224-specific variant of the previous
-UPDATE_PLAYER_MODEL, which was renamed to UPDATE_PLAYER_MODEL_OLD.
+UPDATE_PLAYER_MODEL.
 Neither of these packets is actually in use. The new addition is also riddled
 with bugs: In the C++ client, the revision check if >= 24 rather than >= 224,
 and the size defined for this packet is 26, when the sum of the payload only
@@ -448,8 +447,7 @@ Not many changes occurred in revision 223 - four new packets were introduced,
 one of which is an updated variant of an older one.
 
 #### Deprecations
-CAM_TARGET_OLD has been deprecated. This class was previously called CAM_TARGET,
-but Jagex has introduced a new variant of this that supports passing in the
+CAM_TARGET has been deprecated in favour of CAM_TARGET_V2, which supports passing in the
 index of the player to focus on when on a world entity. Previously, you could
 only focus on a world entity itself.
 

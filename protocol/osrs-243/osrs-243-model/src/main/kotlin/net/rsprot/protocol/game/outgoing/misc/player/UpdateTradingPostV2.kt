@@ -9,7 +9,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * a list of offers of a specific obj in the trading
  * post interface back when it still existed, in circa
  * 2014. This packet has not had a use since then, however.
- * Unlike [UpdateTradingPostV1], the price of each offer is a 64-bit value.
+ * Unlike [UpdateTradingPost], the price of each offer is a 64-bit value.
  * @property updateType the update type to perform, either
  * [ResetTradingPost] or [SetTradingPostOfferList].
  */

@@ -22,13 +22,13 @@ import net.rsprot.protocol.game.incoming.codec.events.EventNativeMouseMoveDecode
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatJoinLeaveDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatKickDecoder
 import net.rsprot.protocol.game.incoming.codec.friendchat.FriendChatSetRankDecoder
+import net.rsprot.protocol.game.incoming.codec.locs.ExamineLocDecoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc1Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc2Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc3Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc4Decoder
 import net.rsprot.protocol.game.incoming.codec.locs.OpLoc5Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLoc6Decoder
-import net.rsprot.protocol.game.incoming.codec.locs.OpLocTDecoder
+import net.rsprot.protocol.game.incoming.codec.locs.OpLocTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.messaging.MessagePrivateDecoder
 import net.rsprot.protocol.game.incoming.codec.messaging.MessagePublicDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.client.ConnectionTelemetryDecoder
@@ -54,20 +54,20 @@ import net.rsprot.protocol.game.incoming.codec.misc.user.SendSnapshotDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.SetChatFilterSettingsDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.TeleportDecoder
 import net.rsprot.protocol.game.incoming.codec.misc.user.UpdatePlayerModelDecoder
+import net.rsprot.protocol.game.incoming.codec.npcs.ExamineNpcDecoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc1Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc2Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc3Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc4Decoder
 import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc5Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpc6Decoder
-import net.rsprot.protocol.game.incoming.codec.npcs.OpNpcTDecoder
+import net.rsprot.protocol.game.incoming.codec.npcs.OpNpcTV2Decoder
+import net.rsprot.protocol.game.incoming.codec.objs.ExamineObjV2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj1Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj2Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj3Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj4Decoder
 import net.rsprot.protocol.game.incoming.codec.objs.OpObj5Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObj6Decoder
-import net.rsprot.protocol.game.incoming.codec.objs.OpObjTDecoder
+import net.rsprot.protocol.game.incoming.codec.objs.OpObjTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer1Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer2Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer3Decoder
@@ -76,7 +76,7 @@ import net.rsprot.protocol.game.incoming.codec.players.OpPlayer5Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer6Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer7Decoder
 import net.rsprot.protocol.game.incoming.codec.players.OpPlayer8Decoder
-import net.rsprot.protocol.game.incoming.codec.players.OpPlayerTDecoder
+import net.rsprot.protocol.game.incoming.codec.players.OpPlayerTV2Decoder
 import net.rsprot.protocol.game.incoming.codec.resumed.ResumePCountDialogDecoder
 import net.rsprot.protocol.game.incoming.codec.resumed.ResumePNameDialogDecoder
 import net.rsprot.protocol.game.incoming.codec.resumed.ResumePObjDialogDecoder
@@ -116,24 +116,24 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpNpc3Decoder())
                 bind(OpNpc4Decoder())
                 bind(OpNpc5Decoder())
-                bind(OpNpc6Decoder())
-                bind(OpNpcTDecoder())
+                bind(ExamineNpcDecoder())
+                bind(OpNpcTV2Decoder())
 
                 bind(OpLoc1Decoder())
                 bind(OpLoc2Decoder())
                 bind(OpLoc3Decoder())
                 bind(OpLoc4Decoder())
                 bind(OpLoc5Decoder())
-                bind(OpLoc6Decoder())
-                bind(OpLocTDecoder())
+                bind(ExamineLocDecoder())
+                bind(OpLocTV2Decoder())
 
                 bind(OpObj1Decoder())
                 bind(OpObj2Decoder())
                 bind(OpObj3Decoder())
                 bind(OpObj4Decoder())
                 bind(OpObj5Decoder())
-                bind(OpObj6Decoder())
-                bind(OpObjTDecoder())
+                bind(ExamineObjV2Decoder())
+                bind(OpObjTV2Decoder())
 
                 bind(OpPlayer1Decoder())
                 bind(OpPlayer2Decoder())
@@ -143,7 +143,7 @@ public object DesktopGameMessageDecoderRepository {
                 bind(OpPlayer6Decoder())
                 bind(OpPlayer7Decoder())
                 bind(OpPlayer8Decoder())
-                bind(OpPlayerTDecoder())
+                bind(OpPlayerTV2Decoder())
 
                 bind(EventAppletFocusDecoder())
                 bind(EventCameraPositionDecoder())

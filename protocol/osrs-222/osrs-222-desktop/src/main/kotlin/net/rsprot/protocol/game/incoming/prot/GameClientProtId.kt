@@ -1,7 +1,7 @@
 package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
-    const val OPLOC6 = 0
+    const val EXAMINE_LOC = 0
     const val OPLOC5 = 1
     const val EVENT_APPLET_FOCUS = 2
     const val SOUND_JINGLEEND = 3
@@ -18,7 +18,7 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 14
     const val OPNPC5 = 15
     const val OPHELD6 = 16
-    const val OPNPCT = 17
+    const val OPNPCT_V2 = 17
     const val MAP_BUILD_COMPLETE = 18
     const val WINDOW_STATUS = 19
     const val IDLE = 20
@@ -29,7 +29,7 @@ internal object GameClientProtId {
     const val OPOBJ5 = 25
     const val OPOBJ2 = 26
     const val FRIENDLIST_DEL = 27
-    const val OPOBJ6 = 28
+    const val EXAMINE_OBJ_V2 = 28
     const val OPOBJ4 = 29
     const val OPPLAYER2 = 30
     const val OPPLAYER7 = 31
@@ -68,7 +68,7 @@ internal object GameClientProtId {
     const val HISCORE_REQUEST = 64
     const val OPNPC4 = 65
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 66
-    const val OPNPC6 = 67
+    const val EXAMINE_NPC = 67
     const val EVENT_MOUSE_CLICK = 68
     const val TIMINGS = 69
     const val IF_BUTTON3 = 70
@@ -83,7 +83,7 @@ internal object GameClientProtId {
     const val CLANCHANNEL_FULL_REQUEST = 79
     const val RESUME_P_COUNTDIALOG = 80
     const val MESSAGE_PUBLIC = 81
-    const val OPLOCT = 82
+    const val OPLOCT_V2 = 82
     const val NO_TIMEOUT = 83
     const val UPDATE_PLAYER_MODEL = 84
     const val OPLOC1 = 85
@@ -92,11 +92,11 @@ internal object GameClientProtId {
     const val EVENT_KEYBOARD = 88
     const val IF_BUTTON5 = 89
     const val EVENT_MOUSE_SCROLL = 90
-    const val OPPLAYERT = 91
+    const val OPPLAYERT_V2 = 91
     const val IF_CRMVIEW_OP = 92
     const val IF_BUTTON6 = 93
     const val MESSAGE_PRIVATE = 94
     const val OPNPC3 = 95
-    const val OPOBJT = 96
+    const val OPOBJT_V2 = 96
     const val CLANSETTINGS_FULL_REQUEST = 97
 }

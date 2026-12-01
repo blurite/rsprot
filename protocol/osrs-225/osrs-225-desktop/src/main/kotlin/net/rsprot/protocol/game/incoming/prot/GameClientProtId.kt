@@ -18,9 +18,9 @@ internal object GameClientProtId {
     const val IF_BUTTOND = 14
     const val OPLOCU = 15
     const val OPOBJ3 = 16
-    const val OPNPC6 = 17
+    const val EXAMINE_NPC = 17
     const val IF_BUTTON = 18
-    const val OPOBJ6 = 19
+    const val EXAMINE_OBJ_V2 = 19
     const val OPNPC4 = 20
     const val IF_BUTTON6 = 21
     const val SEND_PING_REPLY = 22
@@ -34,8 +34,8 @@ internal object GameClientProtId {
     const val OPOBJ5 = 30
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 31
     const val TELEPORT = 32
-    const val OPNPCT = 33
-    const val UPDATE_PLAYER_MODEL_OLD = 34
+    const val OPNPCT_V2 = 33
+    const val UPDATE_PLAYER_MODEL = 34
     const val RESUME_P_NAMEDIALOG = 35
     const val IF_SUBOP = 36
     const val IF_BUTTONT = 37
@@ -60,17 +60,17 @@ internal object GameClientProtId {
     const val OPPLAYER1 = 56
     const val BUG_REPORT = 57
     const val SOUND_JINGLEEND = 58
-    const val OPLOCT = 59
+    const val OPLOCT_V2 = 59
     const val FRIENDCHAT_KICK = 60
     const val MESSAGE_PUBLIC = 61
     const val IF_BUTTON10 = 62
     const val MOVE_GAMECLICK = 63
     const val OPNPC5 = 64
     const val OPNPCU = 65
-    const val OPPLAYERT = 66
+    const val OPPLAYERT_V2 = 66
     const val EVENT_CAMERA_POSITION = 67
     const val CLANCHANNEL_FULL_REQUEST = 68
-    const val OPOBJT = 69
+    const val OPOBJT_V2 = 69
     const val EVENT_MOUSE_SCROLL = 70
     const val RESUME_P_OBJDIALOG = 71
     const val EVENT_KEYBOARD = 72
@@ -88,7 +88,7 @@ internal object GameClientProtId {
     const val MAP_BUILD_COMPLETE = 84
     const val OPOBJ4 = 85
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 86
-    const val UPDATE_PLAYER_MODEL = 87
+    const val UPDATE_PLAYER_MODEL_V2 = 87
     const val OPPLAYER4 = 88
     const val OPOBJU = 89
     const val OPOBJ1 = 90
@@ -100,5 +100,5 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 96
     const val EVENT_NATIVE_MOUSE_CLICK = 97
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 98
-    const val OPLOC6 = 99
+    const val EXAMINE_LOC = 99
 }

@@ -5,49 +5,13 @@ import net.rsprot.protocol.game.outgoing.GameServerProtCategory
 import net.rsprot.protocol.message.OutgoingGameMessage
 
 /**
- * Midi song packets are used to play songs through the music player.
- * @property id the id of the midi song
- * @property fadeOutDelay the delay in client cycles (20ms/cc) until the old song
- * begins fading out. The default value for this, based on the old midi song packet, is 0.
- * @property fadeOutSpeed the speed at which the old song fades out in client cycles (20ms/cc).
- * The default value for this, based on the old midi song packet, is 60.
- * @property fadeInDelay the delay until the new song begins playing, in client cycles (20ms/cc).
- * The default value for this, based on the old midi song packet is 60.
- * @property fadeInSpeed the speed at which the new song fades in, in client cycles (20ms/cc).
- * The default value for this, based on the old midi song packet is 0.
+ * Midi song old packet is used to play a midi song, in the old format.
+ * This is equal to playing [MidiSongV2] with the arguments of `id, 0, 60, 60, 0`.
+ * @property id the id of the song to play
  */
-@Suppress("DuplicatedCode")
-public class MidiSong private constructor(
-    private val _id: UShort,
-    private val _fadeOutDelay: UShort,
-    private val _fadeOutSpeed: UShort,
-    private val _fadeInDelay: UShort,
-    private val _fadeInSpeed: UShort,
+public class MidiSong(
+    public val id: Int,
 ) : OutgoingGameMessage {
-    public constructor(
-        id: Int,
-        fadeOutDelay: Int,
-        fadeOutSpeed: Int,
-        fadeInDelay: Int,
-        fadeInSpeed: Int,
-    ) : this(
-        id.toUShort(),
-        fadeOutDelay.toUShort(),
-        fadeOutSpeed.toUShort(),
-        fadeInDelay.toUShort(),
-        fadeInSpeed.toUShort(),
-    )
-
-    public val id: Int
-        get() = _id.toInt()
-    public val fadeOutDelay: Int
-        get() = _fadeOutDelay.toInt()
-    public val fadeOutSpeed: Int
-        get() = _fadeOutSpeed.toInt()
-    public val fadeInDelay: Int
-        get() = _fadeInDelay.toInt()
-    public val fadeInSpeed: Int
-        get() = _fadeInSpeed.toInt()
     override val category: ServerProtCategory
         get() = GameServerProtCategory.LOW_PRIORITY_PROT
 
@@ -57,30 +21,10 @@ public class MidiSong private constructor(
 
         other as MidiSong
 
-        if (_id != other._id) return false
-        if (_fadeOutDelay != other._fadeOutDelay) return false
-        if (_fadeOutSpeed != other._fadeOutSpeed) return false
-        if (_fadeInDelay != other._fadeInDelay) return false
-        if (_fadeInSpeed != other._fadeInSpeed) return false
-
-        return true
+        return id == other.id
     }
 
-    override fun hashCode(): Int {
-        var result = _id.hashCode()
-        result = 31 * result + _fadeOutDelay.hashCode()
-        result = 31 * result + _fadeOutSpeed.hashCode()
-        result = 31 * result + _fadeInDelay.hashCode()
-        result = 31 * result + _fadeInSpeed.hashCode()
-        return result
-    }
+    override fun hashCode(): Int = id
 
-    override fun toString(): String =
-        "MidiSong(" +
-            "id=$id, " +
-            "fadeOutDelay=$fadeOutDelay, " +
-            "fadeOutSpeed=$fadeOutSpeed, " +
-            "fadeInDelay=$fadeInDelay, " +
-            "fadeInSpeed=$fadeInSpeed" +
-            ")"
+    override fun toString(): String = "MidiSong(id=$id)"
 }

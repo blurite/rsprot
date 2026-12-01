@@ -1,11 +1,11 @@
 package net.rsprot.protocol.game.incoming.prot
 
 internal object GameClientProtId {
-    const val OPOBJ6 = 0
+    const val EXAMINE_OBJ_V2 = 0
     const val FRIENDCHAT_SETRANK = 1
     const val RESUME_P_COUNTDIALOG = 2
-    const val OPNPC6 = 3
-    const val OPLOC6 = 4
+    const val EXAMINE_NPC = 3
+    const val EXAMINE_LOC = 4
     const val CLANCHANNEL_KICKUSER = 5
     const val EVENT_NATIVE_MOUSE_MOVE = 6
     const val EVENT_APPLET_FOCUS = 7
@@ -27,7 +27,7 @@ internal object GameClientProtId {
     const val IF_BUTTON8 = 23
     const val AFFINEDCLANSETTINGS_ADDBANNED_FROMCHANNEL = 24
     const val OPNPCU = 25
-    const val OPNPCT = 26
+    const val OPNPCT_V2 = 26
     const val OPNPC3 = 27
     const val MAP_BUILD_COMPLETE = 28
     const val OPOBJ4 = 29
@@ -47,7 +47,7 @@ internal object GameClientProtId {
     const val MOVE_MINIMAPCLICK = 43
     const val OPPLAYER3 = 44
     const val EVENT_CAMERA_POSITION = 45
-    const val OPPLAYERT = 46
+    const val OPPLAYERT_V2 = 46
     const val MEMBERSHIP_PROMOTION_ELIGIBILITY = 47
     const val RESUME_P_STRINGDIALOG = 48
     const val OPPLAYER6 = 49
@@ -55,7 +55,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 51
     const val OPLOC3 = 52
     const val OPPLAYER2 = 53
-    const val OPOBJT = 54
+    const val OPOBJT_V2 = 54
     const val OPPLAYERU = 55
     const val RESUME_P_OBJDIALOG = 56
     const val IF_BUTTON3 = 57
@@ -82,7 +82,7 @@ internal object GameClientProtId {
     const val FRIENDLIST_ADD = 78
     const val NO_TIMEOUT = 79
     const val OPOBJ5 = 80
-    const val OPLOCT = 81
+    const val OPLOCT_V2 = 81
     const val FRIENDLIST_DEL = 82
     const val SEND_PING_REPLY = 83
     const val OPPLAYER8 = 84

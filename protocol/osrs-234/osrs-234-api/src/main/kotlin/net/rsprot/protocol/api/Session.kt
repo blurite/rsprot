@@ -11,14 +11,14 @@ import net.rsprot.protocol.api.logging.networkLog
 import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCustomise
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjUncustomise
-import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
+import net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.loginprot.incoming.util.LoginBlock
 import net.rsprot.protocol.loginprot.incoming.util.LoginClientType
@@ -186,23 +186,23 @@ public class Session<R>(
      * the base [OutgoingGameMessage] class, so they could never be passed in to begin with.
      */
     private fun validateMessage(message: OutgoingGameMessage) {
-        if (loginBlock.clientType == LoginClientType.DESKTOP && message is SoundArea) {
+        if (loginBlock.clientType == LoginClientType.DESKTOP && message is SoundAreaV2) {
             throw IllegalArgumentException(
-                "SoundArea packet may only be sent as part of " +
+                "SoundAreaV2 packet may only be sent as part of " +
                     "partial enclosed as of revision 221 on Java clients. Packet: $message",
             )
         }
-        if (message is MapProjAnimV2 ||
-            message is ObjAdd ||
-            message is ObjDel ||
-            message is ObjCount ||
+        if (message is MapProjAnimV5 ||
+            message is ObjAddV3 ||
+            message is ObjDelV3 ||
+            message is ObjCountV2 ||
             message is ObjEnabledOps ||
             message is ObjCustomise ||
             message is ObjUncustomise
         ) {
             throw IllegalArgumentException(
                 "${message.javaClass.simpleName} can only be sent as " +
-                    "part of UpdateZonePartialEnclosed.",
+                    "part of UpdateZonePartialEnclosedV2.",
             )
         }
     }

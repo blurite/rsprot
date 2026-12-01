@@ -8,7 +8,7 @@ import net.rsprot.protocol.internal.game.outgoing.codec.zone.payload.OldSchoolZo
 import net.rsprot.protocol.message.ZoneProt
 
 /**
- * Loc add-change v3 packet is used to either add or change a loc in the world.
+ * Loc add-change v2 packet is used to either add or change a loc in the world.
  * The client will add a new loc if none exists by this description,
  * or overwrites an old one with the same layer (layer is obtained through the [shape]
  * property of the loc).
@@ -30,7 +30,7 @@ import net.rsprot.protocol.message.ZoneProt
  * of value 1-5, all the ops will simply be hidden.
  */
 public class LocAddChangeV3 private constructor(
-    private val _id: UInt,
+    private val _id: UShort,
     private val coordInZone: CoordInZone,
     private val locProperties: LocProperties,
     public val opFlags: Byte,
@@ -45,7 +45,7 @@ public class LocAddChangeV3 private constructor(
         opFlags: Byte,
         ops: Map<Byte, String>?,
     ) : this(
-        id.toUInt(),
+        id.toUShort(),
         CoordInZone(xInZone, zInZone),
         LocProperties(shape, rotation),
         opFlags,
@@ -60,7 +60,7 @@ public class LocAddChangeV3 private constructor(
         rotation: Int,
         opFlags: Byte,
     ) : this(
-        id.toUInt(),
+        id.toUShort(),
         CoordInZone(xInZone, zInZone),
         LocProperties(shape, rotation),
         opFlags,

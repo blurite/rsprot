@@ -16,8 +16,7 @@ public class UpdateStatEncoder : MessageEncoder<UpdateStat> {
         message: UpdateStat,
     ) {
         buffer.p4(message.experience)
-        buffer.p1Alt1(message.invisibleBoostedLevel)
-        buffer.p1Alt2(message.currentLevel)
-        buffer.p1Alt1(message.stat)
+        buffer.p1Alt2(message.stat)
+        buffer.p1Alt3(message.currentLevel)
     }
 }

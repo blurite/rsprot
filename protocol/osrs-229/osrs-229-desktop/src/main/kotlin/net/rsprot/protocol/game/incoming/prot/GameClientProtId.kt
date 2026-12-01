@@ -3,7 +3,7 @@ package net.rsprot.protocol.game.incoming.prot
 internal object GameClientProtId {
     const val OPNPCU = 0
     const val OPOBJU = 1
-    const val OPPLAYERT = 2
+    const val OPPLAYERT_V2 = 2
     const val RESUME_P_OBJDIALOG = 3
     const val OPLOC1 = 4
     const val IF_BUTTON1 = 5
@@ -15,7 +15,7 @@ internal object GameClientProtId {
     const val MESSAGE_PRIVATE = 11
     const val REFLECTION_CHECK_REPLY = 12
     const val FRIENDCHAT_JOIN_LEAVE = 13
-    const val OPLOCT = 14
+    const val OPLOCT_V2 = 14
     const val OPNPC1 = 15
     const val IF_BUTTON = 16
     const val TELEPORT = 17
@@ -67,15 +67,15 @@ internal object GameClientProtId {
     const val FRIENDCHAT_KICK = 63
     const val CLICKWORLDMAP = 64
     const val OPNPC4 = 65
-    const val OPNPCT = 66
+    const val OPNPCT_V2 = 66
     const val MOVE_GAMECLICK = 67
-    const val OPLOC6 = 68
+    const val EXAMINE_LOC = 68
     const val IF_BUTTON8 = 69
     const val OPOBJ5 = 70
     const val MOVE_MINIMAPCLICK = 71
-    const val OPOBJT = 72
-    const val OPNPC6 = 73
-    const val OPOBJ6 = 74
+    const val OPOBJT_V2 = 72
+    const val EXAMINE_NPC = 73
+    const val EXAMINE_OBJ_V2 = 74
     const val OPNPC3 = 75
     const val EVENT_NATIVE_MOUSE_CLICK = 76
     const val EVENT_MOUSE_CLICK = 77

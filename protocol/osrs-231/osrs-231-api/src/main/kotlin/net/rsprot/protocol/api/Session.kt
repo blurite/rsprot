@@ -11,9 +11,9 @@ import net.rsprot.protocol.api.logging.networkLog
 import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV1
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV2
-import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV4
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
+import net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.loginprot.incoming.util.LoginBlock
 import net.rsprot.protocol.loginprot.incoming.util.LoginClientType
@@ -167,20 +167,20 @@ public class Session<R>(
         }
         message.markConsumed()
         if (RSProtFlags.filterMissingPacketsInClient) {
-            if (loginBlock.clientType == LoginClientType.DESKTOP && message is SoundArea) {
+            if (loginBlock.clientType == LoginClientType.DESKTOP && message is SoundAreaV2) {
                 throw IllegalArgumentException(
-                    "SoundArea packet may only be sent as part of " +
+                    "SoundAreaV2 packet may only be sent as part of " +
                         "partial enclosed as of revision 221 on Java clients. Packet: $message",
                 )
             }
-            if (loginBlock.clientType != LoginClientType.DESKTOP && message is MapProjAnimV1) {
+            if (loginBlock.clientType != LoginClientType.DESKTOP && message is MapProjAnimV4) {
                 throw IllegalArgumentException(
-                    "MapProjAnim packet may only be sent as part of " +
+                    "MapProjAnimV4 packet may only be sent as part of " +
                         "partial enclosed as of revision 225 on C++ clients. Packet: $message",
                 )
             }
-            if (message is MapProjAnimV2) {
-                throw IllegalArgumentException("MapProjAnimV2 can only be sent as part of UpdateZonePartialEnclosed.")
+            if (message is MapProjAnimV5) {
+                throw IllegalArgumentException("MapProjAnimV5 can only be sent as part of UpdateZonePartialEnclosedV2.")
             }
         }
         val categoryId = category.id

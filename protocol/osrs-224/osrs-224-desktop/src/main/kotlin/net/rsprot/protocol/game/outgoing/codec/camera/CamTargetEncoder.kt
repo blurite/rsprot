@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package net.rsprot.protocol.game.outgoing.codec.camera
 
 import net.rsprot.buffer.JagByteBuf
@@ -21,17 +23,14 @@ public class CamTargetEncoder : MessageEncoder<CamTarget> {
             is CamTarget.PlayerCamTarget -> {
                 buffer.p1(0)
                 buffer.p2(type.index)
-                buffer.p2(-1)
             }
             is CamTarget.NpcCamTarget -> {
                 buffer.p1(1)
                 buffer.p2(type.index)
-                buffer.p2(-1)
             }
             is CamTarget.WorldEntityTarget -> {
                 buffer.p1(2)
                 buffer.p2(type.index)
-                buffer.p2(type.cameraLockedPlayerIndex)
             }
         }
     }

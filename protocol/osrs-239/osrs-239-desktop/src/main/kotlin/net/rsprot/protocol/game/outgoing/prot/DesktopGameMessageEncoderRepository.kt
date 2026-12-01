@@ -20,8 +20,8 @@ import net.rsprot.protocol.game.outgoing.codec.camera.CamRotateToEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamShakeEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSkyboxEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamSmoothResetEncoder
+import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV3Encoder
-import net.rsprot.protocol.game.outgoing.codec.camera.CamTargetV4Encoder
 import net.rsprot.protocol.game.outgoing.codec.camera.CamUnlockEncoder
 import net.rsprot.protocol.game.outgoing.codec.camera.OculusSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.clan.ClanChannelDeltaEncoder
@@ -70,9 +70,9 @@ import net.rsprot.protocol.game.outgoing.codec.inv.UpdateInvStopTransmitEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutTransferEncoder
 import net.rsprot.protocol.game.outgoing.codec.logout.LogoutWithReasonEncoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildNormalV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.map.RebuildRegionV2Encoder
-import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV4Encoder
+import net.rsprot.protocol.game.outgoing.codec.map.RebuildWorldEntityV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideLocOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideNpcOpsEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.client.HideObjOpsEncoder
@@ -99,7 +99,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.RunClientScriptEncode
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetMapFlagV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.SetPlayerOpEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.TriggerOnDialogAbortEncoder
-import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyEncoder
+import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunEnergyV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateRunWeightEncoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStatV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateStockMarketSlotEncoder
@@ -107,7 +107,7 @@ import net.rsprot.protocol.game.outgoing.codec.misc.player.UpdateTradingPostEnco
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoLargeV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.NpcInfoSmallV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.npcinfo.SetNpcUpdateOriginEncoder
-import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoEncoder
+import net.rsprot.protocol.game.outgoing.codec.playerinfo.PlayerInfoV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.social.FriendListLoadedEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEchoEncoder
 import net.rsprot.protocol.game.outgoing.codec.social.MessagePrivateEncoder
@@ -126,32 +126,32 @@ import net.rsprot.protocol.game.outgoing.codec.specific.LocAnimSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.MapAnimSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcAnimSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.NpcHeadIconSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificEncoder
+import net.rsprot.protocol.game.outgoing.codec.specific.NpcSpotAnimSpecificV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjAddSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCountSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjCustomiseSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjDelSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjEnabledOpsSpecificEncoder
 import net.rsprot.protocol.game.outgoing.codec.specific.ObjUncustomiseSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.PlayerSpotAnimSpecificEncoder
-import net.rsprot.protocol.game.outgoing.codec.specific.ProjAnimSpecificV4Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.PlayerSpotAnimSpecificV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.specific.ProjAnimSpecificV5Encoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpLargeEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpResetEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSmallEncoder
 import net.rsprot.protocol.game.outgoing.codec.varp.VarpSyncEncoder
 import net.rsprot.protocol.game.outgoing.codec.worldentity.SetActiveWorldV2Encoder
 import net.rsprot.protocol.game.outgoing.codec.worldentity.WorldEntityInfoV7Encoder
-import net.rsprot.protocol.game.outgoing.codec.zone.header.DesktopUpdateZonePartialEnclosedEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZoneFullFollowsEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialFollowsEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZoneFullFollowsV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialFollowsV2Encoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAddChangeV3Encoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocAnimEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocDelEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.LocMergeEncoder
 import net.rsprot.protocol.game.outgoing.codec.zone.payload.MapAnimEncoder
-import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.payload.SoundAreaV2Encoder
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
-import net.rsprot.protocol.game.outgoing.map.RebuildNormalV2
+import net.rsprot.protocol.game.outgoing.map.RebuildNormalV3
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepository
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepositoryBuilder
 
@@ -197,25 +197,25 @@ public object DesktopGameMessageEncoderRepository {
                 bind(AmbientSoundStartEncoder())
                 bind(AmbientSoundStopEncoder())
 
-                bind(UpdateZoneFullFollowsEncoder())
-                bind(UpdateZonePartialFollowsEncoder())
-                bind(DesktopUpdateZonePartialEnclosedEncoder())
+                bind(UpdateZoneFullFollowsV2Encoder())
+                bind(UpdateZonePartialFollowsV2Encoder())
+                bind(UpdateZonePartialEnclosedV2Encoder())
 
-                bind(LocAddChangeV2Encoder())
+                bind(LocAddChangeV3Encoder())
                 bind(LocDelEncoder())
                 bind(LocAnimEncoder())
                 bind(LocMergeEncoder())
                 bind(MapAnimEncoder())
-                bind(SoundAreaEncoder())
+                bind(SoundAreaV2Encoder())
 
-                bind(ProjAnimSpecificV4Encoder())
+                bind(ProjAnimSpecificV5Encoder())
                 bind(MapAnimSpecificEncoder())
                 bind(LocAnimSpecificEncoder())
                 bind(NpcHeadIconSpecificEncoder())
-                bind(NpcSpotAnimSpecificEncoder())
+                bind(NpcSpotAnimSpecificV2Encoder())
                 bind(NpcAnimSpecificEncoder())
                 bind(AnimSpecificEncoder())
-                bind(PlayerSpotAnimSpecificEncoder())
+                bind(PlayerSpotAnimSpecificV2Encoder())
                 bind(ObjAddSpecificEncoder())
                 bind(ObjDelSpecificEncoder())
                 bind(ObjCountSpecificEncoder())
@@ -223,7 +223,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(ObjCustomiseSpecificEncoder())
                 bind(ObjUncustomiseSpecificEncoder())
 
-                bind(PlayerInfoEncoder())
+                bind(PlayerInfoV2Encoder())
                 bind(NpcInfoSmallV5Encoder())
                 bind(NpcInfoLargeV5Encoder())
                 bind(SetNpcUpdateOriginEncoder())
@@ -231,10 +231,10 @@ public object DesktopGameMessageEncoderRepository {
                 bind(SetActiveWorldV2Encoder())
                 bind(WorldEntityInfoV7Encoder())
 
-                bindWithAlts(RebuildNormalV2Encoder(), RebuildLoginV2::class.java, RebuildNormalV2::class.java)
+                bindWithAlts(RebuildNormalV3Encoder(), RebuildLoginV2::class.java, RebuildNormalV3::class.java)
 
                 bind(RebuildRegionV2Encoder())
-                bind(RebuildWorldEntityV4Encoder())
+                bind(RebuildWorldEntityV2Encoder())
 
                 bind(VarpSmallEncoder())
                 bind(VarpLargeEncoder())
@@ -258,8 +258,8 @@ public object DesktopGameMessageEncoderRepository {
                 bind(CamRotateByEncoder())
                 bind(CamRotateToEncoder())
                 bind(CamModeEncoder())
+                bind(CamTargetV2Encoder())
                 bind(CamTargetV3Encoder())
-                bind(CamTargetV4Encoder())
                 bind(OculusSyncEncoder())
                 bind(CamUnlockEncoder())
                 bind(CamSkyboxEncoder())
@@ -298,7 +298,7 @@ public object DesktopGameMessageEncoderRepository {
                 bind(LogoutTransferEncoder())
 
                 bind(UpdateRunWeightEncoder())
-                bind(UpdateRunEnergyEncoder())
+                bind(UpdateRunEnergyV2Encoder())
                 bind(SetMapFlagV2Encoder())
                 bind(SetPlayerOpEncoder())
                 bind(UpdateStatV2Encoder())

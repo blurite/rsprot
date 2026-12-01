@@ -8,7 +8,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
 /**
  * Obj customise is a packet that allows the server to modify an item on the ground, by changing
  * the model, the colours and the textures of it.
- * Unlike [ObjCustomiseSpecificV1], this variant allows multiple colours and textures to be changed,
+ * Unlike [ObjCustomiseSpecific], this variant allows multiple colours and textures to be changed,
  * as well as assigning a single colour to the entire model.
  * @property id the id of the obj to update
  * @property quantity the quantity of the obj to update

@@ -174,7 +174,7 @@ public class PlayerInfo internal constructor(
      * We ensure that a server hasn't accidentally left a packet unwritten, which would
      * de-synchronize the client and cause errors.
      */
-    internal var previousPacket: PlayerInfoPacket? = null
+    internal var previousPacket: PlayerInfoV2Packet? = null
 
     /**
      * Returns the backing buffer for this cycle.
@@ -329,7 +329,7 @@ public class PlayerInfo internal constructor(
 
     @Suppress("NOTHING_TO_INLINE")
     @JvmSynthetic
-    public inline fun internalPacketResult(): PacketResult<PlayerInfoPacket> {
+    public inline fun internalPacketResult(): PacketResult<PlayerInfoV2Packet> {
         return toPacketResult()
     }
 
@@ -340,7 +340,7 @@ public class PlayerInfo internal constructor(
      * @return the player info packet instance in a [PacketResult].
      */
     @PublishedApi
-    internal fun toPacketResult(): PacketResult<PlayerInfoPacket> {
+    internal fun toPacketResult(): PacketResult<PlayerInfoV2Packet> {
         val exception = this.exception
         if (exception != null) {
             return PacketResult.failure(
@@ -1002,7 +1002,7 @@ public class PlayerInfo internal constructor(
                 "Previous player info packet was calculated but not sent out to the client for index $localIndex!"
             }
         }
-        val packet = PlayerInfoPacket(backingBuffer())
+        val packet = PlayerInfoV2Packet(backingBuffer())
         this.previousPacket = packet
     }
 

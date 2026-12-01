@@ -8,7 +8,7 @@ import net.rsprot.protocol.message.OutgoingGameMessage
  * Update stockmarket slot packet is used to set up
  * an offer on the Grand Exchange, or to clear out an
  * offer.
- * Unlike [UpdateStockMarketSlotV1], the price and the amount of gold
+ * Unlike [UpdateStockMarketSlot], the price and the amount of gold
  * received are 64-bit values.
  * @property slot the Grand Exchange slot to update
  * @property update the update type to perform, either

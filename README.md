@@ -57,7 +57,7 @@ reallocated by someone else.
 
 #### Updating Infos
 At the end of a game cycle, you'll want to invoke `infos.updateRootCoord(level, x, z)`.
-Additionally, on login, reconnect, and whenever the root world map updates (via RebuildLogin, RebuildNormal or RebuildRegion),
+Additionally, on login, reconnect, and whenever the root world map updates (via RebuildLoginV2, RebuildNormalV3 or RebuildRegionV2),
 you'll want to invoke `infos.updateRootBuildAreaCenteredOnPlayer(playerX, playerZ)`. There are alternative
 methods available too, however the centered method does all the math for you, as well as any
 boundary checks.
@@ -105,7 +105,7 @@ if (!rootNpcInfoEmpty) {
 
 // At this stage, you should submit all the zone packets from your server.
 // The active world is already set to the root world, so it is just a matter
-// of sending packets like UpdateZoneFullFollows, UpdateZonePartialEnclosed
+// of sending packets like UpdateZoneFullFollowsV2, UpdateZonePartialEnclosedV2
 // and so on.
 buildAreaManager.sendRootZoneUpdates(rootPackets.activeLevel)
 
@@ -119,7 +119,7 @@ for (worldInfoPackets in infoPackets.activeWorlds) {
     packets.send(worldInfoPackets.activeWorld)
 
 	// If the world entity is newly added in this cycle, make sure to send the
-	// RebuildWorldEntityV3 packet for this world, to actually build the
+	// RebuildWorldEntityV2 packet for this world, to actually build the
 	// map behind the world entity.
     if (worldInfoPackets.added) {
         rebuildWorldEntity(worldInfoPackets.worldId)

@@ -176,44 +176,6 @@ public class PlayerAvatarExtendedInfo(
     }
 
     /**
-     * Sets the face-locking onto the avatar with index [index].
-     * If the target avatar is a player, add 0x10000 to the real index value (0-2048).
-     * If the target avatar is a NPC, set the index as it is.
-     * In order to stop facing an entity, set the index value to -1.
-     * @param index the index of the target to face-lock onto (read above)
-     */
-    @Deprecated("Deprecated. Use entity-specific methods.")
-    public fun setFacePathingEntity(index: Int) {
-        checkCommunicationThread()
-        verify {
-            require(index == -1 || index in 0..0x107FF) {
-                "Unexpected pathing entity index: $index, expected values: -1 to reset, " +
-                    "0-65535 for NPCs, 65536-67583 for players"
-            }
-        }
-        when (index) {
-            -1 -> {
-                blocks.face.kind = Face.Kind.Reset
-            }
-            in 0..65535 -> {
-                blocks.face.kind = Face.Kind.Entity
-                blocks.face.entityType = Face.EntityType.Npc
-                blocks.face.index = index
-                blocks.face.instant = false
-                blocks.face.walkMode = 0
-            }
-            else -> {
-                blocks.face.kind = Face.Kind.Entity
-                blocks.face.entityType = Face.EntityType.Player
-                blocks.face.index = index - 65536
-                blocks.face.instant = false
-                blocks.face.walkMode = 0
-            }
-        }
-        flags = flags or FACE
-    }
-
-    /**
      * Walk mode table:
      * ```
      * | Id | Behaviour         |
@@ -836,30 +798,6 @@ public class PlayerAvatarExtendedInfo(
      * @param lightness the lightness of the tint.
      * @param weight the weight (or opacity) of the tint.
      */
-    @Deprecated(
-        message = "Deprecated. Use setTinting(startTime, endTime, hue, saturation, lightness, weight) for consistency.",
-        replaceWith = ReplaceWith("setTinting(startTime, endTime, hue, saturation, lightness, weight)"),
-    )
-    public fun tinting(
-        startTime: Int,
-        endTime: Int,
-        hue: Int,
-        saturation: Int,
-        lightness: Int,
-        weight: Int,
-    ) {
-        setTinting(startTime, endTime, hue, saturation, lightness, weight)
-    }
-
-    /**
-     * Applies a tint over the non-textured parts of the character.
-     * @param startTime the delay in client cycles (20ms/cc) until the tinting is applied.
-     * @param endTime the timestamp in client cycles (20ms/cc) until the tinting finishes.
-     * @param hue the hue of the tint.
-     * @param saturation the saturation of the tint.
-     * @param lightness the lightness of the tint.
-     * @param weight the weight (or opacity) of the tint.
-     */
     public fun setTinting(
         startTime: Int,
         endTime: Int,
@@ -900,39 +838,6 @@ public class PlayerAvatarExtendedInfo(
         tint.lightness = lightness.toUByte()
         tint.weight = weight.toUByte()
         flags = flags or TINTING
-    }
-
-    /**
-     * Applies a tint over the non-textured parts of the character.
-     * @param startTime the delay in client cycles (20ms/cc) until the tinting is applied.
-     * @param endTime the timestamp in client cycles (20ms/cc) until the tinting finishes.
-     * @param hue the hue of the tint.
-     * @param saturation the saturation of the tint.
-     * @param lightness the lightness of the tint.
-     * @param weight the weight (or opacity) of the tint.
-     * @param visibleTo the player who will see the tint applied.
-     * Note that this only accepts player indices, and not NPC ones like many other extended info blocks.
-     */
-    @Deprecated(
-        message =
-            "Deprecated. Use setSpecificTinting(startTime, endTime, hue, saturation, " +
-                "lightness, weight, visibleTo) for consistency.",
-        replaceWith =
-            ReplaceWith(
-                "setSpecificTinting(startTime, endTime, hue, saturation, " +
-                    "lightness, weight, visibleTo)",
-            ),
-    )
-    public fun specificTinting(
-        startTime: Int,
-        endTime: Int,
-        hue: Int,
-        saturation: Int,
-        lightness: Int,
-        weight: Int,
-        visibleTo: PlayerInfo,
-    ) {
-        setSpecificTinting(startTime, endTime, hue, saturation, lightness, weight, visibleTo)
     }
 
     /**
@@ -1177,19 +1082,6 @@ public class PlayerAvatarExtendedInfo(
     }
 
     /**
-     * Sets the character male or female.
-     * @param isMale whether to set the character male (or female, if false)
-     */
-    @Deprecated(
-        message = "Deprecated. Use setBodyType(type) for consistency.",
-        replaceWith = ReplaceWith("setBodyType(type)"),
-    )
-    public fun setMale(isMale: Boolean) {
-        checkCommunicationThread()
-        setBodyType(if (isMale) 0 else 1)
-    }
-
-    /**
      * Sets the body type of the character.
      * @param type the body type of the character.
      */
@@ -1200,19 +1092,6 @@ public class PlayerAvatarExtendedInfo(
         }
         blocks.appearance.bodyType = type.toUByte()
         flagAppearance()
-    }
-
-    /**
-     * Sets the pronoun of this avatar.
-     * @param num the number to set, with the value 0 being male, 1 being female,
-     * and 2 being 'other'.
-     */
-    @Deprecated(
-        message = "Deprecated. Use setPronoun(num) for consistency.",
-        replaceWith = ReplaceWith("setPronoun(num)"),
-    )
-    public fun setTextGender(num: Int) {
-        setPronoun(num)
     }
 
     /**
@@ -1271,18 +1150,6 @@ public class PlayerAvatarExtendedInfo(
         }
         blocks.appearance.overheadIcon = overheadIcon
         flagAppearance()
-    }
-
-    /**
-     * Transforms this avatar to the respective NPC, or back to player if the [id] is -1.
-     * @param id the id of the NPC to transform to, or -1 if resetting.
-     */
-    @Deprecated(
-        message = "Deprecated. Use setTransmogrification(id) for consistency.",
-        replaceWith = ReplaceWith("setTransmogrification(id)"),
-    )
-    public fun transformToNpc(id: Int) {
-        setTransmogrification(id)
     }
 
     /**
@@ -1476,24 +1343,6 @@ public class PlayerAvatarExtendedInfo(
      * @param afterName the text to render after this avatar's name, but before the combat level.
      * @param afterCombatLevel the text to render after this avatar's combat level.
      */
-    @Deprecated(
-        message = "Deprecated. Use setNameExtras(beforeName, afterName, afterCombatLevel) for consistency.",
-        replaceWith = ReplaceWith("setNameExtras(beforeName, afterName, afterCombatLevel)"),
-    )
-    public fun nameExtras(
-        beforeName: String,
-        afterName: String,
-        afterCombatLevel: String,
-    ) {
-        setNameExtras(beforeName, afterName, afterCombatLevel)
-    }
-
-    /**
-     * Sets the name extras of this avatar, rendered when right-clicking users.
-     * @param beforeName the text to render before this avatar's name.
-     * @param afterName the text to render after this avatar's name, but before the combat level.
-     * @param afterCombatLevel the text to render after this avatar's combat level.
-     */
     public fun setNameExtras(
         beforeName: String,
         afterName: String,
@@ -1522,34 +1371,9 @@ public class PlayerAvatarExtendedInfo(
      * This is particularly important to enable when setting or clearing any obj type customisations,
      * as those are not considered when calculating the hash code.
      */
-    @Deprecated(
-        message = "Deprecated. Use setForceModelRefresh(enabled) for consistency.",
-        replaceWith = ReplaceWith("setForceModelRefresh(enabled)"),
-    )
-    public fun forceModelRefresh(enabled: Boolean) {
-        setForceModelRefresh(enabled)
-    }
-
-    /**
-     * Forces a model refresh client-side even if the worn objects + base colour + gender have not changed.
-     * This is particularly important to enable when setting or clearing any obj type customisations,
-     * as those are not considered when calculating the hash code.
-     */
     public fun setForceModelRefresh(enabled: Boolean) {
         checkCommunicationThread()
         blocks.appearance.forceModelRefresh = enabled
-    }
-
-    /**
-     * Clears any obj type customisations applied to [wearpos].
-     * @param wearpos the worn item slot.
-     */
-    @Deprecated(
-        message = "Deprecated. Use resetObjTypeCustomisation(wearpos) for consistency.",
-        replaceWith = ReplaceWith("resetObjTypeCustomisation(wearpos)"),
-    )
-    public fun clearObjTypeCustomisation(wearpos: Int) {
-        resetObjTypeCustomisation(wearpos)
     }
 
     /**
@@ -1590,24 +1414,6 @@ public class PlayerAvatarExtendedInfo(
      * @param index the source index of the colour to override.
      * @param value the 16 bit HSL colour to override with.
      */
-    @Deprecated(
-        message = "Deprecated. Use setObjRecol1(wearpos, index, value) for consistency.",
-        replaceWith = ReplaceWith("setObjRecol1(wearpos, index, value)"),
-    )
-    public fun objRecol1(
-        wearpos: Int,
-        index: Int,
-        value: Int,
-    ) {
-        setObjRecol1(wearpos, index, value)
-    }
-
-    /**
-     * Recolours part of an obj in the first slot (out of two).
-     * @param wearpos the position in which the obj is worn.
-     * @param index the source index of the colour to override.
-     * @param value the 16 bit HSL colour to override with.
-     */
     public fun setObjRecol1(
         wearpos: Int,
         index: Int,
@@ -1629,24 +1435,6 @@ public class PlayerAvatarExtendedInfo(
         customisation.recolIndices = ((customisation.recolIndices.toInt() and 0xF0) or (index and 0xF)).toUByte()
         customisation.recol1 = value.toUShort()
         flagAppearance()
-    }
-
-    /**
-     * Recolours part of an obj in the second slot (out of two).
-     * @param wearpos the position in which the obj is worn.
-     * @param index the source index of the colour to override.
-     * @param value the 16 bit HSL colour to override with.
-     */
-    @Deprecated(
-        message = "Deprecated. Use setObjRecol2(wearpos, index, value) for consistency.",
-        replaceWith = ReplaceWith("setObjRecol2(wearpos, index, value)"),
-    )
-    public fun objRecol2(
-        wearpos: Int,
-        index: Int,
-        value: Int,
-    ) {
-        setObjRecol2(wearpos, index, value)
     }
 
     /**
@@ -1684,24 +1472,6 @@ public class PlayerAvatarExtendedInfo(
      * @param index the source index of the texture to override.
      * @param value the id of the texture to override with.
      */
-    @Deprecated(
-        message = "Deprecated. Use setObjRetex1(wearpos, index, value) for consistency.",
-        replaceWith = ReplaceWith("setObjRetex1(wearpos, index, value)"),
-    )
-    public fun objRetex1(
-        wearpos: Int,
-        index: Int,
-        value: Int,
-    ) {
-        setObjRetex1(wearpos, index, value)
-    }
-
-    /**
-     * Retextures part of an obj in the first slot (out of two).
-     * @param wearpos the position in which the obj is worn.
-     * @param index the source index of the texture to override.
-     * @param value the id of the texture to override with.
-     */
     public fun setObjRetex1(
         wearpos: Int,
         index: Int,
@@ -1723,24 +1493,6 @@ public class PlayerAvatarExtendedInfo(
         customisation.retexIndices = ((customisation.retexIndices.toInt() and 0xF0) or (index and 0xF)).toUByte()
         customisation.retex1 = value.toUShort()
         flagAppearance()
-    }
-
-    /**
-     * Retextures part of an obj in the second slot (out of two).
-     * @param wearpos the position in which the obj is worn.
-     * @param index the source index of the texture to override.
-     * @param value the id of the texture to override with.
-     */
-    @Deprecated(
-        message = "Deprecated. Use setObjRetex2(wearpos, index, value) for consistency.",
-        replaceWith = ReplaceWith("setObjRetex2(wearpos, index, value)"),
-    )
-    public fun objRetex2(
-        wearpos: Int,
-        index: Int,
-        value: Int,
-    ) {
-        setObjRetex2(wearpos, index, value)
     }
 
     /**

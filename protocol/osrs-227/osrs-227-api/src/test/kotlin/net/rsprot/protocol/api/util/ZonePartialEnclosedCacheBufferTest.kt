@@ -3,17 +3,17 @@ package net.rsprot.protocol.api.util
 import io.netty.buffer.Unpooled
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.util.OpFlags
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChange
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
 import net.rsprot.protocol.game.outgoing.zone.payload.LocAnim
 import net.rsprot.protocol.game.outgoing.zone.payload.LocDel
 import net.rsprot.protocol.game.outgoing.zone.payload.LocMerge
 import net.rsprot.protocol.game.outgoing.zone.payload.MapAnim
-import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnim
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
+import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV4
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps
-import net.rsprot.protocol.game.outgoing.zone.payload.SoundArea
+import net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -168,7 +168,7 @@ class ZonePartialEnclosedCacheBufferTest {
 
     private fun createFullZoneProtList(): List<ZoneProt> =
         listOf(
-            LocAddChange(id = 123, xInZone = 0, zInZone = 0, shape = 0, rotation = 0, OpFlags.ALL_SHOWN),
+            LocAddChangeV2(id = 123, xInZone = 0, zInZone = 0, shape = 0, rotation = 0, OpFlags.ALL_SHOWN),
             LocAnim(id = 123, xInZone = 0, zInZone = 0, shape = 0, rotation = 0),
             LocDel(xInZone = 0, zInZone = 0, shape = 0, rotation = 0),
             LocMerge(
@@ -186,7 +186,7 @@ class ZonePartialEnclosedCacheBufferTest {
                 maxZ = 0,
             ),
             MapAnim(id = 123, delay = 0, height = 0, xInZone = 0, zInZone = 0),
-            MapProjAnim(
+            MapProjAnimV4(
                 id = 123,
                 startHeight = 0,
                 endHeight = 0,
@@ -201,10 +201,10 @@ class ZonePartialEnclosedCacheBufferTest {
                 deltaX = 0,
                 deltaZ = 0,
             ),
-            ObjAdd(id = 123, quantity = 0, xInZone = 0, zInZone = 0, opFlags = OpFlags.ALL_SHOWN),
-            ObjCount(id = 123, oldQuantity = 0, newQuantity = 0, xInZone = 0, zInZone = 0),
-            ObjDel(id = 123, quantity = 0, xInZone = 0, zInZone = 0),
+            ObjAddV3(id = 123, quantity = 0, xInZone = 0, zInZone = 0, opFlags = OpFlags.ALL_SHOWN),
+            ObjCountV2(id = 123, oldQuantity = 0, newQuantity = 0, xInZone = 0, zInZone = 0),
+            ObjDelV3(id = 123, quantity = 0, xInZone = 0, zInZone = 0),
             ObjEnabledOps(id = 123, opFlags = OpFlags.ALL_SHOWN, xInZone = 0, zInZone = 0),
-            SoundArea(id = 123, delay = 0, loops = 0, radius = 0, size = 0, xInZone = 0, zInZone = 0),
+            SoundAreaV2(id = 123, delay = 0, loops = 0, radius = 0, size = 0, xInZone = 0, zInZone = 0),
         )
 }

@@ -34,53 +34,53 @@ public enum class GameServerProt(
     IF_SETPLAYERMODEL_SELF(GameServerProtId.IF_SETPLAYERMODEL_SELF, 5),
 
     // Music-system related packets (excl. zone ones)
-    MIDI_SONG(GameServerProtId.MIDI_SONG, 10),
+    MIDI_SONG_V2(GameServerProtId.MIDI_SONG_V2, 10),
     MIDI_SONG_WITHSECONDARY(GameServerProtId.MIDI_SONG_WITHSECONDARY, 12),
     MIDI_SWAP(GameServerProtId.MIDI_SWAP, 8),
     MIDI_SONG_STOP(GameServerProtId.MIDI_SONG_STOP, 4),
-    MIDI_SONG_OLD(GameServerProtId.MIDI_SONG_OLD, 2),
+    MIDI_SONG(GameServerProtId.MIDI_SONG, 2),
     MIDI_JINGLE(GameServerProtId.MIDI_JINGLE, 5),
     SYNTH_SOUND(GameServerProtId.SYNTH_SOUND, 5),
 
     // Zone header packets
-    UPDATE_ZONE_FULL_FOLLOWS(GameServerProtId.UPDATE_ZONE_FULL_FOLLOWS, 3),
-    UPDATE_ZONE_PARTIAL_FOLLOWS(GameServerProtId.UPDATE_ZONE_PARTIAL_FOLLOWS, 3),
-    UPDATE_ZONE_PARTIAL_ENCLOSED(GameServerProtId.UPDATE_ZONE_PARTIAL_ENCLOSED, Prot.VAR_SHORT),
+    UPDATE_ZONE_FULL_FOLLOWS_V2(GameServerProtId.UPDATE_ZONE_FULL_FOLLOWS_V2, 3),
+    UPDATE_ZONE_PARTIAL_FOLLOWS_V2(GameServerProtId.UPDATE_ZONE_PARTIAL_FOLLOWS_V2, 3),
+    UPDATE_ZONE_PARTIAL_ENCLOSED_V2(GameServerProtId.UPDATE_ZONE_PARTIAL_ENCLOSED_V2, Prot.VAR_SHORT),
 
     // Zone payload packets
-    LOC_ADD_CHANGE(GameServerProtId.LOC_ADD_CHANGE, 5),
+    LOC_ADD_CHANGE_V2(GameServerProtId.LOC_ADD_CHANGE_V2, 5),
     LOC_DEL(GameServerProtId.LOC_DEL, 2),
     LOC_ANIM(GameServerProtId.LOC_ANIM, 4),
     LOC_MERGE(GameServerProtId.LOC_MERGE, 14),
-    OBJ_ADD(GameServerProtId.OBJ_ADD, 14),
-    OBJ_DEL(GameServerProtId.OBJ_DEL, 7),
-    OBJ_COUNT(GameServerProtId.OBJ_COUNT, 11),
+    OBJ_ADD_V3(GameServerProtId.OBJ_ADD_V3, 14),
+    OBJ_DEL_V3(GameServerProtId.OBJ_DEL_V3, 7),
+    OBJ_COUNT_V2(GameServerProtId.OBJ_COUNT_V2, 11),
     OBJ_ENABLED_OPS(GameServerProtId.OBJ_ENABLED_OPS, 4),
     MAP_ANIM(GameServerProtId.MAP_ANIM, 6),
-    MAP_PROJANIM(GameServerProtId.MAP_PROJANIM, 20),
-    SOUND_AREA(GameServerProtId.SOUND_AREA, 7),
+    MAP_PROJANIM_V4(GameServerProtId.MAP_PROJANIM_V4, 20),
+    SOUND_AREA_V2(GameServerProtId.SOUND_AREA_V2, 7),
 
     // Specific packets
-    PROJANIM_SPECIFIC(GameServerProtId.PROJANIM_SPECIFIC, 19),
+    PROJANIM_SPECIFIC_V3(GameServerProtId.PROJANIM_SPECIFIC_V3, 19),
 
     @Deprecated(
         "Deprecated as it is bugged(size: 17; payload: 18) and " +
             "a newer variant with greater property ranges is introduced",
-        replaceWith = ReplaceWith("PROJANIM_SPECIFIC"),
+        replaceWith = ReplaceWith("PROJANIM_SPECIFIC_V3"),
     )
-    PROJANIM_SPECIFIC_OLD(GameServerProtId.PROJANIM_SPECIFIC_OLD, 17),
+    PROJANIM_SPECIFIC_V2(GameServerProtId.PROJANIM_SPECIFIC_V2, 17),
     MAP_ANIM_SPECIFIC(GameServerProtId.MAP_ANIM_SPECIFIC, 8),
     LOC_ANIM_SPECIFIC(GameServerProtId.LOC_ANIM_SPECIFIC, 6),
     NPC_HEADICON_SPECIFIC(GameServerProtId.NPC_HEADICON_SPECIFIC, 9),
-    NPC_SPOTANIM_SPECIFIC(GameServerProtId.NPC_SPOTANIM_SPECIFIC, 9),
+    NPC_SPOTANIM_SPECIFIC_V2(GameServerProtId.NPC_SPOTANIM_SPECIFIC_V2, 9),
     NPC_ANIM_SPECIFIC(GameServerProtId.NPC_ANIM_SPECIFIC, 5),
     ANIM_SPECIFIC(GameServerProtId.ANIM_SPECIFIC, 3),
-    PLAYER_SPOTANIM_SPECIFIC(GameServerProtId.PLAYER_SPOTANIM_SPECIFIC, 9),
+    PLAYER_SPOTANIM_SPECIFIC_V2(GameServerProtId.PLAYER_SPOTANIM_SPECIFIC_V2, 9),
 
     // Info packets
-    PLAYER_INFO(GameServerProtId.PLAYER_INFO, Prot.VAR_SHORT),
-    NPC_INFO_SMALL(GameServerProtId.NPC_INFO_SMALL, Prot.VAR_SHORT),
-    NPC_INFO_LARGE(GameServerProtId.NPC_INFO_LARGE, Prot.VAR_SHORT),
+    PLAYER_INFO_V2(GameServerProtId.PLAYER_INFO_V2, Prot.VAR_SHORT),
+    NPC_INFO_SMALL_V4(GameServerProtId.NPC_INFO_SMALL_V4, Prot.VAR_SHORT),
+    NPC_INFO_LARGE_V4(GameServerProtId.NPC_INFO_LARGE_V4, Prot.VAR_SHORT),
     SET_NPC_UPDATE_ORIGIN(GameServerProtId.SET_NPC_UPDATE_ORIGIN, 2),
 
     // World entity packets
@@ -89,7 +89,7 @@ public enum class GameServerProt(
     WORLDENTITY_INFO(GameServerProtId.WORLDENTITY_INFO, Prot.VAR_SHORT),
 
     // Map packets
-    REBUILD_NORMAL(GameServerProtId.REBUILD_NORMAL, Prot.VAR_SHORT),
+    REBUILD_NORMAL_V2(GameServerProtId.REBUILD_NORMAL_V2, Prot.VAR_SHORT),
     REBUILD_REGION(GameServerProtId.REBUILD_REGION, Prot.VAR_SHORT),
     REBUILD_WORLDENTITY(GameServerProtId.REBUILD_WORLDENTITY, Prot.VAR_SHORT),
 
@@ -111,8 +111,8 @@ public enum class GameServerProt(
     CAM_ROTATEBY(GameServerProtId.CAM_ROTATEBY, 7),
     CAM_ROTATETO(GameServerProtId.CAM_ROTATETO, 7),
     CAM_MODE(GameServerProtId.CAM_MODE, 1),
-    CAM_TARGET(GameServerProtId.CAM_TARGET, 5),
-    CAM_TARGET_OLD(GameServerProtId.CAM_TARGET_OLD, 3),
+    CAM_TARGET_V2(GameServerProtId.CAM_TARGET_V2, 5),
+    CAM_TARGET(GameServerProtId.CAM_TARGET, 3),
     OCULUS_SYNC(GameServerProtId.OCULUS_SYNC, 4),
 
     // Inventory packets
@@ -128,7 +128,7 @@ public enum class GameServerProt(
     UPDATE_IGNORELIST(GameServerProtId.UPDATE_IGNORELIST, Prot.VAR_SHORT),
 
     // Friend chat (old "clans") packets
-    UPDATE_FRIENDCHAT_CHANNEL_FULL_V1(GameServerProtId.UPDATE_FRIENDCHAT_CHANNEL_FULL_V1, Prot.VAR_SHORT),
+    UPDATE_FRIENDCHAT_CHANNEL_FULL(GameServerProtId.UPDATE_FRIENDCHAT_CHANNEL_FULL, Prot.VAR_SHORT),
     UPDATE_FRIENDCHAT_CHANNEL_FULL_V2(GameServerProtId.UPDATE_FRIENDCHAT_CHANNEL_FULL_V2, Prot.VAR_SHORT),
     UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER(GameServerProtId.UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER, Prot.VAR_BYTE),
     MESSAGE_FRIENDCHANNEL(GameServerProtId.MESSAGE_FRIENDCHANNEL, Prot.VAR_BYTE),
@@ -151,11 +151,11 @@ public enum class GameServerProt(
 
     // Misc. player state packets
     UPDATE_RUNWEIGHT(GameServerProtId.UPDATE_RUNWEIGHT, 2),
-    UPDATE_RUNENERGY(GameServerProtId.UPDATE_RUNENERGY, 2),
+    UPDATE_RUNENERGY_V2(GameServerProtId.UPDATE_RUNENERGY_V2, 2),
     SET_MAP_FLAG(GameServerProtId.SET_MAP_FLAG, 2),
     SET_PLAYER_OP(GameServerProtId.SET_PLAYER_OP, Prot.VAR_BYTE),
-    UPDATE_STAT(GameServerProtId.UPDATE_STAT, 7),
-    UPDATE_STAT_OLD(GameServerProtId.UPDATE_STAT_OLD, 6),
+    UPDATE_STAT_V2(GameServerProtId.UPDATE_STAT_V2, 7),
+    UPDATE_STAT(GameServerProtId.UPDATE_STAT, 6),
 
     // Misc. player packets
     RUNCLIENTSCRIPT(GameServerProtId.RUNCLIENTSCRIPT, Prot.VAR_SHORT),

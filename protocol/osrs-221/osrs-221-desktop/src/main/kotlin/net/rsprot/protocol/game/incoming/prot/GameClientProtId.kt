@@ -46,7 +46,7 @@ internal object GameClientProtId {
     const val OPLOC5 = 42
     const val NO_TIMEOUT = 43
     const val OPPLAYER3 = 44
-    const val OPNPC6 = 45
+    const val EXAMINE_NPC = 45
     const val OPNPCU = 46
     const val REFLECTION_CHECK_REPLY = 47
     const val CLANCHANNEL_KICKUSER = 48
@@ -58,7 +58,7 @@ internal object GameClientProtId {
     const val OPLOC3 = 54
     const val IF_BUTTON5 = 55
     const val OPPLAYER1 = 56
-    const val OPOBJT = 57
+    const val OPOBJT_V2 = 57
     const val RESUME_P_NAMEDIALOG = 58
     const val EVENT_KEYBOARD = 59
     const val TELEPORT = 60
@@ -69,13 +69,13 @@ internal object GameClientProtId {
     const val MESSAGE_PRIVATE = 65
     const val IF_BUTTONT = 66
     const val OPPLAYER2 = 67
-    const val OPLOC6 = 68
+    const val EXAMINE_LOC = 68
     const val EVENT_MOUSE_MOVE = 69
-    const val OPLOCT = 70
+    const val OPLOCT_V2 = 70
     const val OPOBJ2 = 71
-    const val OPPLAYERT = 72
+    const val OPPLAYERT_V2 = 72
     const val OPPLAYER8 = 73
-    const val OPOBJ6 = 74
+    const val EXAMINE_OBJ_V2 = 74
     const val OPLOC1 = 75
     const val WINDOW_STATUS = 76
     const val OPPLAYER5 = 77
@@ -90,7 +90,7 @@ internal object GameClientProtId {
     const val AFFINEDCLANSETTINGS_SETMUTED_FROMCHANNEL = 86
     const val IF_BUTTON3 = 87
     const val IF_BUTTON9 = 88
-    const val OPNPCT = 89
+    const val OPNPCT_V2 = 89
     const val OPLOC2 = 90
     const val IF_BUTTON2 = 91
     const val IF_CRMVIEW_OP = 92

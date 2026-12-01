@@ -15,9 +15,8 @@ public class UpdateStatEncoder : MessageEncoder<UpdateStat> {
         buffer: JagByteBuf,
         message: UpdateStat,
     ) {
-        buffer.p1Alt1(message.stat)
-        buffer.p1Alt1(message.currentLevel)
-        buffer.p1Alt3(message.invisibleBoostedLevel)
+        buffer.p1(message.stat)
         buffer.p4Alt1(message.experience)
+        buffer.p1Alt2(message.currentLevel)
     }
 }

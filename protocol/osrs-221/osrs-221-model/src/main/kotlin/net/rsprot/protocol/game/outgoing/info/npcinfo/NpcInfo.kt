@@ -205,16 +205,6 @@ public class NpcInfo internal constructor(
      * Turns this npc info structure into a respective npc info packet, depending
      * on the current known view distance.
      */
-    @Deprecated(
-        message = "Deprecated. Prefer toPacket() function instead for consistency.",
-        replaceWith = ReplaceWith("toPacket()"),
-    )
-    public fun toNpcInfoPacket(): OutgoingGameMessage = toPacket()
-
-    /**
-     * Turns this npc info structure into a respective npc info packet, depending
-     * on the current known view distance.
-     */
     public fun toPacket(): OutgoingGameMessage {
         val exception = this.exception
         if (exception != null) {
@@ -224,9 +214,9 @@ public class NpcInfo internal constructor(
             )
         }
         return if (this.viewDistance > MAX_SMALL_PACKET_DISTANCE) {
-            NpcInfoLarge(backingBuffer())
+            NpcInfoLargeV4(backingBuffer())
         } else {
-            NpcInfoSmall(backingBuffer())
+            NpcInfoSmallV4(backingBuffer())
         }
     }
 

@@ -5,7 +5,7 @@ import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import io.netty.buffer.PooledByteBufAllocator
 import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.codec.zone.header.DesktopUpdateZonePartialEnclosedEncoder
+import net.rsprot.protocol.game.outgoing.codec.zone.header.UpdateZonePartialEnclosedV2Encoder
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.message.ZoneProt
 import net.rsprot.protocol.message.codec.UpdateZonePartialEnclosedCache
@@ -34,23 +34,23 @@ public class ZonePartialEnclosedCacheBuffer
         internal var currentZoneComputationCount: Int = 0
 
         /**
-         * Computes the expected [net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosed.payload] for each
+         * Computes the expected [net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosedV2.payload] for each
          * client type in [supportedClients] and returns them in map with the [OldSchoolClientType] as key and payload byte
          * buffer as its value.
          *
          * The [pendingTickProtList] parameter should be a list of zone prot events that occurred during the _current world
-         * cycle_. It **should not** include prots from previous cycles, such as `LocAddChange` and `ObjAdd` from previously
+         * cycle_. It **should not** include prots from previous cycles, such as `LocAddChangeV3` and `ObjAddV3` from previously
          * spawned locs or objs, respectively.
          *
          * Zone partial enclosed can include the following, when applicable:
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2]
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.LocAnim]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.LocDel]
          * - [net.rsprot.protocol.game.outgoing.zone.payload.MapAnim]
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd]: *Only for "publicly-visible" objs*
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjDel]: *Only for "publicly-visible" objs*
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3]: *Only for "publicly-visible" objs*
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3]: *Only for "publicly-visible" objs*
          * - [net.rsprot.protocol.game.outgoing.zone.payload.ObjEnabledOps]
-         * - [net.rsprot.protocol.game.outgoing.zone.payload.SoundArea]
+         * - [net.rsprot.protocol.game.outgoing.zone.payload.SoundAreaV2]
          */
         public fun <T : ZoneProt> computeZone(
             pendingTickProtList: Collection<T>,
@@ -176,7 +176,7 @@ public class ZonePartialEnclosedCacheBuffer
 
             internal fun createEncoderMap(): ClientTypeMap<UpdateZonePartialEnclosedCache> {
                 val list = mutableListOf<Pair<OldSchoolClientType, UpdateZonePartialEnclosedCache>>()
-                list += OldSchoolClientType.DESKTOP to DesktopUpdateZonePartialEnclosedEncoder
+                list += OldSchoolClientType.DESKTOP to UpdateZonePartialEnclosedV2Encoder
                 return ClientTypeMap.of(OldSchoolClientType.COUNT, list)
             }
 

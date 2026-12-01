@@ -89,7 +89,7 @@ public class WorldEntityInfo internal constructor(
      * We ensure that a server hasn't accidentally left a packet unwritten, which would
      * de-synchronize the client and cause errors.
      */
-    internal var previousPacket: WorldEntityInfoV4Packet? = null
+    internal var previousPacket: WorldEntityInfoV5Packet? = null
 
     @Volatile
     internal var exception: Exception? = null
@@ -114,7 +114,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
      * @param buildArea the build area in which everything is rendered.
      */
     public fun updateBuildArea(buildArea: BuildArea) {
@@ -125,7 +125,7 @@ public class WorldEntityInfo internal constructor(
 
     /**
      * Updates the build area for this player. This should always perfectly correspond to
-     * the actual build area that is sent via REBUILD_NORMAL or REBUILD_REGION packets.
+     * the actual build area that is sent via REBUILD_NORMAL_V2 or REBUILD_REGION packets.
      * @property zoneX the south-western zone x coordinate of the build area
      * @property zoneZ the south-western zone z coordinate of the build area
      * @property widthInZones the build area width in zones (typically 13, meaning 104 tiles)
@@ -244,7 +244,7 @@ public class WorldEntityInfo internal constructor(
      * in a per-player perspective.
      * @return the world entity packet instance.
      */
-    public fun toPacket(): WorldEntityInfoV4Packet {
+    public fun toPacket(): WorldEntityInfoV5Packet {
         val exception = this.exception
         if (exception != null) {
             throw InfoProcessException(
@@ -315,7 +315,7 @@ public class WorldEntityInfo internal constructor(
                     "not sent out to the client for player index $localIndex!"
             }
         }
-        val packet = WorldEntityInfoV4Packet(backingBuffer())
+        val packet = WorldEntityInfoV5Packet(backingBuffer())
         this.previousPacket = packet
     }
 
