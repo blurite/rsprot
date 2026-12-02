@@ -85,6 +85,34 @@ public class BinaryStream(
     }
 
     /**
+     * Captures a packet group and its children together. [encodeChildren] appends the child
+     * packets and returns their encoded size. The group is discarded if encoding fails.
+     * Takes ownership of [payload], which contains the group header's size field.
+     */
+    @Synchronized
+    public fun appendPacketGroup(
+        opcode: Int,
+        size: Int,
+        payload: ByteBuf,
+        encodeChildren: () -> Int,
+    ) {
+        val start = buffer.writerIndex()
+        val previousNanoTime = nanoTime
+        lockCount.incrementAndGet()
+        try {
+            val marker = putData(serverToClient = true, opcode, size, payload)
+            overwritePayload(marker, encodeChildren())
+        } catch (cause: Throwable) {
+            buffer.writerIndex(start)
+            nanoTime = previousNanoTime
+            throw cause
+        } finally {
+            if (lockCount.decrementAndGet() == 0 && closeRequested) cleanable.clean()
+            payload.release()
+        }
+    }
+
+    /**
      * Appends a packet into the buffer in this stream.
      * @param serverToClient whether the packet comes from server or from client
      * @param opcode the unobfuscated, non-encrypted opcode

@@ -23,7 +23,6 @@ import net.rsprot.protocol.message.ByteBufHolderWrapperHeaderMessage
 import net.rsprot.protocol.message.OutgoingGameMessage
 import net.rsprot.protocol.message.OutgoingMessage
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepository
-import java.util.function.Consumer
 import kotlin.math.min
 
 /**
@@ -90,26 +89,6 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
         this.constantSize = -1
         this.payloadStartIndex = -1
         this.payloadEndIndex = -1
-    }
-
-    private fun pushPacketWithCallback(buf: ByteBuf): Consumer<Int>? {
-        val stream = this.stream ?: return null
-        check(this.opcode != -1)
-        check(this.constantSize != -1)
-        check(this.payloadStartIndex != -1)
-        check(this.payloadEndIndex != -1)
-        val callback =
-            stream.appendWithSizeCallback(
-                serverToClient = true,
-                opcode = this.opcode,
-                size = this.constantSize,
-                payload = buf.retainedSlice(payloadStartIndex, payloadEndIndex - payloadStartIndex),
-            )
-        this.opcode = -1
-        this.constantSize = -1
-        this.payloadStartIndex = -1
-        this.payloadEndIndex = -1
-        return callback
     }
 
     protected open fun mapOpcode(opcode: Int): Int {
@@ -321,7 +300,6 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
         val encoder = repository.getEncoder(msg::class.java)
         val prot = encoder.prot
         val sourceOpcode = prot.opcode
-        val isPacketGroup = msg is PacketGroupStart
         this.opcode = sourceOpcode
         this.constantSize = prot.size
         val opcode = mapOpcode(sourceOpcode)
@@ -360,13 +338,9 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
         )
         val endMarker = out.writerIndex()
         this.payloadEndIndex = endMarker
-        val callback =
-            if (isPacketGroup) {
-                pushPacketWithCallback(out)
-            } else {
-                pushPacket(out)
-                null
-            }
+        if (msg !is PacketGroupStart) {
+            pushPacket(out)
+        }
 
         if (encoder.encryptedPayload) {
             // Encrypt the entire buffer with a stream cipher
@@ -432,38 +406,51 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
             pSmart1Or2Enc(out, opcode)
             out.writerIndex(endMarker)
         }
-        // Special exception here, as this packet essentially encodes all the children as well
-        if (isPacketGroup) {
-            msg as PacketGroupStart
-            for (sub in msg.messages) {
-                try {
-                    if (sub is ByteBufHolder) {
-                        writeChildByteBufHolderMessage(sub, out)
-                    } else {
-                        encode(ctx, sub, out)
-                    }
-                } finally {
-                    ReferenceCountUtil.release(sub)
+        if (msg is PacketGroupStart) {
+            val capture = stream
+            if (capture == null) {
+                encodePacketGroupChildren(ctx, msg, out, payloadMarker, endMarker)
+            } else {
+                capture.appendPacketGroup(
+                    opcode = sourceOpcode,
+                    size = prot.size,
+                    payload = out.retainedSlice(payloadMarker, endMarker - payloadMarker),
+                ) {
+                    encodePacketGroupChildren(ctx, msg, out, payloadMarker, endMarker)
                 }
             }
-            val finalMarker = out.writerIndex()
-            val written = finalMarker - endMarker
-            if (written > 40000) {
-                throw IllegalStateException(
-                    "PacketGroupStart message too long: $written bytes, " +
-                        "${msg.messages.size} child messages.",
-                )
-            }
-            // Lastly, update the actual number of bytes that the packet group start contained
-            out.writerIndex(payloadMarker)
-            // Note that packet group start reads it as a signed short in the client, so we should
-            // cap it.
-            val packetGroupSize = min(32767, written)
-            out.p2(packetGroupSize)
-            // Trigger the callback to update the packet group size in our .bin file, if one exists
-            callback?.accept(packetGroupSize)
-            out.writerIndex(finalMarker)
         }
+    }
+
+    private fun encodePacketGroupChildren(
+        ctx: ChannelHandlerContext,
+        msg: PacketGroupStart,
+        out: ByteBuf,
+        payloadMarker: Int,
+        endMarker: Int,
+    ): Int {
+        for (sub in msg.messages) {
+            try {
+                if (sub is ByteBufHolder) {
+                    writeChildByteBufHolderMessage(sub, out)
+                } else {
+                    encode(ctx, sub, out)
+                }
+            } finally {
+                ReferenceCountUtil.release(sub)
+            }
+        }
+        val written = out.writerIndex() - endMarker
+        if (written > 40000) {
+            throw IllegalStateException(
+                "PacketGroupStart message too long: $written bytes, " +
+                    "${msg.messages.size} child messages.",
+            )
+        }
+        // The client reads the packet group size as a signed short.
+        val packetGroupSize = min(32767, written)
+        out.setShort(payloadMarker, packetGroupSize)
+        return packetGroupSize
     }
 
     private fun <T> writeChildByteBufHolderMessage(
