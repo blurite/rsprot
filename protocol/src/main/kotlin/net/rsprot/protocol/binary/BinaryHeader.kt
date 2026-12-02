@@ -2,6 +2,7 @@ package net.rsprot.protocol.binary
 
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
+import net.rsprot.buffer.extensions.releaseOnFailure
 import net.rsprot.buffer.extensions.toJagByteBuf
 import java.nio.file.Path
 
@@ -24,25 +25,29 @@ public data class BinaryHeader(
     public val js5MasterIndex: ByteArray,
 ) {
     public fun encode(allocator: ByteBufAllocator): ByteBuf {
-        val buffer = allocator.buffer(10_000).toJagByteBuf()
-        buffer.p4(headerVersion)
-        buffer.p4(revision)
-        buffer.p4(subRevision)
-        buffer.p1(clientType)
-        buffer.p1(platformType)
-        buffer.p8(timestamp)
-        buffer.p2(worldId)
-        buffer.p4(worldFlags)
-        buffer.p1(worldLocation)
-        buffer.pjstr(worldHost)
-        buffer.pjstr(worldActivity)
-        buffer.p2(localPlayerIndex)
-        buffer.p2(accountHash.size)
-        buffer.pdata(accountHash)
-        buffer.pjstr(clientName)
-        buffer.p4(js5MasterIndex.size)
-        buffer.pdata(js5MasterIndex)
-        return buffer.buffer
+        val buffer = allocator.buffer(10_000)
+        return buffer.releaseOnFailure { transfer ->
+            val out = buffer.toJagByteBuf()
+            out.p4(headerVersion)
+            out.p4(revision)
+            out.p4(subRevision)
+            out.p1(clientType)
+            out.p1(platformType)
+            out.p8(timestamp)
+            out.p2(worldId)
+            out.p4(worldFlags)
+            out.p1(worldLocation)
+            out.pjstr(worldHost)
+            out.pjstr(worldActivity)
+            out.p2(localPlayerIndex)
+            out.p2(accountHash.size)
+            out.pdata(accountHash)
+            out.pjstr(clientName)
+            out.p4(js5MasterIndex.size)
+            out.pdata(js5MasterIndex)
+            transfer()
+            buffer
+        }
     }
 
     override fun equals(other: Any?): Boolean {
