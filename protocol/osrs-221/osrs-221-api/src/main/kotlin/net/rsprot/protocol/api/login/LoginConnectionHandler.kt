@@ -5,6 +5,7 @@ import io.netty.channel.ChannelFutureListener
 import io.netty.channel.ChannelHandlerContext
 import io.netty.channel.SimpleChannelInboundHandler
 import io.netty.handler.timeout.IdleStateEvent
+import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.api.NetworkService
 import net.rsprot.protocol.api.logging.networkLog
@@ -455,15 +456,22 @@ public class LoginConnectionHandler<R>(
         }
     }
 
-    private fun <Buf, Fun> decodeLogin(
-        buf: Buf,
+    private fun <Fun> decodeLogin(
+        buf: JagByteBuf,
         betaWorld: Boolean,
-        function: BiFunction<Buf, Boolean, Fun>,
+        function: BiFunction<JagByteBuf, Boolean, Fun>,
     ): CompletableFuture<Fun> =
-        networkService
-            .loginHandlers
-            .loginDecoderService
-            .decode(buf, betaWorld, function)
+        try {
+            networkService
+                .loginHandlers
+                .loginDecoderService
+                .decode(buf, betaWorld, function)
+        } catch (cause: Throwable) {
+            if (buf.buffer.refCnt() > 0) {
+                buf.buffer.release()
+            }
+            throw cause
+        }
 
     private fun <T : ChallengeType<MetaData>, MetaData : ChallengeMetaData> verifyProofOfWork(
         pow: ProofOfWork<T, MetaData>,

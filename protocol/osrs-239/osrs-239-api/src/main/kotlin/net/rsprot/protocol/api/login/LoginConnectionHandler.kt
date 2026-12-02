@@ -584,15 +584,22 @@ public class LoginConnectionHandler<R>(
         betaWorld: Boolean,
         function: LoginBlockDecodingFunction<Fun>,
     ): CompletableFuture<LoginBlock<Fun>> =
-        networkService
-            .loginHandlers
-            .loginDecoderService
-            .decode(
-                buf,
-                betaWorld,
-                this.loginHeader ?: error("Login header not set"),
-                function,
-            )
+        try {
+            networkService
+                .loginHandlers
+                .loginDecoderService
+                .decode(
+                    buf,
+                    betaWorld,
+                    this.loginHeader ?: error("Login header not set"),
+                    function,
+                )
+        } catch (cause: Throwable) {
+            if (buf.buffer.refCnt() > 0) {
+                buf.buffer.release()
+            }
+            throw cause
+        }
 
     private fun <T : ChallengeType<MetaData>, MetaData : ChallengeMetaData> verifyProofOfWork(
         pow: ProofOfWork<T, MetaData>,
