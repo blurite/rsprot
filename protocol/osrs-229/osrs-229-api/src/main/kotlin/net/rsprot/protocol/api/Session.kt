@@ -339,7 +339,9 @@ public class Session<R>(
             triggerIdleClosing()
             return
         }
-        if (outgoingMessageQueues.all(Queue<OutgoingGameMessage>::isEmpty)) {
+        if (this.channelStatus == ChannelStatus.OPEN &&
+            outgoingMessageQueues.all(Queue<OutgoingGameMessage>::isEmpty)
+        ) {
             return
         }
         updateLastFlush()
