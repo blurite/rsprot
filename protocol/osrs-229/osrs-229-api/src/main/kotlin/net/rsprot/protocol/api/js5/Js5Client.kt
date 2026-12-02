@@ -224,7 +224,7 @@ public class Js5Client(
             transferredBytes += size
             // Do not clog the pipeline with more than threshold of prefetch data at a time, as this results
             // in urgent requests being delayed
-            if (size >= threshold) {
+            if (transferredBytes >= threshold) {
                 break
             }
         }
