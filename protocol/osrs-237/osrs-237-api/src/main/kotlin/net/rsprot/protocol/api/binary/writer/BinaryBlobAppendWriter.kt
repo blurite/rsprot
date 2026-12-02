@@ -13,8 +13,8 @@ import net.rsprot.protocol.binary.BinaryBlob
  * This writer is preferred to [BinaryBlobAtomicReplacementWriter] as it avoids keeping huge slabs
  * of data in memory for extended periods of time. With 2,000 players, it is reasonable to expect
  * the binary blobs to occupy up to ~10gb of heap under these buffers. The appending writer avoids
- * this by taking a snapshot of the buffer and resetting the pointers, avoiding the buffer
- * from ever-growing too large. This comes at the cost of losing atomicity.
+ * this by taking a snapshot of the buffer and resetting the pointers. A failed snapshot stays
+ * pending for the next write. This comes at the cost of losing atomicity.
  * @property retryCount the number of times to re-attempt to write the binary blob in case of
  * an error. If the count is or reaches zero, the error will be re-thrown and should be
  * handled by the user.
@@ -22,11 +22,5 @@ import net.rsprot.protocol.binary.BinaryBlob
 public class BinaryBlobAppendWriter(
     private val retryCount: Int = 2,
 ) : BinaryBlobWriter {
-    override fun write(blob: BinaryBlob): Boolean {
-        val array =
-            blob.stream.incrementalSnapshotOrNull()
-                ?: return false
-        append(blob.header.path, array, retryCount)
-        return true
-    }
+    override fun write(blob: BinaryBlob): Boolean = blob.appendToFile(retryCount)
 }
