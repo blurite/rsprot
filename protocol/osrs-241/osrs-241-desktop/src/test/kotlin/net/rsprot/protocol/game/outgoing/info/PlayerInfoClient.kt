@@ -197,7 +197,12 @@ class PlayerInfoClient {
             val len = buffer.g1Alt2()
             val data = ByteArray(len)
             buffer.gdataAlt1(data)
-            decodeAppearance(Unpooled.wrappedBuffer(data).toJagByteBuf(), player)
+            val appearance = Unpooled.wrappedBuffer(data)
+            try {
+                decodeAppearance(appearance.toJagByteBuf(), player)
+            } finally {
+                appearance.release()
+            }
         }
         require(flag and 0x2.inv() == 0)
     }

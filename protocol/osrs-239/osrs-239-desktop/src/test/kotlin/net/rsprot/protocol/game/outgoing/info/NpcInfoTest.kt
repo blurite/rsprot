@@ -1,6 +1,7 @@
 package net.rsprot.protocol.game.outgoing.info
 
 import io.netty.buffer.ByteBuf
+import io.netty.buffer.UnpooledByteBufAllocator
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatar
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFactory
@@ -9,12 +10,15 @@ import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoLargeV5
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoSmallV5
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.random.Random
 import kotlin.test.assertEquals
 
 class NpcInfoTest {
+    private val allocator = UnpooledByteBufAllocator(true)
+    private val avatars = mutableListOf<NpcAvatar>()
     private lateinit var infoProtocols: InfoProtocols
     private lateinit var client: NpcInfoClient
     private val random: Random = Random(0)
@@ -31,10 +35,24 @@ class NpcInfoTest {
             ZoneIndexStorage(
                 ZoneIndexStorage.NPC_CAPACITY,
             )
-        this.factory = generateNpcAvatarFactory(storage)
-        this.infoProtocols = generateInfoProtocols(this.factory, storage)
+        this.factory = generateNpcAvatarFactory(allocator, storage)
+        this.infoProtocols = generateInfoProtocols(allocator, storage, factory)
         this.infos = infoProtocols.alloc(500, OldSchoolClientType.DESKTOP)
         this.localNpcInfo = infos.npcInfo
+    }
+
+    @AfterEach
+    fun tearDown() {
+        if (::infos.isInitialized) {
+            infoProtocols.dealloc(infos)
+        }
+        for (avatar in avatars) {
+            factory.release(avatar)
+        }
+        if (::infoProtocols.isInitialized) {
+            drainInfoPacketRecycler(infoProtocols.npcInfoProtocol::update)
+        }
+        allocator.assertAllBuffersReleased()
     }
 
     private fun tick() {
@@ -251,7 +269,7 @@ class NpcInfoTest {
                         coord.level,
                         coord.x,
                         coord.z,
-                    ),
+                    ).also(avatars::add),
                 )
         }
         return npcs
@@ -272,7 +290,7 @@ class NpcInfoTest {
                     coord.level,
                     coord.x,
                     coord.z,
-                ),
+                ).also(avatars::add),
             )
         return npcs
     }

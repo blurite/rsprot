@@ -1,5 +1,6 @@
 package net.rsprot.protocol.game.outgoing.info
 
+import io.netty.buffer.ByteBufAllocator
 import io.netty.buffer.Unpooled
 import io.netty.buffer.UnpooledByteBufAllocator
 import net.rsprot.compression.HuffmanCodec
@@ -20,13 +21,15 @@ import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityProtocol
+import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import kotlin.test.assertEquals
 
 internal fun generateNpcAvatarFactory(
-    storage: ZoneIndexStorage = ZoneIndexStorage(ZoneIndexStorage.NPC_CAPACITY),
+    allocator: ByteBufAllocator,
+    storage: ZoneIndexStorage,
 ): NpcAvatarFactory {
-    val allocator = UnpooledByteBufAllocator.DEFAULT
     val protocolSupplier = DeferredNpcInfoProtocolSupplier()
     return NpcAvatarFactory(
         allocator,
@@ -39,9 +42,10 @@ internal fun generateNpcAvatarFactory(
 }
 
 internal fun generateInfoProtocols(
-    npcAvatarFactory: NpcAvatarFactory = generateNpcAvatarFactory(),
+    allocator: ByteBufAllocator,
     npcIndexStorage: ZoneIndexStorage = ZoneIndexStorage(ZoneIndexStorage.NPC_CAPACITY),
-): InfoProtocols = generateInfoProtocolContext(npcAvatarFactory, npcIndexStorage).protocols
+    npcAvatarFactory: NpcAvatarFactory = generateNpcAvatarFactory(allocator, npcIndexStorage),
+): InfoProtocols = generateInfoProtocolContext(allocator, npcIndexStorage, npcAvatarFactory).protocols
 
 internal data class TestInfoProtocolContext(
     val protocols: InfoProtocols,
@@ -49,11 +53,11 @@ internal data class TestInfoProtocolContext(
 )
 
 internal fun generateInfoProtocolContext(
-    npcAvatarFactory: NpcAvatarFactory = generateNpcAvatarFactory(),
+    allocator: ByteBufAllocator,
     npcIndexStorage: ZoneIndexStorage = ZoneIndexStorage(ZoneIndexStorage.NPC_CAPACITY),
+    npcAvatarFactory: NpcAvatarFactory = generateNpcAvatarFactory(allocator, npcIndexStorage),
     playerProtocolWorker: ProtocolWorker = DefaultProtocolWorker(),
 ): TestInfoProtocolContext {
-    val allocator = UnpooledByteBufAllocator.DEFAULT
     val protocolSupplier = DeferredNpcInfoProtocolSupplier()
     val encoders =
         ClientTypeMap.of(
@@ -127,5 +131,22 @@ private fun createHuffmanCodec(): HuffmanCodec {
     checkNotNull(resource) {
         "huffman.dat could not be found"
     }
-    return HuffmanCodec.create(Unpooled.wrappedBuffer(resource.readBytes()))
+    val buffer = Unpooled.wrappedBuffer(resource.use { it.readBytes() })
+    return try {
+        HuffmanCodec.create(buffer)
+    } finally {
+        buffer.release()
+    }
+}
+
+internal fun drainInfoPacketRecycler(update: () -> Unit) {
+    // With no observers left, empty ticks let the recycler expire unclaimed packets.
+    repeat(RSProtFlags.byteBufRecyclerCycleThreshold + 1) {
+        update()
+    }
+}
+
+internal fun UnpooledByteBufAllocator.assertAllBuffersReleased() {
+    val metric = metric()
+    assertEquals(0L, metric.usedHeapMemory() + metric.usedDirectMemory(), "Unreleased info buffer bytes")
 }

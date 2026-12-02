@@ -20,12 +20,15 @@ import net.rsprot.protocol.game.outgoing.info.util.BuildArea
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.random.Random
 import kotlin.test.assertEquals
 
 class NpcInfoTest {
+    private val allocator = UnpooledByteBufAllocator(true)
+    private val avatars = mutableListOf<NpcAvatar>()
     private lateinit var protocol: NpcInfoProtocol
     private lateinit var client: NpcInfoClient
     private val random: Random = Random(0)
@@ -36,7 +39,6 @@ class NpcInfoTest {
 
     @BeforeEach
     fun initialize() {
-        val allocator = UnpooledByteBufAllocator.DEFAULT
         val storage = ZoneIndexStorage(ZoneIndexStorage.NPC_CAPACITY)
         this.factory =
             NpcAvatarFactory(
@@ -64,6 +66,20 @@ class NpcInfoTest {
             )
         this.client = NpcInfoClient()
         this.localNpcInfo = protocol.alloc(500, OldSchoolClientType.DESKTOP)
+    }
+
+    @AfterEach
+    fun tearDown() {
+        if (::localNpcInfo.isInitialized) {
+            protocol.dealloc(localNpcInfo)
+        }
+        for (avatar in avatars) {
+            factory.release(avatar)
+        }
+        if (::protocol.isInitialized) {
+            drainInfoPacketRecycler(protocol::update)
+        }
+        allocator.assertAllBuffersReleased()
     }
 
     private fun npcExceptionHandler(): NpcAvatarExceptionHandler =
@@ -284,7 +300,7 @@ class NpcInfoTest {
                         coord.level,
                         coord.x,
                         coord.z,
-                    ),
+                    ).also(avatars::add),
                 )
         }
         return npcs
@@ -305,7 +321,7 @@ class NpcInfoTest {
                     coord.level,
                     coord.x,
                     coord.z,
-                ),
+                ).also(avatars::add),
             )
         return npcs
     }
@@ -334,7 +350,12 @@ class NpcInfoTest {
             checkNotNull(resource) {
                 "huffman.dat could not be found"
             }
-            return HuffmanCodec.create(Unpooled.wrappedBuffer(resource.readBytes()))
+            val buffer = Unpooled.wrappedBuffer(resource.use { it.readBytes() })
+            return try {
+                HuffmanCodec.create(buffer)
+            } finally {
+                buffer.release()
+            }
         }
     }
 }

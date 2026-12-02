@@ -1,10 +1,11 @@
 package net.rsprot.protocol.game.outgoing.info
 
 import io.netty.buffer.Unpooled
-import net.rsprot.compression.HuffmanCodec
+import io.netty.buffer.UnpooledByteBufAllocator
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfo
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -12,6 +13,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 
 class PlayerInfoTest {
+    private val allocator = UnpooledByteBufAllocator(true)
+    private val players = mutableListOf<Infos>()
     private lateinit var protocol: PlayerInfoProtocol
     private lateinit var localPlayerInfo: PlayerInfo
     private lateinit var client: PlayerInfoClient
@@ -21,8 +24,8 @@ class PlayerInfoTest {
 
     @BeforeEach
     fun initialize() {
-        this.infoProtocols = generateInfoProtocols()
-        this.infos = infoProtocols.alloc(LOCAL_PLAYER_INDEX, OldSchoolClientType.DESKTOP)
+        this.infoProtocols = generateInfoProtocols(allocator)
+        this.infos = allocPlayer(LOCAL_PLAYER_INDEX)
         protocol = infoProtocols.playerInfoProtocol
         localPlayerInfo = infos.playerInfo
         updateCoord(0, 3200, 3220)
@@ -31,6 +34,20 @@ class PlayerInfoTest {
         infos.updateRootBuildAreaCenteredOnPlayer(3200, 3220)
         gpiInit()
     }
+
+    @AfterEach
+    fun tearDown() {
+        for (player in players) {
+            infoProtocols.dealloc(player)
+        }
+        if (::infoProtocols.isInitialized) {
+            drainInfoPacketRecycler(infoProtocols.playerInfoProtocol::update)
+        }
+        allocator.assertAllBuffersReleased()
+    }
+
+    private fun allocPlayer(index: Int): Infos =
+        infoProtocols.alloc(index, OldSchoolClientType.DESKTOP).also(players::add)
 
     private fun gpiInit() {
         val gpiBuffer = Unpooled.buffer(5000)
@@ -89,7 +106,7 @@ class PlayerInfoTest {
         val otherPlayerIndices = (1..280)
         val otherPlayers = arrayOfNulls<Infos>(2048)
         for (index in otherPlayerIndices) {
-            val otherPlayer = infoProtocols.alloc(index, OldSchoolClientType.DESKTOP)
+            val otherPlayer = allocPlayer(index)
             otherPlayers[index] = otherPlayer
             otherPlayer.updateRootCoord(0, 3205, 3220)
         }
@@ -133,7 +150,7 @@ class PlayerInfoTest {
         val otherPlayerIndices = (1..280)
         val otherPlayers = arrayOfNulls<Infos>(2048)
         for (index in otherPlayerIndices) {
-            val otherPlayer = infoProtocols.alloc(index, OldSchoolClientType.DESKTOP)
+            val otherPlayer = allocPlayer(index)
             otherPlayers[index] = otherPlayer
             otherPlayer.updateRootCoord(0, 3205, 3220)
             otherPlayer.playerInfo.avatar.extendedInfo
@@ -182,13 +199,5 @@ class PlayerInfoTest {
 
     private companion object {
         private const val LOCAL_PLAYER_INDEX: Int = 499
-
-        private fun createHuffmanCodec(): HuffmanCodec {
-            val resource = PlayerInfoTest::class.java.getResourceAsStream("huffman.dat")
-            checkNotNull(resource) {
-                "huffman.dat could not be found"
-            }
-            return HuffmanCodec.create(Unpooled.wrappedBuffer(resource.readBytes()))
-        }
     }
 }

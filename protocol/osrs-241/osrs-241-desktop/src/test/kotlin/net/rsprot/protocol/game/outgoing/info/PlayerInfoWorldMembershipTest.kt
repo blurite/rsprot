@@ -1,6 +1,7 @@
 package net.rsprot.protocol.game.outgoing.info
 
 import io.netty.buffer.Unpooled
+import io.netty.buffer.UnpooledByteBufAllocator
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfo
 import net.rsprot.protocol.game.outgoing.info.worker.ForkJoinMultiThreadProtocolWorker
@@ -8,15 +9,23 @@ import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityAvatar
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityAvatarFactory
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PlayerInfoWorldMembershipTest {
+    private var fixture: AutoCloseable? = null
+
+    @AfterEach
+    fun tearDown() {
+        fixture?.close()
+    }
+
     @Test
     fun `player visibility follows movement allocation removal active levels resize and priority`() {
-        val fixture = PlayerFixture()
+        val fixture = PlayerFixture().also { this.fixture = it }
 
         fixture.updateObserver(0, ROOT_X, ROOT_Z)
         fixture.updateTarget(0, ROOT_X + 1, ROOT_Z)
@@ -91,7 +100,7 @@ class PlayerInfoWorldMembershipTest {
 
     @Test
     fun `stationary snapshots preserve baseline packet bytes`() {
-        val fixture = StationarySnapshotFixture()
+        val fixture = StationarySnapshotFixture().also { this.fixture = it }
         val packets = ArrayList<String>()
 
         fixture.updateTarget(10, near = true)
@@ -117,7 +126,7 @@ class PlayerInfoWorldMembershipTest {
 
     @Test
     fun `stationary player membership is rebuilt after world entity allocation removal and index reuse`() {
-        val fixture = PlayerFixture()
+        val fixture = PlayerFixture().also { this.fixture = it }
 
         fixture.updateObserver(0, ROOT_X + 7, ROOT_Z)
         fixture.updateTarget(0, ROOT_X + 8, ROOT_Z)
@@ -159,39 +168,39 @@ class PlayerInfoWorldMembershipTest {
         }
     }
 
-    private fun membershipTransitionPackets(playerProtocolWorker: ProtocolWorker? = null): List<String> {
-        val fixture = PlayerFixture(playerProtocolWorker)
-        val packets = ArrayList<String>()
+    private fun membershipTransitionPackets(playerProtocolWorker: ProtocolWorker? = null): List<String> =
+        PlayerFixture(playerProtocolWorker).use { fixture ->
+            val packets = ArrayList<String>()
 
-        fixture.updateObserver(0, ROOT_X, ROOT_Z)
-        fixture.updateTarget(0, ROOT_X + 1, ROOT_Z)
-        packets += fixture.tick()
+            fixture.updateObserver(0, ROOT_X, ROOT_Z)
+            fixture.updateTarget(0, ROOT_X + 1, ROOT_Z)
+            packets += fixture.tick()
 
-        fixture.target.playerInfo.avatar.hidden = true
-        packets += fixture.tick()
-        fixture.target.playerInfo.avatar.hidden = false
-        packets += fixture.tick()
+            fixture.target.playerInfo.avatar.hidden = true
+            packets += fixture.tick()
+            fixture.target.playerInfo.avatar.hidden = false
+            packets += fixture.tick()
 
-        val coveringWorld = fixture.allocWorld(1, ROOT_X ushr 3, activeLevel = 0, ROOT_X + 4)
-        packets += fixture.tick()
-        fixture.releaseWorld(coveringWorld)
-        packets += fixture.tick()
+            val coveringWorld = fixture.allocWorld(1, ROOT_X ushr 3, activeLevel = 0, ROOT_X + 4)
+            packets += fixture.tick()
+            fixture.releaseWorld(coveringWorld)
+            packets += fixture.tick()
 
-        fixture.updateTarget(0, ROOT_X + 104, ROOT_Z)
-        packets += fixture.tick()
+            fixture.updateTarget(0, ROOT_X + 104, ROOT_Z)
+            packets += fixture.tick()
 
-        fixture.allocWorld(2, INSTANCE_ZONE_X, activeLevel = 0, ROOT_X + 4)
-        fixture.updateObserver(instanceCoord(0, 0))
-        fixture.updateTarget(instanceCoord(0, 1))
-        packets += fixture.tick()
-        fixture.updateTarget(instanceCoord(1, 1))
-        packets += fixture.tick()
-        return packets
-    }
+            fixture.allocWorld(2, INSTANCE_ZONE_X, activeLevel = 0, ROOT_X + 4)
+            fixture.updateObserver(instanceCoord(0, 0))
+            fixture.updateTarget(instanceCoord(0, 1))
+            packets += fixture.tick()
+            fixture.updateTarget(instanceCoord(1, 1))
+            packets += fixture.tick()
+            packets
+        }
 
     @Test
     fun `final movement and player index reuse replace cached membership`() {
-        val fixture = PlayerFixture()
+        val fixture = PlayerFixture().also { this.fixture = it }
         fixture.allocWorld(1, INSTANCE_ZONE_X, activeLevel = 0, ROOT_X + 104)
 
         fixture.updateObserver(0, ROOT_X, ROOT_Z)
@@ -218,7 +227,7 @@ class PlayerInfoWorldMembershipTest {
 
     @Test
     fun `world entity projection movement uses current root coordinate`() {
-        val fixture = PlayerFixture()
+        val fixture = PlayerFixture().also { this.fixture = it }
         val world = fixture.allocWorld(1, INSTANCE_ZONE_X, activeLevel = 0, ROOT_X + 104)
 
         fixture.updateObserver(instanceCoord(0, 0))
@@ -237,7 +246,7 @@ class PlayerInfoWorldMembershipTest {
 
     @Test
     fun `unlimited resize range preserves visibility bypass`() {
-        val fixture = PlayerFixture()
+        val fixture = PlayerFixture().also { this.fixture = it }
 
         fixture.updateObserver(0, ROOT_X, ROOT_Z)
         fixture.updateTarget(3, ROOT_X + 104, ROOT_Z + 104)
@@ -250,12 +259,14 @@ class PlayerInfoWorldMembershipTest {
 
     private class PlayerFixture(
         playerProtocolWorker: ProtocolWorker? = null,
-    ) {
+    ) : AutoCloseable {
+        private val allocator = UnpooledByteBufAllocator(true)
+        private val worlds = mutableSetOf<WorldEntityAvatar>()
         private val context =
             if (playerProtocolWorker == null) {
-                generateInfoProtocolContext()
+                generateInfoProtocolContext(allocator)
             } else {
-                generateInfoProtocolContext(playerProtocolWorker = playerProtocolWorker)
+                generateInfoProtocolContext(allocator, playerProtocolWorker = playerProtocolWorker)
             }
         private val protocols = context.protocols
         val observer: Infos = protocols.alloc(OBSERVER_INDEX, OldSchoolClientType.DESKTOP)
@@ -266,8 +277,11 @@ class PlayerInfoWorldMembershipTest {
             updateObserver(0, ROOT_X, ROOT_Z)
             observer.updateRootBuildAreaCenteredOnPlayer(ROOT_X, ROOT_Z)
             val gpiBuffer = Unpooled.buffer(5000)
-            observer.playerInfo.handleAbsolutePlayerPositions(gpiBuffer)
-            gpiBuffer.release()
+            try {
+                observer.playerInfo.handleAbsolutePlayerPositions(gpiBuffer)
+            } finally {
+                gpiBuffer.release()
+            }
             target = protocols.alloc(TARGET_INDEX, OldSchoolClientType.DESKTOP)
             initializeAppearance(target.playerInfo)
         }
@@ -301,9 +315,11 @@ class PlayerInfoWorldMembershipTest {
             zoneZ: Int = if (zoneX == ROOT_X ushr 3) ROOT_Z ushr 3 else INSTANCE_ZONE_Z,
         ): WorldEntityAvatar =
             allocWorld(context.worldEntityAvatarFactory, index, zoneX, zoneZ, activeLevel, projectedX)
+                .also(worlds::add)
 
         fun releaseWorld(world: WorldEntityAvatar) {
             context.worldEntityAvatarFactory.release(world)
+            worlds.remove(world)
         }
 
         fun reallocateTarget(coord: CoordGrid = CoordGrid(0, ROOT_X + 1, ROOT_Z)) {
@@ -324,10 +340,21 @@ class PlayerInfoWorldMembershipTest {
         }
 
         fun targetIsHighResolution(): Boolean = TARGET_INDEX in observer.playerInfo.getHighResolutionIndices()
+
+        override fun close() {
+            protocols.dealloc(observer)
+            protocols.dealloc(target)
+            for (world in worlds) {
+                context.worldEntityAvatarFactory.release(world)
+            }
+            drainInfoPacketRecycler(protocols::update)
+            allocator.assertAllBuffersReleased()
+        }
     }
 
-    private class StationarySnapshotFixture {
-        private val context = generateInfoProtocolContext()
+    private class StationarySnapshotFixture : AutoCloseable {
+        private val allocator = UnpooledByteBufAllocator(true)
+        private val context = generateInfoProtocolContext(allocator)
         private val protocols = context.protocols
         private val observer: Infos = protocols.alloc(OBSERVER_INDEX, OldSchoolClientType.DESKTOP)
         private val targets: Map<Int, Infos>
@@ -336,8 +363,11 @@ class PlayerInfoWorldMembershipTest {
             observer.updateRootCoord(0, ROOT_X, ROOT_Z)
             observer.updateRootBuildAreaCenteredOnPlayer(ROOT_X, ROOT_Z)
             val gpiBuffer = Unpooled.buffer(5000)
-            observer.playerInfo.handleAbsolutePlayerPositions(gpiBuffer)
-            gpiBuffer.release()
+            try {
+                observer.playerInfo.handleAbsolutePlayerPositions(gpiBuffer)
+            } finally {
+                gpiBuffer.release()
+            }
             targets =
                 listOf(10, 11, 20, 21).associateWith { index ->
                     protocols.alloc(index, OldSchoolClientType.DESKTOP).also { initializeAppearance(it.playerInfo) }
@@ -367,6 +397,15 @@ class PlayerInfoWorldMembershipTest {
                 releaseWorldEntityPacket(target)
             }
             return observerBytes
+        }
+
+        override fun close() {
+            protocols.dealloc(observer)
+            for (target in targets.values) {
+                protocols.dealloc(target)
+            }
+            drainInfoPacketRecycler(protocols::update)
+            allocator.assertAllBuffersReleased()
         }
     }
 
@@ -453,11 +492,14 @@ class PlayerInfoWorldMembershipTest {
         private fun packetHex(player: PlayerInfo): String {
             val packet = checkNotNull(player.internalPacketResult().getOrNull())
             packet.consume()
-            val buffer = packet.content()
-            val bytes = ByteArray(buffer.readableBytes())
-            buffer.getBytes(buffer.readerIndex(), bytes)
-            packet.release()
-            return bytes.joinToString("") { "%02x".format(it) }
+            try {
+                val buffer = packet.content()
+                val bytes = ByteArray(buffer.readableBytes())
+                buffer.getBytes(buffer.readerIndex(), bytes)
+                return bytes.joinToString("") { "%02x".format(it) }
+            } finally {
+                packet.release()
+            }
         }
 
         private fun releaseWorldEntityPacket(infos: Infos) {
