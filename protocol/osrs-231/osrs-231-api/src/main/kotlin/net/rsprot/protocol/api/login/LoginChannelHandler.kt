@@ -15,6 +15,8 @@ import net.rsprot.protocol.api.metrics.addDisconnectionReason
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.channel.replace
 import net.rsprot.protocol.common.RSProtConstants
+import net.rsprot.protocol.loginprot.incoming.GameLogin
+import net.rsprot.protocol.loginprot.incoming.GameReconnect
 import net.rsprot.protocol.loginprot.incoming.InitGameConnection
 import net.rsprot.protocol.loginprot.incoming.InitJs5RemoteConnection
 import net.rsprot.protocol.loginprot.outgoing.LoginResponse
@@ -67,6 +69,11 @@ public class LoginChannelHandler(
             }
             // TODO: Unknown, SSL web
             else -> {
+                val errorMessage = "Unknown login channel message: $msg"
+                when (msg) {
+                    is GameLogin -> msg.buffer.buffer.release()
+                    is GameReconnect -> msg.buffer.buffer.release()
+                }
                 networkService
                     .trafficMonitor
                     .loginChannelTrafficMonitor
@@ -74,7 +81,7 @@ public class LoginChannelHandler(
                         ctx.hostAddress(),
                         LoginDisconnectionReason.CHANNEL_UNKNOWN_PACKET,
                     )
-                throw IllegalStateException("Unknown login channel message: $msg")
+                throw IllegalStateException(errorMessage)
             }
         }
     }
