@@ -59,7 +59,11 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
                 }
 
                 is PacketGroupStart -> {
-                    writePacketGroup(ctx, msg, promise)
+                    try {
+                        writePacketGroup(ctx, msg, promise)
+                    } finally {
+                        msg.safeRelease()
+                    }
                 }
 
                 else -> {
@@ -430,14 +434,10 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
         endMarker: Int,
     ): Int {
         for (sub in msg.messages) {
-            try {
-                if (sub is ByteBufHolder) {
-                    writeChildByteBufHolderMessage(sub, out)
-                } else {
-                    encode(ctx, sub, out)
-                }
-            } finally {
-                ReferenceCountUtil.release(sub)
+            if (sub is ByteBufHolder) {
+                writeChildByteBufHolderMessage(sub, out)
+            } else {
+                encode(ctx, sub, out)
             }
         }
         val written = out.writerIndex() - endMarker
