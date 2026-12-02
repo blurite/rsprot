@@ -153,7 +153,12 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
             return
         }
 
-        writePacketHeader(ctx, msg)
+        try {
+            writePacketHeader(ctx, msg)
+        } catch (cause: Throwable) {
+            ReferenceCountUtil.safeRelease(msg)
+            throw cause
+        }
 
         val bufHolderContent = msg.content().slice()
         // If there are trailing bytes, we need to encode and write those as well

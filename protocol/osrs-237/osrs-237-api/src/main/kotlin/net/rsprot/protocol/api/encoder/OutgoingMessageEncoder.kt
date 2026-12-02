@@ -178,7 +178,13 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
             return
         }
 
-        val payload = writePacketHeader(ctx, msg)
+        val payload =
+            try {
+                writePacketHeader(ctx, msg)
+            } catch (cause: Throwable) {
+                ReferenceCountUtil.safeRelease(msg)
+                throw cause
+            }
         val bufHolderContent = msg.content().slice()
         payload?.writeBytes(bufHolderContent.slice())
         // If there are trailing bytes, we need to encode and write those as well
@@ -246,6 +252,7 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
             headerSize += msg.nonByteBufHolderSize()
         }
         var buf: ByteBuf? = null
+        var payloadSlice: ByteBuf? = null
         try {
             buf = ctx.alloc().ioBuffer(headerSize)
             pSmart1Or2Enc(buf, opcode)
@@ -265,7 +272,7 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
                 encodePayload(msg, buf)
             }
             val payloadEndIndex = buf.writerIndex()
-            val payloadSlice =
+            payloadSlice =
                 if (this.stream != null) {
                     buf.copy(
                         payloadStartIndex,
@@ -278,6 +285,9 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
             buf = null
             onMessageWritten(ctx, sourceOpcode, bytes)
             return payloadSlice
+        } catch (cause: Throwable) {
+            payloadSlice?.release()
+            throw cause
         } finally {
             buf?.release()
         }
