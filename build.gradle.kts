@@ -35,10 +35,14 @@ allprojects {
             testImplementation(rootProject.libs.junit.params)
             testRuntimeOnly(rootProject.libs.junit.engine)
             testRuntimeOnly(rootProject.libs.junit.launcher)
+            testRuntimeOnly(platform(rootProject.libs.log4j.bom))
+            testRuntimeOnly(rootProject.libs.log4j.core)
+            testRuntimeOnly(rootProject.libs.log4j.slf4j.impl)
         }
 
         tasks.test {
             useJUnitPlatform()
+            systemProperty("log4j2.level", "WARN")
         }
 
         kotlin {
