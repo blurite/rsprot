@@ -238,16 +238,20 @@ public class NetworkService<R>
                         js5PrefetchService.safeShutdown(timeout, timeUnit)
                     }
                 },
-                CompletableFuture.runAsync {
+                CompletableFuture.supplyAsync {
                     if (this::bossGroup.isInitialized) {
-                        bossGroup.shutdownGracefully(quietPeriod, timeout, timeUnit)
+                        bossGroup.shutdownGracefully(quietPeriod, timeout, timeUnit).asCompletableFuture()
+                    } else {
+                        CompletableFuture.completedFuture(null)
                     }
-                },
-                CompletableFuture.runAsync {
+                }.thenCompose { it },
+                CompletableFuture.supplyAsync {
                     if (this::childGroup.isInitialized) {
-                        childGroup.shutdownGracefully(quietPeriod, timeout, timeUnit)
+                        childGroup.shutdownGracefully(quietPeriod, timeout, timeUnit).asCompletableFuture()
+                    } else {
+                        CompletableFuture.completedFuture(null)
                     }
-                },
+                }.thenCompose { it },
             )
         }
 
