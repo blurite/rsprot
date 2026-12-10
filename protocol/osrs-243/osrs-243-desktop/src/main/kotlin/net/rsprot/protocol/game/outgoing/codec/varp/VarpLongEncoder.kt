@@ -15,8 +15,7 @@ public class VarpLongEncoder : MessageEncoder<VarpLong> {
         buffer: JagByteBuf,
         message: VarpLong,
     ) {
-        buffer.p4Alt2((message.value ushr 32).toInt())
-        buffer.p4Alt2(message.value.toInt())
+        buffer.p8Alt2(message.value)
         buffer.p2Alt1(message.id)
     }
 }
