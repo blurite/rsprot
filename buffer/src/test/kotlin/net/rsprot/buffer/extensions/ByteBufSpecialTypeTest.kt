@@ -1,5 +1,7 @@
 package net.rsprot.buffer.extensions
 
+import io.netty.buffer.ByteBuf
+import net.rsprot.buffer.JagByteBuf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -14,6 +16,113 @@ class ByteBufSpecialTypeTest {
         assertEquals(0x123456789ABCDEFAL, buffer.g8())
         assertEquals(-0x123456789ABCDEFAL, buffer.g8())
         assertEquals(-1L, buffer.g8())
+    }
+
+    @Test
+    fun `test g8 alt1`() {
+        assertG8Alt(
+            positiveBytes = 0x67452301_EFCDAB89L,
+            negativeBytes = 0x67452381_EFCDAB89L,
+            readByteBuf = ByteBuf::g8Alt1,
+            readJagByteBuf = JagByteBuf::g8Alt1,
+        )
+    }
+
+    @Test
+    fun `test g8 alt2`() {
+        assertG8Alt(
+            positiveBytes = 0x45670123_CDEF89ABL,
+            negativeBytes = 0x45678123_CDEF89ABL,
+            readByteBuf = ByteBuf::g8Alt2,
+            readJagByteBuf = JagByteBuf::g8Alt2,
+        )
+    }
+
+    @Test
+    fun `test g8 alt3`() {
+        assertG8Alt(
+            positiveBytes = 0x23016745_AB89EFCDL,
+            negativeBytes = 0x23816745_AB89EFCDL,
+            readByteBuf = ByteBuf::g8Alt3,
+            readJagByteBuf = JagByteBuf::g8Alt3,
+        )
+    }
+
+    private fun assertG8Alt(
+        positiveBytes: Long,
+        negativeBytes: Long,
+        readByteBuf: ByteBuf.() -> Long,
+        readJagByteBuf: JagByteBuf.() -> Long,
+    ) {
+        val positive = 0x01234567_89ABCDEFL
+        val negative = 0x81234567_89ABCDEFuL.toLong()
+        val buffer = buffer()
+        buffer.writeLong(positiveBytes)
+        buffer.writeLong(negativeBytes)
+        assertEquals(positive, buffer.readByteBuf())
+        assertEquals(negative, buffer.readByteBuf())
+        assertEquals(0, buffer.readableBytes())
+
+        buffer.readerIndex(0)
+        val jagBuffer = JagByteBuf(buffer)
+        assertEquals(positive, jagBuffer.readJagByteBuf())
+        assertEquals(negative, jagBuffer.readJagByteBuf())
+        assertEquals(0, jagBuffer.readableBytes())
+    }
+
+    @Test
+    fun `test p8 alt1`() {
+        assertP8Alt(
+            expectedBytes = 0x67452381_EFCDAB89L,
+            writeByteBuf = ByteBuf::p8Alt1,
+            writeJagByteBuf = JagByteBuf::p8Alt1,
+            readByteBuf = ByteBuf::g8Alt1,
+            readJagByteBuf = JagByteBuf::g8Alt1,
+        )
+    }
+
+    @Test
+    fun `test p8 alt2`() {
+        assertP8Alt(
+            expectedBytes = 0x45678123_CDEF89ABL,
+            writeByteBuf = ByteBuf::p8Alt2,
+            writeJagByteBuf = JagByteBuf::p8Alt2,
+            readByteBuf = ByteBuf::g8Alt2,
+            readJagByteBuf = JagByteBuf::g8Alt2,
+        )
+    }
+
+    @Test
+    fun `test p8 alt3`() {
+        assertP8Alt(
+            expectedBytes = 0x23816745_AB89EFCDL,
+            writeByteBuf = ByteBuf::p8Alt3,
+            writeJagByteBuf = JagByteBuf::p8Alt3,
+            readByteBuf = ByteBuf::g8Alt3,
+            readJagByteBuf = JagByteBuf::g8Alt3,
+        )
+    }
+
+    private fun assertP8Alt(
+        expectedBytes: Long,
+        writeByteBuf: ByteBuf.(Long) -> ByteBuf,
+        writeJagByteBuf: JagByteBuf.(Long) -> JagByteBuf,
+        readByteBuf: ByteBuf.() -> Long,
+        readJagByteBuf: JagByteBuf.() -> Long,
+    ) {
+        val value = 0x81234567_89ABCDEFuL.toLong()
+        val buffer = buffer()
+        val jagBuffer = JagByteBuf(buffer)
+        buffer.writeByteBuf(value)
+        jagBuffer.writeJagByteBuf(value)
+        assertEquals(expectedBytes, buffer.readLong())
+        assertEquals(expectedBytes, buffer.readLong())
+        assertEquals(0, buffer.readableBytes())
+
+        buffer.readerIndex(0)
+        assertEquals(value, buffer.readByteBuf())
+        assertEquals(value, jagBuffer.readJagByteBuf())
+        assertEquals(0, buffer.readableBytes())
     }
 
     @Test

@@ -369,8 +369,63 @@ public fun ByteBuf.g8(): Long {
     return readLong()
 }
 
+/**
+ * Reads the high 32 bits followed by the low 32 bits, using [g4Alt1] for each.
+ */
+public fun ByteBuf.g8Alt1(): Long {
+    return packLong(g4Alt1(), g4Alt1())
+}
+
+/**
+ * Reads the high 32 bits followed by the low 32 bits, using [g4Alt2] for each.
+ */
+public fun ByteBuf.g8Alt2(): Long {
+    return packLong(g4Alt2(), g4Alt2())
+}
+
+/**
+ * Reads the high 32 bits followed by the low 32 bits, using [g4Alt3] for each.
+ */
+public fun ByteBuf.g8Alt3(): Long {
+    return packLong(g4Alt3(), g4Alt3())
+}
+
+private fun packLong(
+    high: Int,
+    low: Int,
+): Long {
+    return (high.toLong() shl Int.SIZE_BITS) or Integer.toUnsignedLong(low)
+}
+
 public fun ByteBuf.p8(value: Long): ByteBuf {
     return writeLong(value)
+}
+
+/**
+ * Writes the high 32 bits followed by the low 32 bits, using [p4Alt1] for each.
+ */
+public fun ByteBuf.p8Alt1(value: Long): ByteBuf {
+    p4Alt1((value ushr Int.SIZE_BITS).toInt())
+    p4Alt1(value.toInt())
+    return this
+}
+
+/**
+ * Writes the high 32 bits followed by the low 32 bits, using [p4Alt2] for each.
+ */
+public fun ByteBuf.p8Alt2(value: Long): ByteBuf {
+    p4Alt2((value ushr Int.SIZE_BITS).toInt())
+    p4Alt2(value.toInt())
+    return this
+}
+
+/**
+ * Writes the high 32 bits followed by the low 32 bits, using [p4Alt3] for each.
+ */
+public fun ByteBuf.p8Alt3(value: Long): ByteBuf {
+    p4Alt3((value ushr Int.SIZE_BITS).toInt())
+    p4Alt3(value.toInt())
+    return this
 }
 
 public fun ByteBuf.g4f(): Float {

@@ -32,6 +32,9 @@ import net.rsprot.buffer.extensions.g4Alt2
 import net.rsprot.buffer.extensions.g4Alt3
 import net.rsprot.buffer.extensions.g4f
 import net.rsprot.buffer.extensions.g8
+import net.rsprot.buffer.extensions.g8Alt1
+import net.rsprot.buffer.extensions.g8Alt2
+import net.rsprot.buffer.extensions.g8Alt3
 import net.rsprot.buffer.extensions.g8d
 import net.rsprot.buffer.extensions.gMidiVarLen
 import net.rsprot.buffer.extensions.gSmart1or2
@@ -69,6 +72,9 @@ import net.rsprot.buffer.extensions.p4Alt2
 import net.rsprot.buffer.extensions.p4Alt3
 import net.rsprot.buffer.extensions.p4f
 import net.rsprot.buffer.extensions.p8
+import net.rsprot.buffer.extensions.p8Alt1
+import net.rsprot.buffer.extensions.p8Alt2
+import net.rsprot.buffer.extensions.p8Alt3
 import net.rsprot.buffer.extensions.p8d
 import net.rsprot.buffer.extensions.pMidiVarLen
 import net.rsprot.buffer.extensions.pSmart1or2
@@ -350,8 +356,35 @@ public value class JagByteBuf(
         return buffer.g8()
     }
 
+    public inline fun g8Alt1(): Long {
+        return buffer.g8Alt1()
+    }
+
+    public inline fun g8Alt2(): Long {
+        return buffer.g8Alt2()
+    }
+
+    public inline fun g8Alt3(): Long {
+        return buffer.g8Alt3()
+    }
+
     public inline fun p8(value: Long): JagByteBuf {
         buffer.p8(value)
+        return this
+    }
+
+    public inline fun p8Alt1(value: Long): JagByteBuf {
+        buffer.p8Alt1(value)
+        return this
+    }
+
+    public inline fun p8Alt2(value: Long): JagByteBuf {
+        buffer.p8Alt2(value)
+        return this
+    }
+
+    public inline fun p8Alt3(value: Long): JagByteBuf {
+        buffer.p8Alt3(value)
         return this
     }
 
