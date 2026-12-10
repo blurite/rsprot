@@ -59,10 +59,24 @@ class ByteBufByteTest {
 
     @Test
     fun `test g1s alt2`() {
-        val buffer = wrappedBuffer(-(0), -(-106), -(-1))
+        val buffer = wrappedBuffer(-(0), -(-106), -(-1), 0x80)
         assertEquals(0, buffer.g1sAlt2())
         assertEquals(-106, buffer.g1sAlt2())
         assertEquals(-1, buffer.g1sAlt2())
+        assertEquals(-128, buffer.g1sAlt2())
+    }
+
+    @Test
+    fun `test signed alt2 round trip over the full byte range`() {
+        val values = Byte.MIN_VALUE..Byte.MAX_VALUE
+        val buffer = buffer()
+        for (value in values) {
+            buffer.p1Alt2(value)
+        }
+        for (value in values) {
+            assertEquals(value, buffer.g1sAlt2())
+        }
+        assertEquals(0, buffer.readableBytes())
     }
 
     @Test

@@ -64,7 +64,7 @@ public fun ByteBuf.g1Alt2(): Int {
  * Reads a signed byte from this buffer with the `0 - value` byte modification.
  */
 public fun ByteBuf.g1sAlt2(): Int {
-    return -readByte().toInt()
+    return g1Alt2().toByte().toInt()
 }
 
 /**
