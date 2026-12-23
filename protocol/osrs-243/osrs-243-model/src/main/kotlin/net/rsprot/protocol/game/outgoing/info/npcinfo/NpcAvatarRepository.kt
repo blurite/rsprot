@@ -95,6 +95,7 @@ internal class NpcAvatarRepository(
      * to allow it to even find the NPC. The actual distance to compare ends up being
      * max(npc.renderDistance, npcinfo.renderDistance) - picking the highest of the two,
      * while still constraining it to the zone search range.
+     * @param size the side length of the NPC's footprint in tiles.
      * @return a npc avatar with the above provided details.
      */
     fun getOrAlloc(
@@ -108,6 +109,7 @@ internal class NpcAvatarRepository(
         priority: AvatarPriority = AvatarPriority.NORMAL,
         specific: Boolean = false,
         renderDistance: Int = 15,
+        size: Int = 1,
     ): NpcAvatar {
         val old = this.elements[index]
         require(old == null) {
@@ -127,6 +129,7 @@ internal class NpcAvatarRepository(
             details.priorityBitcode = priority.bitcode
             details.specific = specific
             details.renderDistance = renderDistance
+            existing.size = size
             zoneIndexStorage.add(index, details.currentCoord)
             elements[index] = existing
             return existing
@@ -152,6 +155,7 @@ internal class NpcAvatarRepository(
                 specific,
                 NpcInfoProtocol.cycleCount,
                 renderDistance,
+                size,
                 extendedInfo,
                 zoneIndexStorage,
             )

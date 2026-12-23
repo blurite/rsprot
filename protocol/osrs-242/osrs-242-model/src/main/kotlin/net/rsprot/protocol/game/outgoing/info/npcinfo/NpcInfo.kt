@@ -735,6 +735,7 @@ public class NpcInfo internal constructor(
             val avatar = repository.getOrNull(npcIndex)
             if (!removeHighResolutionNpc(
                     worldEntityInfo,
+                    details.worldId,
                     avatar,
                     renderDistance,
                 )
@@ -752,6 +753,7 @@ public class NpcInfo internal constructor(
             val avatar = repository.getOrNull(npcIndex)
             if (removeHighResolutionNpc(
                     worldEntityInfo,
+                    details.worldId,
                     avatar,
                     renderDistance,
                 )
@@ -786,6 +788,7 @@ public class NpcInfo internal constructor(
     @OptIn(ExperimentalContracts::class)
     private fun removeHighResolutionNpc(
         worldEntityInfo: WorldEntityInfo,
+        worldId: Int,
         avatar: NpcAvatar?,
         renderDistance: Int,
     ): Boolean {
@@ -805,10 +808,11 @@ public class NpcInfo internal constructor(
                 return true
             }
         }
-        val coord = avatar.details.currentCoord
-        if (!worldEntityInfo.isVisible(
+        // Root NPCs already passed the footprint and build area checks in searchZones via isSelected.
+        if (worldId != ROOT_WORLD &&
+            !worldEntityInfo.isVisible(
                 this.localPlayerCurrentCoord,
-                coord,
+                avatar.details.currentCoord,
                 max(renderDistance, avatar.details.renderDistance),
             )
         ) {
@@ -858,7 +862,11 @@ public class NpcInfo internal constructor(
                 // Use the centre of the worldentity as they're on different world spaces
                 CoordGrid(level, (startX + endX) shl 2, (startZ + endZ) shl 2)
             }
-        searchZones(details, level, startX, startZ, endX, endZ, center, false, 0)
+        // World entity offsets are relative to its south-west corner.
+        val maxZones = (LARGE_MAX_OFFSET + 1) shr 3
+        val limitX = minOf(endX, startX + maxZones)
+        val limitZ = minOf(endZ, startZ + maxZones)
+        searchZones(details, level, startX, startZ, limitX, limitZ, center, false, 0)
     }
 
     private fun searchRootWorld(
@@ -894,6 +902,7 @@ public class NpcInfo internal constructor(
                 "World entity info is null"
             }
         val filter = this.filter
+        val maxOffset = if (zoneSearchRadius > SMALL_MAX_ZONE_RADIUS) LARGE_MAX_OFFSET else SMALL_MAX_OFFSET
         for (x in startX..<endX) {
             for (z in startZ..<endZ) {
                 val npcs = this.zoneIndexStorage.get(level, x, z) ?: continue
@@ -911,6 +920,8 @@ public class NpcInfo internal constructor(
                             center,
                             avatar.details.currentCoord,
                             max(renderDistance, avatar.details.renderDistance),
+                            avatar.size,
+                            maxOffset,
                         )
                     ) {
                         continue
@@ -984,7 +995,7 @@ public class NpcInfo internal constructor(
                 "World entity info is null"
             }
         val origin = worldEntityInfo.getCoordGridInRootWorld(localPlayerCurrentCoord)
-        val largeDistance = zoneSearchRadius > 3
+        val largeDistance = zoneSearchRadius > SMALL_MAX_ZONE_RADIUS
         if (largeDistance) {
             details.largeUpdate = true
         }
@@ -1149,6 +1160,11 @@ public class NpcInfo internal constructor(
          * The default render distance for npcs.
          */
         private const val DEFAULT_DISTANCE: Int = 15
+
+        // NPC info encodes signed offsets in 6 or 8 bits.
+        private const val SMALL_MAX_OFFSET: Int = 31
+        private const val LARGE_MAX_OFFSET: Int = 127
+        private const val SMALL_MAX_ZONE_RADIUS: Int = SMALL_MAX_OFFSET shr 3
 
         /**
          * The default number of zones around the player's position to search for NPCs.

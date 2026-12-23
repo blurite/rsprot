@@ -81,6 +81,8 @@ public class NpcAvatarFactory(
      * to allow it to even find the NPC. The actual distance to compare ends up being
      * max(npc.renderDistance, npcinfo.renderDistance) - picking the highest of the two,
      * while still constraining it to the zone search range.
+     * @param size the side length in tiles of the NPC's square footprint, extending
+     * north and east from its south-west tile. Render distance is measured from the nearest tile.
      * @return a npc avatar with the above provided details.
      */
     @JvmOverloads
@@ -95,6 +97,7 @@ public class NpcAvatarFactory(
         priority: AvatarPriority = AvatarPriority.NORMAL,
         specific: Boolean = false,
         renderDistance: Int = 15,
+        size: Int = 1,
     ): NpcAvatar {
         checkCommunicationThread()
         require(index in 0..65534) {
@@ -118,6 +121,9 @@ public class NpcAvatarFactory(
         require(renderDistance >= 0) {
             "Render distance cannot be negative."
         }
+        require(size > 0) {
+            "NPC size must be positive."
+        }
         return avatarRepository.getOrAlloc(
             index,
             id,
@@ -129,6 +135,7 @@ public class NpcAvatarFactory(
             priority,
             specific,
             renderDistance,
+            size,
         )
     }
 

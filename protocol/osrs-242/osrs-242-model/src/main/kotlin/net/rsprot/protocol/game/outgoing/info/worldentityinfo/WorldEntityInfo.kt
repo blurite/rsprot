@@ -581,21 +581,24 @@ public class WorldEntityInfo internal constructor(
     }
 
     /**
-     * Checks if the [target] is visible to the [source] based within the scope of the root world.
+     * Checks if any tile of a root-world NPC is within [radius] of the [source].
      * @param source the source player's root coord grid.
-     * @param target the target's root coord grid.
-     * @param radius the radius in tiles to check when a Chebyshev distance check is performed.
+     * @param target the south-west tile sent to the client.
+     * @param size the side length of the NPC's footprint in tiles.
+     * @param maxOffset the packet's maximum offset from the source to the south-west tile.
      */
     internal fun isVisibleInRoot(
         source: CoordGrid,
         target: CoordGrid,
         radius: Int,
+        size: Int,
+        maxOffset: Int,
     ): Boolean {
-        // Make sure that the two are within the specified radius distance, and that the target is
-        // contained within the source's root world build area.
-        // Latter is necessary as we may be on the edge of our currently loaded root map,
-        // while the other entity is just outside it - we wouldn't want to include them then.
-        return source.inDistance(target, radius) &&
+        val minDelta = -minOf(radius, maxOffset)
+        val maxDelta = minOf(radius + size - 1, maxOffset)
+        return source.level == target.level &&
+            source.x - target.x in minDelta..maxDelta &&
+            source.z - target.z in minDelta..maxDelta &&
             this.rootBuildArea.contains(target)
     }
 

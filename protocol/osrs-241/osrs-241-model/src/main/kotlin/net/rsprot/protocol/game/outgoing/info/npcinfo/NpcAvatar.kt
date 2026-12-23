@@ -50,6 +50,7 @@ import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
  * @param specific if true, the NPC will only render to players that have explicitly marked this
  * NPC's index as specific-visible, anyone else will be unable to see it. If it's false, anyone can
  * see the NPC regardless.
+ * @property size the side length of the NPC's footprint in tiles.
  * @property extendedInfo the extended info, commonly referred to as "masks", will track everything relevant
  * inside itself. Setting properties such as a spotanim would be done through this.
  * The [extendedInfo] is also responsible for caching the non-temporary blocks,
@@ -68,6 +69,7 @@ public class NpcAvatar internal constructor(
     specific: Boolean,
     allocateCycle: Int,
     renderDistance: Int,
+    internal var size: Int,
     public val extendedInfo: NpcAvatarExtendedInfo,
     internal val zoneIndexStorage: ZoneIndexStorage,
 ) : Avatar {
@@ -172,6 +174,17 @@ public class NpcAvatar internal constructor(
             "Id must be a value in range of 0..65535. Value: $id"
         }
         this.details.id = id
+    }
+
+    /**
+     * Updates the footprint used for visibility when the NPC transforms.
+     */
+    public fun setSize(size: Int) {
+        checkCommunicationThread()
+        require(size > 0) {
+            "NPC size must be positive."
+        }
+        this.size = size
     }
 
     /**
