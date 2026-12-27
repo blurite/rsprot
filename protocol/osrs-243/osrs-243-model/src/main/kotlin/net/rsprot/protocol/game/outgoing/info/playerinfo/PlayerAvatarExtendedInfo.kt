@@ -1320,7 +1320,7 @@ public class PlayerAvatarExtendedInfo(
             return
         }
         blocks.appearance.colours[slot] = valueAsByte
-        flagAppearance()
+        flagAppearance(coloursOnly = true)
     }
 
     /**
@@ -1412,6 +1412,7 @@ public class PlayerAvatarExtendedInfo(
      */
     public fun setForceModelRefresh(enabled: Boolean) {
         checkCommunicationThread()
+        blocks.appearance.desktopColourOffset = -1
         blocks.appearance.forceModelRefresh = enabled
     }
 
@@ -1676,7 +1677,8 @@ public class PlayerAvatarExtendedInfo(
     /**
      * Flags appearance to have changed, in order for it to be synchronized to all observers.
      */
-    private fun flagAppearance() {
+    private fun flagAppearance(coloursOnly: Boolean = false) {
+        if (!coloursOnly) blocks.appearance.desktopColourOffset = -1
         flags = flags or APPEARANCE
         lastAppearanceChangeCycle = PlayerInfoProtocol.cycleCount
     }
@@ -1853,8 +1855,23 @@ public class PlayerAvatarExtendedInfo(
     }
 
     internal fun residentAppearance(): ByteBuf? {
-        if (flags and APPEARANCE != 0) blocks.appearance.precompute(allocator, huffmanCodec)
-        return blocks.appearance.getBuffer(OldSchoolClientType.DESKTOP)
+        val appearance = blocks.appearance
+        val body = appearance.getBuffer(OldSchoolClientType.DESKTOP)
+        if (flags and APPEARANCE == 0) return body
+        val offset = appearance.desktopColourOffset
+        // Only the cached desktop template is writable here. Previously published
+        // packets own independent copies. Other codecs must rebuild their own blocks.
+        if (offset >= appearance.colours.size && body != null && body.refCnt() == 1 &&
+            !body.isReadOnly && offset < body.writerIndex() &&
+            (0 until OldSchoolClientType.COUNT).none {
+                it != OldSchoolClientType.DESKTOP.id && appearance.encoders.getOrNull(it) != null
+            }
+        ) {
+            for (i in appearance.colours.indices) body.setByte(offset - i, appearance.colours[i] + 128)
+            return body
+        }
+        appearance.precompute(allocator, huffmanCodec)
+        return appearance.getBuffer(OldSchoolClientType.DESKTOP)
     }
 
     internal fun supportsTemplate(): Boolean =

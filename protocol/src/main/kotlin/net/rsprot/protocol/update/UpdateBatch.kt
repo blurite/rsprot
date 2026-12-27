@@ -52,13 +52,30 @@ private object NativeUpdates {
         frame: Int,
     ): ByteBuffer
 
-    external fun residentV2(
+    external fun residentV3(
         input: ByteBuffer,
         bytes: Int,
         players: Int,
         npcs: Int,
         seed: ByteBuffer?,
         slot: Int,
+    ): ByteBuffer
+
+    external fun beginSimd(
+        input: ByteBuffer,
+        bytes: Int,
+        seed: ByteBuffer?,
+        slot: Int,
+    ): Boolean
+
+    external fun renderSimd(
+        start: Int,
+        end: Int,
+    )
+
+    external fun simdFrame(
+        slot: Int,
+        npcs: Boolean,
     ): ByteBuffer
 
     external fun npcFrame(slot: Int): ByteBuffer
@@ -110,6 +127,8 @@ public class UpdateBatch {
         ): Int = output.getShort(membership(index) + position * 2).toInt() and 65535
 
         public fun playerChanges(index: Int): Int = output.getInt(header(index) + 8)
+
+        public fun stationaryChanges(index: Int): Int = output.getInt(header(index) + 12)
 
         public fun npcChanges(
             index: Int,
@@ -190,11 +209,12 @@ public class UpdateBatch {
             token: Any,
             reset: Boolean,
             input: ByteBuffer,
+            dispatch: ((Int, Int) -> Unit) -> Unit,
             prepare: (Boolean) -> Int,
             seed: () -> ByteBuffer,
             publish: (MappedPackets, MappedPackets) -> Boolean,
         ): Boolean {
-            check(UpdateBackend.selected == UpdateBackend.GPU)
+            check(UpdateBackend.selected != UpdateBackend.CPU)
             synchronized(NativeUpdates) {
                 val slot =
                     playerFrames.indices.firstOrNull { playerFrames[it].available() && npcFrames[it].available() }
@@ -206,10 +226,19 @@ public class UpdateBatch {
                 val history = if (fresh) seed() else null
                 val players = playerFrames[slot]
                 val npcs = npcFrames[slot]
-                players.output =
-                    NativeUpdates.residentV2(input, bytes, input.getInt(0), input.getInt(4), history, slot)
-                        .asReadOnlyBuffer().order(ByteOrder.nativeOrder())
-                npcs.output = NativeUpdates.npcFrame(slot).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+                if (UpdateBackend.selected == UpdateBackend.SIMD) {
+                    if (!NativeUpdates.beginSimd(input, bytes, history, slot)) return false
+                    dispatch(NativeUpdates::renderSimd)
+                    players.output =
+                        NativeUpdates.simdFrame(slot, false).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+                    npcs.output =
+                        NativeUpdates.simdFrame(slot, true).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+                } else {
+                    players.output =
+                        NativeUpdates.residentV3(input, bytes, input.getInt(0), input.getInt(4), history, slot)
+                            .asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+                    npcs.output = NativeUpdates.npcFrame(slot).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
+                }
                 npcs.indices = npcs.output.asShortBuffer()
                 players.publishing = true
                 npcs.publishing = true

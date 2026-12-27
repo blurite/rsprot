@@ -153,7 +153,11 @@ public class Appearance(
      */
     public var afterCombatLevel: String = ""
 
+    /** Offset of colour zero in the reversed desktop block, invalidated by any other appearance change. */
+    public var desktopColourOffset: Int = -1
+
     override fun clear() {
+        desktopColourOffset = -1
         releaseBuffers()
         name = ""
         combatLevel = 0u

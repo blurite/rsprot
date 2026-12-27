@@ -9,7 +9,10 @@ parser.add_argument("directory", type=Path, help="Contains stock.cp and current.
 parser.add_argument("backend", choices=["stock", "cpu", "simd", "gpu"])
 parser.add_argument("--library", type=Path, default=Path(__file__).resolve().parents[1] / "update-native/build")
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--workers", type=int, choices=(1, 4), default=1)
 args = parser.parse_args()
+if args.workers != 1 and args.backend in ("stock", "gpu"):
+    parser.error("Use one worker for the stock reference and GPU")
 args.output.mkdir(parents=True, exist_ok=True)
 reference = args.backend == "stock"
 cp = (args.directory / ("stock.cp" if reference else "current.cp")).read_text().strip()
@@ -17,10 +20,10 @@ rows = []
 for case in ("full", "mixed", "churn", "dynamic", "transition", "visibility", "resize", "packed"):
     samples = 64 if case in ("full", "mixed", "churn") else 8
     cmd = [
-        "java", "-Xms2g", "-Xmx3g", "-XX:ActiveProcessorCount=1",
+        "java", "-Xms2g", "-Xmx3g", f"-XX:ActiveProcessorCount={args.workers}",
         f"-Djava.library.path={args.library.resolve()}",
         "-Dnet.rsprot.updateBackend=" + ("cpu" if reference else args.backend),
-        "-Dnet.rsprot.verifyEveryTick=true", "-cp", cp, "UpdateBenchmarkKt", case, "1", "8", str(samples),
+        "-Dnet.rsprot.verifyEveryTick=true", "-cp", cp, "UpdateBenchmarkKt", case, str(args.workers), "8", str(samples),
     ]
     result = subprocess.run(cmd, stdout=subprocess.PIPE, text=True, check=True)
     ticks = [line.split(",") for line in result.stdout.splitlines() if line.startswith("capture,")]
@@ -31,7 +34,8 @@ for case in ("full", "mixed", "churn", "dynamic", "transition", "visibility", "r
             raise RuntimeError(f"Malformed {case} capture {i}")
         rows.append([case, tick, digest])
 
-output = args.output / f"{args.backend}.csv"
+name = args.backend if args.workers == 1 else f"{args.backend}-{args.workers}"
+output = args.output / f"{name}.csv"
 with output.open("w", newline="") as stream:
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(["case", "tick", "sha256"])
@@ -44,4 +48,4 @@ if not reference:
     for expected, actual in zip(stock, rows):
         if expected != actual:
             raise RuntimeError(f"Packet or observer difference in {actual[0]} tick {actual[1]}")
-    print(f"{len(rows)} {args.backend} captures matched stock.")
+    print(f"{len(rows)} {name} captures matched stock.")

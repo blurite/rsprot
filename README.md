@@ -494,24 +494,24 @@ relatively minor given the circumstances here.
 The default updater uses Kotlin. Set `-Dnet.rsprot.updateBackend=simd` or
 `-Dnet.rsprot.updateBackend=gpu` at JVM startup to use a native backend.
 Keep the same server calls. Native modes require the matching JNI library.
-GPU packets can be read-only and must be released after sending.
+SIMD and GPU packets can be read-only and must be released after sending.
 
 Median milliseconds per tick for 2,000 players and 10,000 NPCs on revision 243 desktop,
 with one calling thread on a Ryzen 9 5900X and RTX 3080.
 
 | Scenario | Stock RSProt | Kotlin | AVX2 | Vulkan |
 |---|---:|---:|---:|---:|
-| Full | 116.305 | 11.890 | 11.307 | **2.930** |
-| Mixed | 87.433 | 2.643 | 2.779 | **1.968** |
-| Churn | 112.262 | 40.149 | 50.177 | **4.109** |
+| Full | 119.243 | 10.800 | 6.146 | **2.587** |
+| Mixed | 86.953 | 2.621 | 2.450 | **1.660** |
+| Churn | 112.670 | 38.444 | 9.979 | **3.263** |
 
-Full, Mixed and Churn used joint GPU assembly throughout. Specific NPC visibility,
+Full, Mixed and Churn used joint SIMD and GPU assembly throughout. Specific NPC visibility,
 explicit viewer exclusions and additional desktop masks can stay resident.
 With arbitrary NPC callbacks or world entities, eligible player packets stay
-on the GPU while Kotlin handles NPC selection and per-world packets.
+on the selected backend while Kotlin handles NPC selection and per-world packets.
 
 See the [update benchmark and setup guide](benchmark.md) for p95, four-worker results,
-mask coverage, GPU residency limits and buffer ownership.
+mask coverage, residency limits and buffer ownership.
 
 ## Benchmarks
 

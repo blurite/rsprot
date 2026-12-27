@@ -12,3 +12,5 @@ uint cell(uint k,uint probe) {
 const uint persistentBase=zoneBase+zoneSlots*zoneStride;
 const uint allowedBase=persistentBase+65536*28;
 const uint instanceBase=2048*(24+448);
+// The player pass reads positions and visibility for every viewer/target pair.
+const uint visibilityBase=instanceBase+2048*65;

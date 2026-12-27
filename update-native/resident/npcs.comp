@@ -51,7 +51,7 @@ void main() {
     const uint tile=(298u+ISPC_GROUP_SIZE-1u)/ISPC_GROUP_SIZE;
     uint start=lane*tile, end=min(start+tile,itemCount);
     for(uint i=start;i<end;i++) {
-        uint id=items[i];
+        uint id=items[i]&65535;
         if(id==65535) { size.x+=3; continue; }
         uint a=actor(id);
         size.x+=i<processed ? uint(d[a+6]) : additionSize(id);
@@ -70,14 +70,12 @@ void main() {
         put(zero,8,processed);
     }
     for(uint i=start;i<end;i++) {
-        uint id=items[i];
+        uint id=items[i]&65535;
         if(id==65535) { put(at.x,3,7); continue; }
         uint a=actor(id);
         state[row+1+at.w]=id;
         if(at.w>=count || prior[at.w]!=id) atomicOr(changed,1);
-        uint slot=id&511;
-        while(reverseMap[slot]!=0 && (reverseMap[slot]&65535)!=id) slot=(slot+1)&511;
-        uint rank=reverseMap[slot]>>16;
+        uint rank=items[i]>>16;
         if(rank==0) atomicOr(added[at.w/32],1u<<(at.w&31));
         else atomicAnd(removed[(rank-1)/32],~(1u<<((rank-1)&31)));
         member(at.w++,id);

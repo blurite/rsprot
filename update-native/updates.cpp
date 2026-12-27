@@ -89,6 +89,8 @@ void fail(JNIEnv* env, const std::exception& e) {
 }
 } // namespace
 
+#include "simd_scene.h"
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_net_rsprot_protocol_update_NativeUpdates_initialize(JNIEnv* env, jobject, jboolean gpu) {
     try {
@@ -168,7 +170,7 @@ Java_net_rsprot_protocol_update_NativeUpdates_render(JNIEnv* env, jobject, jobje
 }
 
 extern "C" JNIEXPORT jobject JNICALL
-Java_net_rsprot_protocol_update_NativeUpdates_residentV2(JNIEnv* env, jobject, jobject input, jint bytes,
+Java_net_rsprot_protocol_update_NativeUpdates_residentV3(JNIEnv* env, jobject, jobject input, jint bytes,
                                                       jint players, jint npcs, jobject seed, jint slot) {
     try {
         auto src = static_cast<const uint32_t*>(address(env, input, Gpu::inputBytes));

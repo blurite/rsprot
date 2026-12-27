@@ -107,15 +107,16 @@ public class NpcInfo internal constructor(
                 observers.record(id, localPlayerIndex, false)
                 removed = removed and (removed - 1)
             }
+        }
+        output.copyMembers(localPlayerIndex, indices.asShortArray(), count)
+        for (word in 0..2) {
             var added = output.npcChanges(localPlayerIndex, word, true)
             while (added != 0L) {
                 val slot = word * 64 + added.countTrailingZeroBits()
-                val id = output.member(localPlayerIndex, slot)
-                observers.record(id, localPlayerIndex, true)
+                observers.record(indices[slot].toInt(), localPlayerIndex, true)
                 added = added and (added - 1)
             }
         }
-        output.copyMembers(localPlayerIndex, indices.asShortArray(), count)
         root.highResolutionNpcIndexCount = count
         updatePriorities(root, count)
     }

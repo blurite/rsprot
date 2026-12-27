@@ -69,7 +69,7 @@ internal class NpcAvatarRepository(
      * The array of npc avatars that currently exist in the game.
      */
     private val elements: Array<NpcAvatar?> = arrayOfNulls(AVATAR_CAPACITY)
-    val changes = if (UpdateBackend.selected == UpdateBackend.GPU) NpcChanges() else null
+    val changes = if (UpdateBackend.selected != UpdateBackend.CPU) NpcChanges() else null
 
     /**
      * A soft-reference pool of avatars that are no longer in use.

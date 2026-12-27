@@ -37,7 +37,7 @@ class ResidentUpdatesTest {
                 protocolSupplier = supplier,
             ).protocols
         val resident = protocol.javaClass.getField("residentTicks")
-        val gpu = joint && UpdateBackend.selected == UpdateBackend.GPU
+        val accelerated = joint && UpdateBackend.selected != UpdateBackend.CPU
 
         fun login(index: Int) =
             protocol.alloc(index, OldSchoolClientType.DESKTOP).apply {
@@ -60,7 +60,7 @@ class ResidentUpdatesTest {
         val captures = ArrayList<String>()
         val pinned = ArrayList<Pair<ByteBuf, String>>()
         try {
-            repeat(22) { tick ->
+            repeat(26) { tick ->
                 val previous = resident.getLong(protocol)
                 val subject = players[2].playerInfo.avatar
                 when (tick) {
@@ -170,6 +170,22 @@ class ResidentUpdatesTest {
                     18 -> subject.extendedInfo.setColour(2, 4)
                     19 -> crowded.last().teleport(0, 3264, 3264, true)
                     20 -> crowded.first().walk(1, 0)
+                    22 ->
+                        subject.extendedInfo.apply {
+                            for (slot in 0..4) setColour(slot, slot + 20)
+                        }
+                    23 ->
+                        subject.extendedInfo.apply {
+                            setColour(2, 31)
+                            setWornObj(2, 4151, -1, -1)
+                            setNameExtras("[Prefix]", "_", "!")
+                        }
+                    24 ->
+                        subject.extendedInfo.apply {
+                            setForceModelRefresh(true)
+                            setColour(3, 32)
+                        }
+                    25 -> subject.extendedInfo.setColour(4, 33)
                 }
                 if (joint) {
                     protocol.update()
@@ -178,10 +194,10 @@ class ResidentUpdatesTest {
                     protocol.playerInfoProtocol.update()
                     protocol.npcInfoProtocol.update()
                 }
-                if (gpu && tick in listOf(2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 14, 15, 16, 19, 20, 21)) {
+                if (accelerated && tick >= 2 && tick !in listOf(7, 11, 17, 18)) {
                     assertEquals(previous + 1, resident.getLong(protocol), "Resident tick $tick")
                 }
-                if (gpu && tick in listOf(7, 11, 17, 18)) assertEquals(previous, resident.getLong(protocol))
+                if (accelerated && tick in listOf(7, 11, 17, 18)) assertEquals(previous, resident.getLong(protocol))
                 for ((index, viewer) in players.withIndex()) {
                     val packets = viewer.getPackets().rootWorldInfoPackets
                     val player = checkNotNull(packets.playerInfo.getOrNull())
@@ -191,7 +207,7 @@ class ResidentUpdatesTest {
                         val bytes = packet.content()
                         val hex = ByteBufUtil.hexDump(bytes)
                         captures.add(hex)
-                        if (gpu && index == 0 && (tick == 9 || tick == 10) && packet !== world) {
+                        if (accelerated && index == 0 && (tick == 9 || tick == 10) && packet !== world) {
                             assertTrue(bytes.isReadOnly)
                             pinned.add(bytes.retainedDuplicate() to hex)
                         }

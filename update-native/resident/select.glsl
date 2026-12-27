@@ -67,7 +67,7 @@ void selectMembers(uint v) {
         }
     }
     barrier();
-    for(uint i=lane;i<processed;i+=ISPC_GROUP_SIZE) items[i]=keep[i]!=0 ? prior[i] : 65535;
+    for(uint i=lane;i<processed;i+=ISPC_GROUP_SIZE) items[i]=keep[i]!=0 ? (prior[i]|((i+1)<<16)) : 65535;
     const uint block=(149u+ISPC_GROUP_SIZE-1u)/ISPC_GROUP_SIZE;
     uint adds=0;
     for(uint i=block*lane;i<min(block*lane+block,used);i++) {
@@ -77,7 +77,7 @@ void selectMembers(uint v) {
     uint dest=processed+prefix(uvec4(adds,0,0,0),total).x;
     for(uint i=block*lane;i<min(block*lane+block,used);i++) {
         uint e=chosen[i];
-        if(e<65536 || keep[(e>>16)-1]==0) items[dest++]=e&65535;
+        if(e<65536 || keep[(e>>16)-1]==0) items[dest++]=e;
     }
     if(lane==0) itemCount=processed+total.x;
     barrier();

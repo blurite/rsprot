@@ -74,10 +74,10 @@ public class InfoProtocols(
         val start = if (profile) System.nanoTime() else 0L
         worldEntityInfoProtocol.update()
         val world = if (profile) System.nanoTime() else 0L
-        if (UpdateBackend.selected == UpdateBackend.GPU && playerInfoProtocol.playerCount >= 64 &&
+        if (UpdateBackend.selected != UpdateBackend.CPU && playerInfoProtocol.playerCount >= 64 &&
             resident.update(playerInfoProtocol, npcInfoProtocol, worldEntityInfoProtocol.hasActiveWorlds)
         ) {
-            uploadedBytes += resident.uploadBytes
+            if (UpdateBackend.selected == UpdateBackend.GPU) uploadedBytes += resident.uploadBytes
             if (resident.playersOnly) {
                 // Arbitrary callbacks can read this tick's player lists. Preserve that
                 // ordering and let NPC info synchronize all per-world packet streams.

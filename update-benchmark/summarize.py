@@ -41,14 +41,14 @@ for case in cases:
             raise ValueError(f"Missing transfer counters in {path}")
         uploaded = uploads[1] - uploads[0] if uploads else 0
         counts = [int(row[1]) for row in rows if row[0] == "residentTicks"]
-        if backend == "gpu" and len(counts) != 2:
+        if backend in ("gpu", "simd") and len(counts) != 2:
             raise ValueError(f"Missing resident counters in {path}")
         resident = counts[1] - counts[0] if counts else 0
         player_counts = [int(row[1]) for row in rows if row[0] == "residentPlayerOnlyTicks"]
-        if backend == "gpu" and len(player_counts) != 2:
+        if backend in ("gpu", "simd") and len(player_counts) != 2:
             raise ValueError(f"Missing player-only counters in {path}")
         player_only = player_counts[1] - player_counts[0] if player_counts else 0
-        if backend == "gpu":
+        if backend in ("gpu", "simd"):
             if player_only != (6 if case == "dynamic" else 0):
                 raise ValueError(f"Unexpected player-only ticks in {path}: {player_only}")
             expected = {"dynamic": 0, "transition": 7}.get(case, len(ticks))

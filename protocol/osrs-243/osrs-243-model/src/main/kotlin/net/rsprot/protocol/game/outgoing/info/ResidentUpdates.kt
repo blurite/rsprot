@@ -7,12 +7,15 @@ import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcObserverChanges
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerAvatarExtendedInfo
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
+import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
+import net.rsprot.protocol.game.outgoing.info.worker.SingleThreadProtocolWorker
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.shared.extendedinfo.HitmarkList
 import net.rsprot.protocol.update.UpdateBatch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.Callable
 
 /**
  * Revision 243 desktop scene. Device history is valid only across consecutive successful
@@ -36,7 +39,6 @@ internal class ResidentUpdates {
     private val history by lazy { ByteBuffer.allocateDirect(2048 * (2048 + 150) * 4).order(ByteOrder.nativeOrder()) }
     private val observers = NpcObserverChanges()
     private val active = BooleanArray(2048)
-    private var hasAppearanceChanges = false
     private val changedAppearances = LongArray(32)
     private val extra by lazy { IntArray(24 * (2048 + 65536)) }
     private val scratch by lazy { Unpooled.wrappedBuffer(ByteArray(40000)) }
@@ -100,6 +102,23 @@ internal class ResidentUpdates {
                 if (playersOnly) playerToken else token,
                 reset,
                 input,
+                dispatch = { render ->
+                    val worker = players.worker
+                    if (worker is SingleThreadProtocolWorker) {
+                        render(1, 2048)
+                    } else {
+                        // Each worker owns a disjoint range of observer histories.
+                        val jobs =
+                            (1 until 2048 step 32).map { first ->
+                                Callable { render(first, minOf(first + 32, 2048)) }
+                            }
+                        if (worker is DefaultProtocolWorker) {
+                            worker.execute(jobs, playerCount)
+                        } else {
+                            worker.execute(jobs)
+                        }
+                    }
+                },
                 prepare = { fresh ->
                     val bytes = changes(players, npcs, fresh, instances)
                     if (profile) ready = System.nanoTime()
@@ -126,7 +145,7 @@ internal class ResidentUpdates {
                     if (!active[i]) continue
                     val player = checkNotNull(players.getPlayerInfo(i))
                     players.syncResident(i, player, worlds[i])
-                    player.publishResident(playerRows, versions, changedAppearances, hasAppearanceChanges)
+                    player.publishResident(playerRows, versions, changedAppearances)
                     if (!playersOnly) checkNotNull(npcs.getOrNull(i)).publishResident(npcRows, observers)
                 }
                 observers.flush(npcs.avatarRepository, 31)
@@ -205,7 +224,6 @@ internal class ResidentUpdates {
         instances: Boolean,
     ): Int {
         extraWords = 0
-        hasAppearanceChanges = false
         changedAppearances.fill(0L)
         var at = 2
         playerCount = 0
@@ -259,7 +277,6 @@ internal class ResidentUpdates {
             }
             var flags = if (ext.flags and PlayerAvatarExtendedInfo.APPEARANCE != 0) 16 else 0
             if (flags != 0) {
-                hasAppearanceChanges = true
                 changedAppearances[i ushr 6] = changedAppearances[i ushr 6] or (1L shl i)
             }
             val compact = if (ext.compactMask()) playerMask(ext, at, flags) else -1

@@ -69,9 +69,9 @@ class StablePacketsTest {
                     val count = counter.getLong(protocol) - previous
                     when (tick) {
                         3, 4, 7 -> assertEquals(128L, count)
-                        5 -> assertEquals(if (UpdateBackend.selected == UpdateBackend.GPU) 128L else 112L, count)
-                        6 -> assertEquals(if (UpdateBackend.selected == UpdateBackend.GPU) 128L else 0L, count)
-                        8 -> assertEquals(if (UpdateBackend.selected == UpdateBackend.GPU) 128L else 16L, count)
+                        5 -> assertEquals(if (UpdateBackend.selected != UpdateBackend.CPU) 128L else 112L, count)
+                        6 -> assertEquals(if (UpdateBackend.selected != UpdateBackend.CPU) 128L else 0L, count)
+                        8 -> assertEquals(if (UpdateBackend.selected != UpdateBackend.CPU) 128L else 16L, count)
                     }
                 }
             }

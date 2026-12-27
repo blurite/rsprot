@@ -132,7 +132,6 @@ public class PlayerInfo internal constructor(
         output: UpdateBatch.MappedPackets,
         versions: IntArray,
         changed: LongArray,
-        hasAppearanceChanges: Boolean,
     ) {
         avatar.resize(highResolutionCount)
         avatar.extendedInfo.observedChatStorage.reset()
@@ -141,19 +140,25 @@ public class PlayerInfo internal constructor(
         // when the server never requests the ordered list between resident ticks.
         residentPublished = true
         val changes = output.playerChanges(localIndex)
-        if (changes != 0) indicesDirty = true
-        if (changes and 1 != 0) {
+        var quiet = output.stationaryChanges(localIndex)
+        if (changes or quiet != 0) indicesDirty = true
+        if (changes != 0) {
             highResolutionCount = output.count(localIndex)
             lowResolutionCount = PROTOCOL_CAPACITY - 1 - highResolutionCount
         }
-        if (changes and 2 != 0) {
-            for (word in stationary.indices) stationary[word] = output.stationary(localIndex, word)
+        while (quiet != 0) {
+            val word = quiet.countTrailingZeroBits()
+            stationary[word] = output.stationary(localIndex, word)
+            quiet = quiet and (quiet - 1)
         }
-        if (changes and 1 == 0 && !hasAppearanceChanges) return
+        if (changes == 0) return
         val cycles = avatar.extendedInfo.otherAppearanceChangeCycles
-        for (word in highResolutionPlayers.indices) {
+        var pending = changes
+        while (pending != 0) {
+            val word = pending.countTrailingZeroBits()
+            pending = pending and (pending - 1)
             val prior = highResolutionPlayers[word]
-            val high = if (changes and 1 == 0) prior else output.playerBits(localIndex, word)
+            val high = output.playerBits(localIndex, word)
             if (high != prior) {
                 highResolutionPlayers[word] = high
                 highResolutionExtendedInfoTrackedPlayers[word] = high

@@ -30,7 +30,14 @@ public class DefaultProtocolWorker(
     )
 
     override fun execute(callables: List<Callable<Unit>>) {
-        if (callables.size < asynchronousThreshold) {
+        execute(callables, callables.size)
+    }
+
+    internal fun execute(
+        callables: List<Callable<Unit>>,
+        observers: Int,
+    ) {
+        if (observers < asynchronousThreshold) {
             for (callable in callables) {
                 callable.call()
             }

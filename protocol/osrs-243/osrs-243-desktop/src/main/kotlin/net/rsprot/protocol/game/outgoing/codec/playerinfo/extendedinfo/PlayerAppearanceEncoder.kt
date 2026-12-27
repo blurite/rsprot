@@ -25,6 +25,7 @@ public class PlayerAppearanceEncoder : PrecomputedExtendedInfoEncoder<Appearance
             pEquipment(intermediate, extendedInfo)
         }
         pIdentKits(intermediate, extendedInfo)
+        val colourStart = intermediate.writerIndex()
         pColours(intermediate, extendedInfo)
         pBaseAnimationSet(intermediate, extendedInfo)
         intermediate.pjstr(extendedInfo.name)
@@ -49,6 +50,8 @@ public class PlayerAppearanceEncoder : PrecomputedExtendedInfoEncoder<Appearance
         } finally {
             intermediate.buffer.release()
         }
+        // pdataAlt3 reverses the body, then adds 128 to each byte.
+        extendedInfo.desktopColourOffset = appearanceSize - colourStart
         return buffer
     }
 

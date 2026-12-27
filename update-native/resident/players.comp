@@ -12,7 +12,7 @@
 // Low two state bits are previous visibility and stationary status.
 // The remaining bits store the last appearance version sent to this viewer.
 shared uint events[2048];
-shared uint dirty;
+shared uint dirty, quietChanges;
 #ifdef ISPC_FULL32
 shared uint activeWords[64], quietWords[64];
 #endif
@@ -43,8 +43,8 @@ void main() {
 #endif
     uint v=viewer*24;
     if(d[v+23]==0) return;
-    if(lane==0) dirty=0;
-    uint diff=0;
+    if(lane==0) { dirty=0; quietChanges=0; }
+    uint diff=0, quietDiff=0;
     beginRow();
     int vx=d[v], vz=d[v+1], level=d[v+2];
     if((d[v+9]&4)!=0) {
@@ -62,29 +62,35 @@ void main() {
 #ifdef SKIP_EMPTY
         if(id!=0) seen|=1u<<pass;
 #endif
-        int visibility=d[a+9];
+        uint target=uint(d[visibilityBase+id]);
+        uint widths=uint(d[visibilityBase+2048+id]);
+        uint current=uint(d[visibilityBase+4096+id]);
+        uint localWidth=widths&255, coarseWidth=(widths>>8)&255;
+        int visibility=int(target>>30);
         bool preferred=(visibility&3)==1 || uint(d[v+23])==id+1;
         int radius=d[v+(preferred ? 8 : 7)];
         bool visible=id==viewer || ((visibility&3)!=0 && radius==2147483647);
         if(!visible && (visibility&3)!=0) {
-            if((visibility&4)!=0) {
+            if((widths&65536)!=0) {
                 visible=(uint(d[instanceBase+id*65+1+viewer/32])&(1u<<(viewer&31)))!=0;
             } else {
-                int x=d[a], z=d[a+1];
-                visible=level==d[a+2] && max(abs(x-vx),abs(z-vz))<=radius &&
+                int x=int(target&16383), z=int((target>>14)&16383);
+                visible=level==int((target>>28)&3) && max(abs(x-vx),abs(z-vz))<=radius &&
                     x>=d[v+3] && z>=d[v+4] && x<=d[v+5] && z<=d[v+6];
             }
         }
         uint version=old>>2;
-        bool stale=uint(d[a+15])>version;
+        bool stale=current>version;
         uint variant=high ? (viewer==id ? 4 : 0) : (stale ? (version==0 ? 3 : 5) : (version==0 ? 1 : 2));
         uint mask=visible ? uint(d[a+17+variant]) : 0;
-        bool emitEvent=high ? (!visible || d[a+10]!=0 || mask!=0) : (visible || d[a+13]!=0);
-        if(visible && (d[a+16]!=0 || (!high && stale))) version=uint(d[a+15]);
+        bool emitEvent=high ? (!visible || localWidth!=0 || mask!=0) : (visible || coarseWidth!=0);
+        if(visible && ((widths&131072)!=0 || (!high && stale))) version=current;
         bool quiet=id!=0 && (!emitEvent || (!high && visible));
         uint next=(version<<2)|uint(visible)|(uint(quiet)<<1);
         if(next!=old) state[pos]=next;
-        diff|=(next^old)&3;
+        uint delta=next^old;
+        if((delta&~2u)!=0 || (visible && (widths&131072)!=0)) diff|=1u<<(id/64);
+        if((delta&2)!=0) quietDiff|=1u<<(id/64);
 #ifdef ISPC_FULL32
         uint visibleBits=subgroupBallot(visible).x;
         uint quietBits=subgroupBallot(quiet).x;
@@ -93,8 +99,8 @@ void main() {
             quietWords[id/32]=quietBits;
         }
 #endif
-        uint width=high ? (visible ? 2+max(2u,uint(d[a+10])) : 5+uint(d[a+13]))
-                        : (visible ? 31 : 1)+uint(d[a+13]);
+        uint width=high ? (visible ? 2+max(2u,localWidth) : 5+coarseWidth)
+                        : (visible ? 31 : 1)+coarseWidth;
         eventAt(id)=pass | (uint(visible)<<2) | ((emitEvent ? width : 0)<<3) | ((mask==0 ? 0 : variant+1)<<10);
     }
 #ifdef SKIP_EMPTY
@@ -103,9 +109,12 @@ void main() {
 #endif
 #ifdef ISPC_FULL32
     diff=subgroupOr(diff);
+    quietDiff=subgroupOr(quietDiff);
+    if(gl_SubgroupInvocationID==0 && quietDiff!=0) atomicOr(quietChanges,quietDiff);
     if(gl_SubgroupInvocationID==0 && diff!=0) atomicOr(dirty,diff);
 #else
     if(diff!=0) atomicOr(dirty,diff);
+    if(quietDiff!=0) atomicOr(quietChanges,quietDiff);
 #endif
     barrier();
     uint start=max(1u,lane*TILE), end=lane*TILE+TILE;
@@ -177,7 +186,9 @@ void main() {
     }
     publish(base,dirty);
     // The JVM can mirror all player lists using two compact bitmaps.
-    if(lane<64 && dirty!=0) {
+    if(lane==0) rows[viewerIndex*4+3]=quietChanges;
+    uint bit=1u<<((lane/2)&31);
+    if(lane<64 && ((dirty|quietChanges)&bit)!=0) {
 #ifdef ISPC_FULL32
         uint quiet=quietWords[lane], high=activeWords[lane];
 #else
@@ -189,7 +200,7 @@ void main() {
         }
         if(lane==0) quiet&=~1u;
 #endif
-        if((dirty&1)!=0) rows[listBase+lane]=high;
-        if((dirty&2)!=0) rows[listBase+64+lane]=quiet;
+        if((dirty&bit)!=0) rows[listBase+lane]=high;
+        if((quietChanges&bit)!=0) rows[listBase+64+lane]=quiet;
     }
 }

@@ -81,7 +81,7 @@ private:
         // 5 changes, 6/7 actor tables, 8/9 viewer history, 10..13 leased
         // output pairs, 14 one-time staging for a JVM history import.
         allocate(5, inputBytes);
-        allocate(6, 2048 * (24 + 448 + 65) * 4);
+        allocate(6, 2048 * (24 + 448 + 65 + 3) * 4);
         allocate(7, (2048 * 12 + 65536 * (76 + 28 + 64) + 8192 * 516) * 4);
         allocate(8, playerBytes);
         allocate(9, npcBytes);
