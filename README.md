@@ -489,44 +489,17 @@ relatively minor given the circumstances here.
 > into the binary, as those require updating a previous section of the blob file.
 
 
-## Player and NPC update backends
+## Player and NPC updates
 
-The default updater uses Kotlin. Set `-Dnet.rsprot.updateBackend=simd` or
-`-Dnet.rsprot.updateBackend=gpu` at JVM startup to use a native backend.
-Keep the same server calls. This fork's Maven publication includes the native
-libraries in `net.rsprot:protocol`, pulled in by the desktop dependency. The JVM
-extracts only the selected platform at startup. No `java.library.path` is needed.
-The [Maven setup and parity checks](benchmark.md#using-the-fork) cover Linux
-and macOS on x64 and ARM64, and Windows on x64. GPU mode requires a compatible
-Vulkan device or Metal through the bundled MoltenVK on macOS. Only the NVIDIA
-fast path requires a 32-lane subgroup. Other devices use portable shaders.
+Kotlin is the default. To use native updating, set `-Dnet.rsprot.updateBackend=simd` or
+`-Dnet.rsprot.updateBackend=gpu` at JVM startup. Keep the existing server calls.
+The fork's Maven `protocol` JAR includes native libraries for Windows x64, Linux x64
+and ARM64, and macOS Intel and Apple Silicon. Native packets can be read-only.
+Release them after sending.
 
-Download the **rsprot-maven** repository from the
-[build workflow](.github/workflows/update-parity.yml) or build it on Linux with
-`bash update-benchmark/install.sh` after installing the [build tools](benchmark.md#building-the-maven-repository).
-Use matching fork modules together and keep the selected backend fixed for the life of the JVM.
-SIMD and GPU packets can be read-only and must be released after sending.
-
-Median milliseconds per tick for 2,000 players and 10,000 NPCs on revision 243 desktop,
-with one calling thread on a Ryzen 9 5900X and RTX 3080 (Linux, build `1bca645e`).
-
-| Scenario | Stock RSProt | Kotlin | AVX2 | Vulkan |
-|---|---:|---:|---:|---:|
-| Full | 119.243 | 10.800 | 6.146 | **2.587** |
-| Mixed | 86.953 | 2.621 | 2.450 | **1.660** |
-| Churn | 112.670 | 38.444 | 9.979 | **3.263** |
-
-Full, Mixed and Churn used joint SIMD and GPU assembly throughout. Specific NPC visibility,
-explicit viewer exclusions and additional desktop masks can stay resident.
-With arbitrary NPC callbacks or world entities, eligible player packets stay
-on the selected backend while Kotlin handles NPC selection and per-world packets.
-
-See the [update benchmark and setup guide](benchmark.md) for p95, four-worker results,
-mask coverage, residency limits and buffer ownership.
-
-## Benchmarks
-
-See the [existing microbenchmarks](BENCHMARKS.md) for individual components.
+See [RSProt benchmarks](BENCHMARKS.md) for update times, p95 and speedups at 2,000 players
+and 10,000 NPCs, [Maven setup](BENCHMARKS.md#using-the-fork), [protocol compatibility](BENCHMARKS.md#protocol-compatibility)
+and [byte parity](BENCHMARKS.md#packaged-jar-parity).
 
 ## Acknowledgements
 YourKit supports open source projects with innovative and intelligent tools

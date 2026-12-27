@@ -4,7 +4,7 @@
 
 ## Workgroups and hardware subgroups
 
-[The dispatcher](../resident.h) checks the device before enabling `ISPC_FULL32`. This variant requires NVIDIA, 32-lane compute subgroups with arithmetic, relative shuffle and ballot, and room for a 256-invocation player workgroup. NPC workgroups use 128 invocations. The [portable scan](Workgroup.glsl) indexes 128 invocations with `gl_LocalInvocationID.x` and synchronizes shared memory across the whole workgroup. It makes no assumption about the device's subgroup width. Force it with `RSPROT_PORTABLE=1` for [parity checks](../../benchmark.md#packaged-jar-parity).
+[The dispatcher](../resident.h) checks the device before enabling `ISPC_FULL32`. This variant requires NVIDIA, 32-lane compute subgroups with arithmetic, relative shuffle and ballot, and room for a 256-invocation player workgroup. NPC workgroups use 128 invocations. The [portable scan](Workgroup.glsl) indexes 128 invocations with `gl_LocalInvocationID.x` and synchronizes shared memory across the whole workgroup. It makes no assumption about the device's subgroup width. Force it with `RSPROT_PORTABLE=1` for [parity checks](../../BENCHMARKS.md#packaged-jar-parity).
 
 A 32-bit change mask covers 32 groups of 64 player slots. Its layout is fixed across CPUs and GPUs.
 
@@ -54,7 +54,7 @@ All offsets in this section are relative to the first word after the two record 
 
 ## Profiling
 
-Set `RSPROT_PROFILE=1` for the separate [profiling run](../../benchmark.md#profiling-the-update). The native path uses the selected compute queue's valid timestamp bits and the physical device timestamp period. The first stamp is at the top of the pipe, with subsequent stamps at the bottom. Player and NPC dispatches are independent, so their intervals can overlap work in flight. The Kotlin host clock includes query readback and diagnostic logging in the submission interval. Leave the variable unset for headline timings.
+Set `RSPROT_PROFILE=1` for the separate [profiling run](../../BENCHMARKS.md#profiling-the-update). The native path uses the selected compute queue's valid timestamp bits and the physical device timestamp period. The first stamp is at the top of the pipe, with subsequent stamps at the bottom. Player and NPC dispatches are independent, so their intervals can overlap work in flight. The Kotlin host clock includes query readback and diagnostic logging in the submission interval. Leave the variable unset for headline timings.
 
 ## Extending mask support
 

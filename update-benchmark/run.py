@@ -1,4 +1,4 @@
-"""Run with Java 21 on PATH. See benchmark.md for classpath preparation."""
+"""Run with Java 21 on PATH. See BENCHMARKS.md for classpath preparation."""
 import argparse
 import math
 import statistics

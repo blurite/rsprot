@@ -1,116 +1,202 @@
-# RSProt Benchmarks
+# RSProt benchmarks
 
-## Notes
-1. All benchmarks are performed with the default configuration.
-2. Direct pooled byte buffer allocator is used in these benchmarks.
-While this is technically slower during benchmarks than just a heap
-byte array, it results in Netty threads not having to do one extra
-full copy from heap to native space.
-3. These benchmarks are done on a Windows PC with some background noise.
-The real production results would very likely show significantly better
-results.
-4. All benchmarks do 10 x 2-seconds warmup, followed by a 3 x 30-seconds
-measurement.
+**Revision 243 desktop · 2,000 players · 10,000 NPCs**
 
-## Hardware
-- **OS:** Windows 11 Pro (10.0.22635 Build 22635, 64-bit)
-- **CPU:** AMD Ryzen 3950x (16c 32t, 3.7GHz base, 4.825GHz PBO)
-- **RAM:** 4x 16GB G.Skill F4-3600C18
-- **VM:** JDK 1.8.0_402, 64-Bit Server VM
+Each measurement covers one complete game tick of player and NPC updates across all viewers. It includes actor changes, world entities, visibility, encoding, retrieving packets and releasing buffers. Gameplay logic, sockets, encryption and hashing are outside the timer.
 
-## Results
+[Workloads](#workloads) · [How updating works](#how-updating-works) · [Maven setup](#using-the-fork) · [Byte parity](#packaged-jar-parity) · [Reproduce](#reproduce-the-results)
 
-### [Player Info](https://github.com/blurite/rsprot/blob/master/protocol/osrs-221/osrs-221-desktop/src/benchmarks/kotlin/net/rsprot/protocol/game/outgoing/info/PlayerInfoBenchmark.kt)
+## Update time
 
-#### Measurements
+Each cell shows **median / p95 in milliseconds**. Speedup divides the stock median by the backend median with the same worker count. All timed SIMD and GPU ticks encoded both player and NPC packets on the selected backend.
 
-> [!NOTE]
-> The error rate is relatively high due to the semi-random volatile nature
-> of the benchmark. On some cycles, if lots of players end up in close
-> proximity of one-another, the pressure will be significantly higher than
-> cycles where they are more evenly spread apart. Furthermore, the start of the
-> benchmark begins with view range 15 for all avatars, this will repeatedly
-> decrease until less than 250 avatars are in high resolution.
+Linux x64 · Ryzen 9 5900X · GeForce RTX 3080 · Corretto 21.0.13.1 · [stock `accd0e79`](https://github.com/JayArrowz/rsprot/commit/accd0e79f8cc1970fc0e886233563d0e665c87a5) · [measured build `1bca645e`](https://github.com/JayArrowz/rsprot/commit/1bca645ecd7d2ffa7fe89dcc31ab5fa076303db0)
 
-Single-threaded measurements:
-```
-Benchmark                      Mode  Cnt    Score   Error  Units
-PlayerInfoBenchmark.benchmark  avgt    3  170.230 ± 7.278  ms/op
-```
+### Single thread
 
-Multithreaded measurements (default):
-```
-Benchmark                      Mode  Cnt   Score   Error  Units
-PlayerInfoBenchmark.benchmark  avgt    3  11.544 ± 0.154  ms/op
-```
+| Workload | Stock RSProt | Kotlin | SIMD (AVX2) | GPU (Vulkan) |
+|---|---:|---:|---:|---:|
+| Full | 119.243 / 122.208 | 10.800 / 11.925 · 11.04× | 6.146 / 6.467 · 19.40× | **2.587 / 3.426** · 46.09× |
+| Mixed | 86.953 / 89.299 | 2.621 / 3.229 · 33.18× | 2.450 / 2.850 · 35.49× | **1.660 / 2.300** · 52.39× |
+| Churn | 112.670 / 116.891 | 38.444 / 40.061 · 2.93× | 9.979 / 10.415 · 11.29× | **3.263 / 3.991** · 34.53× |
 
-> [!TIP]
-> 1 operation is equal to 1 game cycle.
+### Four CPU workers
 
-Multithreaded ratio[^1]: 0.92x
+The GPU uses one calling thread. Its results appear only in the single-thread table.
 
-#### Benchmark Description
-- 2046 players are spawned into the world,
-initialized at random within a 13x13 box. All players will remain in the same
-13x13 box for the duration of the benchmark.
-- Every cycle of the benchmark, all 2046 players will **teleport** to a new
-position within the aforementioned 13x13 box, at random. This means that very
-often, all old high resolution players need to be removed, and new
-low resolution players must be moved to high resolution, due to the view range
-trying to stick to a number that has 250 high resolution players or less.
-- Appearance is initialized for all 2046 players.
-- Caching logic is utilized for appearance, so once another avatar has been
-observed, the appearance extended info block is no longer written when that
-player goes from low resolution to high resolution again.
-- Every game cycle during the benchmark, all 2046 players will use public chat
-to type a 50-character long lorem ipsum text. This will utilize Huffman
-compression during the encoding.
-- At the end of the benchmark, all 2046 primary player info buffers are
-released back into the pool. The pre-computed chat extended info block's
-buffer is additionally released back into the pool for every player.
+| Workload | Stock RSProt | Kotlin | SIMD (AVX2) |
+|---|---:|---:|---:|
+| Full | 49.478 / 52.393 | 10.256 / 13.063 · 4.82× | **5.013 / 6.242** · 9.87× |
+| Mixed | 32.341 / 37.380 | 3.381 / 8.642 · 9.57× | **2.125 / 3.641** · 15.22× |
+| Churn | 46.582 / 52.932 | 14.659 / 17.176 · 3.18× | **6.974 / 8.320** · 6.68× |
 
-### [NPC Info](https://github.com/blurite/rsprot/blob/master/protocol/osrs-221/osrs-221-desktop/src/benchmarks/kotlin/net/rsprot/protocol/game/outgoing/info/NpcInfoBenchmark.kt)
+### Speedup over stock
 
-#### Measurements
+Each block represents about 1×. The stock baseline uses the worker count (N) shown on each row.
 
-Single-threaded measurements:
-```
-Benchmark                   Mode  Cnt   Score   Error  Units
-NpcInfoBenchmark.benchmark  avgt    3  64.195 ± 3.336  ms/op
+```text
+Case    Mode    N  Speedup
+Full    Kotlin  1  11.04×  ███████████
+Full    SIMD    1  19.40×  ███████████████████
+Full    GPU     1  46.09×  ██████████████████████████████████████████████
+Mixed   Kotlin  1  33.18×  █████████████████████████████████
+Mixed   SIMD    1  35.49×  ███████████████████████████████████
+Mixed   GPU     1  52.39×  ████████████████████████████████████████████████████
+Churn   Kotlin  1   2.93×  ███
+Churn   SIMD    1  11.29×  ███████████
+Churn   GPU     1  34.53×  ███████████████████████████████████
+
+Full    Kotlin  4   4.82×  █████
+Full    SIMD    4   9.87×  ██████████
+Mixed   Kotlin  4   9.57×  ██████████
+Mixed   SIMD    4  15.22×  ███████████████
+Churn   Kotlin  4   3.18×  ███
+Churn   SIMD    4   6.68×  ███████
 ```
 
-Multithreaded measurements (default):
+[Timing summary](update-benchmark/timings.csv) · [Raw samples](update-benchmark/samples.csv) · [Packet digests and backend counters](update-benchmark/parity.csv)
+
+## Workloads
+
+| Timed scenario | What happens each tick |
+|---|---|
+| **Full** | Seven groups of 256 players put 255 neighbours around each viewer. The remaining 208 players cover 73 smaller rooms. Each room has 125 NPCs. Every actor moves and speaks. A quarter of players change colour, half change sequence and an eighth receive a hit. |
+| **Mixed** | 125 groups of 16 players and 80 NPCs. Half of each population walks and an eighth speaks. |
+| **Churn** | 80 groups start with 25 players and 125 NPCs. Players switch rooms, planes, coarse regions and hidden state. NPCs walk or teleport across zones. Up to 157 NPCs compete for 149 slots. Actors also change appearance, take hits, speak and animate. |
+
+Five additional cases check correctness. Each runs for eight measured ticks. The counts below show where SIMD and Vulkan performed the update. Kotlin handles the remaining work.
+
+| Case | Behaviour under test | Joint ticks | Player-only ticks |
+|---|---|---:|---:|
+| Transition | Appearance, tint, hiding, reappearance and replacing an NPC at the same index | 7 | 0 |
+| Dynamic | Login, logout, reconnect, instances, custom callbacks, high IDs, equipment and extended masks | 0 | 6 |
+| Visibility | Per-viewer exclusions, specific visibility, chat, spot animations, headbars and NPC customisation | 8 | 0 |
+| Resize | Groups of 400, adaptive view range, priority overrides and room changes | 8 | 0 |
+| Packed | Seven groups of 256 and one of 208, with movement and mask changes | 8 | 0 |
+
+## How updating works
+
+Kotlin owns the protocol state and the revision-specific codecs. In resident mode the selected backend keeps actor data and ordered visibility lists between ticks. Kotlin sends changed records and imports the complete history when necessary.
+
+| Stage | Optimisation |
+|---|---|
+| Candidate selection | [Player bitsets](protocol/src/main/kotlin/net/rsprot/protocol/update/PlayerCandidates.kt) group indices into 32-tile cells. [NPC membership](protocol/src/main/kotlin/net/rsprot/protocol/update/NpcMembership.kt) uses generation counters to distinguish retained and reused indices. The selector preserves priority and insertion order. |
+| Masks and packets | Writers cache reusable mask bytes per actor. [Stable groups](protocol/osrs-243/osrs-243-model/src/main/kotlin/net/rsprot/protocol/game/outgoing/info/StablePackets.kt) can share complete packets when visibility, order and observer state agree. Personal changes get distinct rows. |
+| CPU and SIMD | [Field writers](protocol/src/main/kotlin/net/rsprot/protocol/update/UpdateBatch.kt) accumulate bits before writing words. [SIMD](update-native/simd_scene.h) compares several coordinates at once and aligns fields before merging shared words in order. [Workers](protocol/src/main/kotlin/net/rsprot/protocol/update/UpdateJobs.kt) split observer rows into batches. |
+| GPU | [One Vulkan submission](update-native/resident.h) applies changes, updates zones, selects actors and assembles both packet streams. The JVM waits on one fence, validates the frames and publishes Netty views. Change masks identify which observer lists need copying back. |
+
+The backend selector and shared bit writers cover revisions 221–243. Joint batching starts at 235, the player candidate index at 237 and NPC generation tracking at 239. Resident selection, shared complete packets and mapped output target revision 243 desktop. See the [resident layout and mask guide](update-native/resident/README.md).
+
+### Protocol compatibility
+
+- `residentDesktop` declares that a writer or NPC resolution encoder implements the revision 243 desktop layout. Custom codecs default to regular encoding. `desktopColourOffset` locates the five colour bytes in a cached appearance so colour-only edits can update them in place. Other appearance changes invalidate the offset. Both properties stay inside RSProt. Neither adds a wire field or requires OpenRune.
+- The native encoder accepts desktop mask variants from the existing writers. Personal tints, source-specific colours, capture side effects, oversized masks and unsupported custom codecs can require regular encoding. New masks can use the Kotlin writer immediately.
+- Specific visibility and [per-viewer NPC exclusions](protocol/osrs-243/osrs-243-model/src/main/kotlin/net/rsprot/protocol/game/outgoing/info/npcinfo/NpcVisibilityFilter.kt) can stay resident. Clear exclusions before reusing indices. For arbitrary filter callbacks or active world entities, Kotlin handles NPC selection and per-world packets. Eligible players stay on the selected backend.
+- Joint residency requires at least 64 desktop viewers in the root world, standard NPC priorities and capacity, a three-zone search radius and at most one private player priority override per viewer. Each row can hold 508 players, 149 NPCs, 1,024 scanned candidates and 29,000 packet bytes. An oversized frame is rejected before publication. Login, reconnect or index reuse can interrupt residency. The next eligible tick imports authoritative history.
+- Both native backends can return read-only Netty views. Retain and release them normally. Holding both output frames forces regular encoding until one is free. Never keep raw pointers after release.
+
+<details>
+<summary>Memory and encoding limits</summary>
+
+Vulkan requests 111.6 MiB of device-local and 422.3 MiB of host-visible buffers. Actual placement depends on the driver. SIMD reserves about 80.6 MiB for actors and history, plus zone storage and a 64 KiB reverse map per worker. Each of its two output pairs reserves 158.6 MiB of virtual address space. Each resident protocol uses a 16 MiB input buffer and a 17.17 MiB history import buffer.
+
+The device index holds 8,192 zone keys and 256 occupants per zone. Cached appearances allow 144 encoded bytes. Writer variants allow 255 bytes per player mask and 112 per NPC mask.
+
+</details>
+
+## Using the fork
+
+Choose the backend at JVM startup. Keep the existing `infoProtocols.update()` calls. Install matching RSProt modules together and recompile custom NPC resolution encoders against the updated interface. `UpdateBackend.implementation` reports the selected kernel or GPU. Missing native support or an unsupported device fails initialization.
+
+| JVM option | Runtime |
+|---|---|
+| `-Dnet.rsprot.updateBackend=cpu` | Default Kotlin path with no native dependency |
+| `-Dnet.rsprot.updateBackend=simd` | Native CPU dispatch with the existing RSProt worker configuration |
+| `-Dnet.rsprot.updateBackend=gpu` | One calling thread and one Vulkan compute queue |
+
+### Platforms and GPU lanes
+
+| JVM platform | CPU SIMD | GPU runtime |
+|---|---|---|
+| Windows x64 | SSE2, AVX2 or AVX-512 | System `vulkan-1.dll` and vendor driver |
+| Linux x64 / ARM64, glibc 2.28+ | SSE2, AVX2 or AVX-512 / NEON | System `libvulkan.so.1` and vendor driver |
+| macOS 12+ Intel / Apple Silicon | SSE2, AVX2 or AVX-512 / NEON | Bundled [MoltenVK](https://github.com/KhronosGroup/MoltenVK/blob/main/Docs/MoltenVK_Runtime_UserGuide.md) over Metal |
+
+The x64 runtime checks CPU features and OS vector register support. The field writer can use AVX-512F and the rectangle comparison can use AVX-512BW. ARM64 uses NEON. Kotlin and SIMD never load Vulkan.
+
+**GPU subgroup width varies.** Only the NVIDIA fast path requires 32-lane subgroups, compute arithmetic, relative shuffle and ballot. It uses 256 invocations per player workgroup and 128 for NPCs. Portable shaders use 128 invocations with shared memory and barriers, regardless of subgroup width. Set `RSPROT_PORTABLE=1` to force them. Both paths require Vulkan 1.1 compute, 32 KiB of shared memory per workgroup and enough space for the scene buffers.
+
+### Building the Maven repository
+
+Unpack **rsprot-maven** from the [Actions workflow](.github/workflows/update-parity.yml) or run the commands below on Linux with JDK 21 on PATH and in `JAVA_HOME`, the Gradle JDK 11 toolchain, Python 3.12, `glslangValidator` and `spirv-val`.
+
+```bash
+python3 -m pip install ziglang==0.14.1
+bash update-benchmark/install.sh
 ```
-Benchmark                   Mode  Cnt   Score   Error  Units
-NpcInfoBenchmark.benchmark  avgt    3  10.904 ± 6.120  ms/op
+
+Point the server's Maven repository at the directory containing `net/` (`build/update-repository` for local builds). Resolve all `net.rsprot` modules there. The desktop dependency pulls in `net.rsprot:protocol` with all five native libraries, both MoltenVK builds and license notices. [The loader](protocol/src/main/kotlin/net/rsprot/protocol/update/NativeUpdateLibrary.kt) extracts the matching files under `java.io.tmpdir`. Allow shared library loading there and preserve `META-INF/rsprot/` when shading.
+
+Maven publication bundles the binaries by default. Use `bash gradlew -PbundleUpdateNatives=true :protocol:jar` for the JAR alone. For CPU-only publication set `-PbundleUpdateNatives=false` or `RSPROT_BUNDLE_NATIVES=false` for the install script.
+
+<details>
+<summary>OpenRune launch example and local native development</summary>
+
+```bash
+cd /mnt/SSD2/repos/OpenRune-Server
+fork=/mnt/SSD2/repos/rsprot
+bash gradlew --no-configuration-cache -I "$fork/update-benchmark/local.gradle" \
+  -Drsprot.repo="$fork/build/update-repository" -Dnet.rsprot.updateBackend=gpu run
 ```
 
-> [!TIP]
-> 1 operation is equal to 1 game cycle.
+`python3 update-native/build.py` builds a local JNI library with a C++17 compiler and shader tools. Add `--simd-only` to skip Vulkan. Use `-Dnet.rsprot.nativeDirectory=/absolute/path/to/update-native/build` to override bundled binaries for development.
 
+</details>
 
-#### Benchmark Description
-- 2046 players are spawned into the world,
-initialized at random within a 13x13 box. All players will remain in the same
-13x13 box for the duration of the benchmark.
-- 500 NPCs are spawned into the world, in the same box as players.
-- Every cycle, all 500 NPCs use overhead chat (say) of a length-50 string
-and teleport within that aforementioned box.
-- The "server implementation" of index providing is inefficient and costs
-circa 16% of the total time of the benchmark; servers likely have better
-methods of returning indices.
-- The protocol only supports rendering up to 250 NPCs at a time, so the other
-250 are kind of discarded, but still processed.
-- Worth mentioning that the circumstances here are extremely unrealistic,
-as most of the time you are only rendering 10-20 NPCs at a time, which
-significantly lowers the overall pressure. Furthermore, the extended info block
-for say is a rather expensive one and most NPCs realistically only use
-light-weight ones.
+## Packaged JAR parity
 
-[^1]: Multi-threaded ratio refers to how well the application multi-threads.
-This is calculated by dividing the single-threaded measurements by
-multithreaded measurements, and further dividing that by the number of
-CPU cores. This gives us an effective rate of how well all the CPU threads
-are being utilized (on average), with a number of 1.0 implying a perfect rate
-of "every CPU core is utilized as well in multithreaded environment as it is
-in the single-threaded benchmark".
+The [consumer](update-benchmark/consumer/build.gradle.kts) resolves the desktop dependency from the Maven repository. [Parity checks](update-benchmark/packaged.py) validate the JAR, disallow loose JNI binaries, verify native execution counters and compare SHA-256 digests of every packet and ordered observer list with [stock](update-benchmark/every-tick.csv).
+
+- The [five hosted platforms](https://github.com/JayArrowz/rsprot/actions/runs/52187777812) test 232 captures each for Kotlin, one-worker SIMD and four-worker SIMD. Software Vulkan runs 64 captures per platform with Mesa Lavapipe on Linux and [SwiftShader](https://github.com/google/swiftshader) on Windows and macOS. Mac jobs also load the bundled MoltenVK runtime.
+- On the Linux RTX 3080, default and forced portable shaders each matched all 232 captures. Lavapipe and SwiftShader matched all 64 with subgroup widths of 8 and 4 respectively. To test physical hardware in Actions, dispatch the workflow on a trusted runner labelled `rsprot-gpu` and the target platform. Software runs cannot verify physical driver performance.
+
+```bash
+bash gradlew -p update-benchmark/consumer prepareReplay
+python3 update-benchmark/packaged.py linux-x64             # Mesa Lavapipe
+python3 update-benchmark/packaged.py linux-x64 --hardware  # physical GPU
+```
+
+## Reproduce the results
+
+Run on Linux from a checkout containing the stock commit. Use JDK 21 with the Gradle JDK 11 toolchain, a C++17 compiler, Python 3 and the Vulkan shader tools. Choose CPU IDs available on the host.
+
+```bash
+bash update-native/build.sh
+bash update-benchmark/prepare.sh
+out=build/update-benchmark
+python3 update-benchmark/run.py "$out" --cores 4,1,2,3
+python3 update-benchmark/summarize.py "$out"
+```
+
+The [driver](update-benchmark/UpdateBenchmark.kt) runs a separate JVM per configuration with `-Xbatch -Xms2g -Xmx3g`. Each timed run uses 5 setup ticks, an 8-tick capture, 128 warm-up ticks, 64 measured ticks and another 8-tick capture. The five correctness scenarios use eight warm-up and eight measured ticks. p95 uses nearest rank. These single-fork results depend on machine load and scene layout.
+
+All 56 configurations matched the single-thread stock captures before and after timing. The driver checked packet contents, ordered player and NPC lists, world IDs, removals, radius and empty flags. Aggregate output lengths matched for all 1,624 measured ticks. The separate parity replay hashes every tick.
+
+### Profiling the update
+
+Keep diagnostic runs separate from timing samples. Use `simd` in both commands to profile CPU SIMD.
+
+```bash
+mkdir -p build/profile
+cp build/update-benchmark/{*.cp,*-stock-1.txt} build/profile/
+RSPROT_PROFILE=1 python3 update-benchmark/run.py build/profile \
+  --modes gpu --workers 1 --cases full mixed churn >build/profile/run.log 2>&1
+python3 update-benchmark/profile.py build/profile/run.log build/profile \
+  --backend gpu --output build/profile/ticks.csv
+```
+
+### Component benchmarks
+
+Revision 243 also has separate [player](protocol/osrs-243/osrs-243-desktop/src/benchmarks/kotlin/net/rsprot/protocol/game/outgoing/info/PlayerInfoBenchmark.kt) and [NPC](protocol/osrs-243/osrs-243-desktop/src/benchmarks/kotlin/net/rsprot/protocol/game/outgoing/info/NpcInfoBenchmark.kt) benchmarks. They use their own scenarios and JVM forks. The tables above report the combined update loop.
+
+The native kernels adapt the [IspcSharp RSProt experiment](https://github.com/JayArrowz/IspcSharp/tree/eefdf81fd7d99ec4ec2604fd11e422aef0ae3ce7/benchmarks/Rsprot) under the [MIT license](update-benchmark/LICENSE-IspcSharp).
