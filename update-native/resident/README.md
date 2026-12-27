@@ -2,6 +2,12 @@
 
 [ResidentUpdates.kt](../../protocol/osrs-243/osrs-243-model/src/main/kotlin/net/rsprot/protocol/game/outgoing/info/ResidentUpdates.kt) builds the change log. [resident.h](../resident.h) owns the device buffers and dispatch order. The [CPU SIMD scene](../simd_scene.h) consumes the same records and emits the same frame layout. Both compile [actors.glsl](actors.glsl) for movement, cache control and mask variants. All offsets below count 32-bit words on a little-endian host. The kernels and workgroup scans are adapted from the [IspcSharp experiment](https://github.com/JayArrowz/IspcSharp/tree/eefdf81fd7d99ec4ec2604fd11e422aef0ae3ce7/benchmarks/Rsprot/native/Shaders) under the [MIT license](../../update-benchmark/LICENSE-IspcSharp).
 
+## Workgroups and hardware subgroups
+
+[The dispatcher](../resident.h) checks the device before enabling `ISPC_FULL32`. This variant requires NVIDIA, 32-lane compute subgroups with arithmetic, relative shuffle and ballot, and room for a 256-invocation player workgroup. NPC workgroups use 128 invocations. The [portable scan](Workgroup.glsl) indexes 128 invocations with `gl_LocalInvocationID.x` and synchronizes shared memory across the whole workgroup. It makes no assumption about the device's subgroup width. Force it with `RSPROT_PORTABLE=1` for [parity checks](../../benchmark.md#packaged-jar-parity).
+
+A 32-bit change mask covers 32 groups of 64 player slots. Its layout is fixed across CPUs and GPUs.
+
 ## Change log
 
 Words 0 and 1 give the number of **records** for players and NPCs, respectively. Word 1 equal to `0x80000000` selects a player-only submission with zero NPC records. Imports use a separate owner token for each mode. Only an import includes every live actor. Otherwise a quiet player sends a final change to clear its previous movement or mask, then nothing until the view or actor changes. The clear pass retires NPC transients. A tick with no changes still produces packets.

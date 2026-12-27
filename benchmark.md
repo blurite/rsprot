@@ -6,6 +6,8 @@
 
 ## Measurements
 
+The timings below are from Linux x64 build `1bca645e`, before the cross-platform packaging changes. The [packaged JAR checks](#packaged-jar-parity) measure correctness. No timings from software Vulkan enter these tables.
+
 Each cell gives **median / p95 in milliseconds** and median speedup over stock with the same worker count. The timer covers mutations, world entity updates, players, NPCs, packet retrieval, length reads, consumption and release. Gameplay, sockets, encryption and hashing are outside the timer. GPU timings use a single calling thread with profiling disabled.
 
 ### Single thread
@@ -246,29 +248,63 @@ Choose one JVM property before creating the first protocol. The choice is proces
 | JVM option | Runtime |
 |---|---|
 | `-Dnet.rsprot.updateBackend=cpu` | Default Kotlin path, no native dependency |
-| `-Dnet.rsprot.updateBackend=simd` | Native SIMD. The field writer prefers AVX-512F. The resident selector uses AVX-512BW or AVX2 with POPCNT on x64, or NEON on AArch64. |
-| `-Dnet.rsprot.updateBackend=gpu` | Physical Vulkan compute device. Discrete adapters are preferred. |
+| `-Dnet.rsprot.updateBackend=simd` | Native CPU dispatch, with the existing RSProt worker configuration |
+| `-Dnet.rsprot.updateBackend=gpu` | One Vulkan compute queue. Compatible discrete adapters are preferred. |
 
-`UpdateBackend.implementation` reports the selected implementation. The supplied JNI build targets Linux and requires a JDK, C++17 and a little-endian host. The Vulkan build also requires Vulkan headers, the loader, a physical Vulkan 1.1 compute device with at least 32 KiB of shared memory per workgroup and `glslangValidator`. No .NET runtime or IspcSharp package is required. AVX2 and the RTX 3080 were exercised here. The AVX-512 code compiled on x64 and the isolated NEON rectangle comparison cross-compiled for AArch64. AVX-512 and NEON still need hardware runs.
+### Platforms and GPU lanes
+
+| JVM target | SIMD path | GPU runtime |
+|---|---|---|
+| Windows x64 | SSE2, AVX2 or AVX-512 | System `vulkan-1.dll` and vendor driver |
+| Linux x64 (glibc 2.28+) | SSE2, AVX2 or AVX-512 | System `libvulkan.so.1` and vendor driver |
+| Linux ARM64 (glibc 2.28+) | NEON | System `libvulkan.so.1` and vendor driver |
+| macOS 12+ Intel | SSE2, AVX2 or AVX-512 | Bundled [MoltenVK](https://github.com/KhronosGroup/MoltenVK/blob/main/Docs/MoltenVK_Runtime_UserGuide.md) over Metal |
+| macOS 12+ Apple Silicon | NEON | Bundled MoltenVK over Metal |
+
+`UpdateBackend.implementation` reports the active CPU kernel or Vulkan device. On x64 the runtime checks CPU features and OS support for saving the vector registers. The field writer uses AVX-512F when available. The rectangle comparison uses AVX-512BW, then AVX2, then SSE2. POPCNT is optional. CPU and SIMD modes do not load Vulkan. The table lists the JVM architectures packaged for native modes. Windows ARM64 and musl Linux have no bundled native binary.
+
+**GPU subgroup width varies.** A workgroup contains many shader invocations, and the driver can execute it in several subgroups. [Device selection](update-native/resident.h) enables the fast shader only for NVIDIA with 32-lane subgroups, compute support for arithmetic, relative shuffle and ballot, and capacity for 256 invocations. That shader uses 256 invocations for players and 128 for NPCs. Other compatible GPUs use shared memory and barriers with 128 invocations for each. Set `RSPROT_PORTABLE=1` to exercise that path. Both need Vulkan 1.1 compute, at least 32 KiB of shared memory per workgroup and capacity for the scene buffers. The 32-bit membership masks in the packet headers are independent of hardware width.
+
+### Building the Maven repository
+
+RSProt uses Gradle's Maven publishing tasks. Keep the server's existing `net.rsprot:osrs-243-desktop` dependency. It pulls in `net.rsprot:protocol` transitively. The published protocol JAR contains all five JNI libraries, both MoltenVK builds and notices in `META-INF/rsprot/`. [The loader](protocol/src/main/kotlin/net/rsprot/protocol/update/NativeUpdateLibrary.kt) extracts the matching files to a private directory under `java.io.tmpdir` on first native use. This directory must allow shared libraries to load. A shaded JAR must preserve these resources. No separate JNI install, .NET runtime or IspcSharp dependency is required.
+
+Download and unpack **rsprot-maven** from the [Actions workflow](.github/workflows/update-parity.yml) and point the server's Maven repository at the directory containing `net/`. Use the fork for the entire `net.rsprot` group because these artifacts retain the upstream version. To build that same repository locally, use a Linux host with JDK 21 on PATH and in `JAVA_HOME`, the JDK 11 Gradle toolchain, Python 3.12, `glslangValidator` and `spirv-val`. The [builder](update-native/build.py) verifies downloaded headers and MoltenVK archives by SHA-256 and validates all nine shader variants.
 
 ```bash
-# From this checkout with JAVA_HOME set
-bash update-native/build.sh
-# For a machine without Vulkan, use bash update-native/build.sh --simd-only instead.
+# From this checkout, using a Python environment with pip
+python3 -m pip install ziglang==0.14.1
 bash update-benchmark/install.sh
 ```
 
-The install script publishes revision 243 and its dependencies to `build/update-repository` under this checkout. It preserves the version that OpenRune requests and leaves the normal Maven local cache alone. For an already configured OpenRune checkout, the Gradle init script can select these artifacts without editing the server.
+The script publishes revision 243 and its dependencies into `build/update-repository` without touching the regular local Maven cache. Normal `:protocol:publishToMavenLocal` and remote Maven publication also build the bundle by default. For the JAR alone, run `bash gradlew -PbundleUpdateNatives=true :protocol:jar`. A plain Kotlin build on a clean checkout needs no native tools. For an explicit CPU-only publication use `-PbundleUpdateNatives=false` or `RSPROT_BUNDLE_NATIVES=false bash update-benchmark/install.sh`.
+
+Use the included init script to test OpenRune without changing the server. Replace the example paths as appropriate.
 
 ```bash
 cd /mnt/SSD2/repos/OpenRune-Server
 fork=/mnt/SSD2/repos/rsprot
 bash gradlew --no-configuration-cache -I "$fork/update-benchmark/local.gradle" \
   -Drsprot.repo="$fork/build/update-repository" \
-  -Drsprot.library="$fork/update-native/build" -Dnet.rsprot.updateBackend=gpu run
+  -Dnet.rsprot.updateBackend=gpu run
 ```
 
-For a packaged server, include the fork's matching RSProt artifacts on the classpath and supply `-Djava.library.path=/path/to/update-native/build` for native modes. A native library alone cannot replace the original JARs.
+For native development only, `python3 update-native/build.py` builds for the current host with a C++17 compiler and shader tools. Add `--simd-only` to skip Vulkan. Set `-Dnet.rsprot.nativeDirectory=/absolute/path/to/update-native/build` to select a loose library explicitly. The JVM's `java.library.path` remains a fallback if the JAR has no matching resource.
+
+### Packaged JAR parity
+
+The [workflow](.github/workflows/update-parity.yml) builds one Maven repository on Linux. A standalone [consumer](update-benchmark/consumer/build.gradle.kts) resolves the desktop module from that repository on each of the five targets. The [test driver](update-benchmark/packaged.py) checks the protocol JAR hash and entries, disallows loose JNI libraries and checks resident tick and GPU transfer counters. Each platform compares every captured packet byte and ordered observer list against [stock hashes](update-benchmark/every-tick.csv) for all eight scenarios at 2,000 players and 10,000 NPCs.
+
+- Hosted jobs replay 232 ticks each for Kotlin, single-worker SIMD and four-worker SIMD. Linux runs portable shaders on Mesa Lavapipe. Windows and macOS use checksum-pinned [SwiftShader](https://github.com/google/swiftshader) for Vulkan. These software checks cover one eight-tick cycle per scenario (64 captures). Both Mac jobs also load the packaged MoltenVK library and resolve its Vulkan entry point.
+- For physical GPU verification, manually run **Update JAR and byte parity** with a target such as `macos-arm64`. Register a trusted self-hosted runner with the `rsprot-gpu` and target labels. Both default and forced portable dispatch replay 232 captures. The hosted software checks cannot establish Metal or vendor driver performance.
+- Local results for this change on Linux x64 matched stock for Kotlin, AVX2 with one and four workers, both RTX 3080 shader paths (232 each) and Lavapipe (64). The Windows x64 JDK running under Wine also matched all 232 SIMD captures. Native Windows, Mac, ARM and AVX-512 hardware runs are separate validation.
+
+```bash
+# After building or unpacking the Maven repository
+bash gradlew -p update-benchmark/consumer prepareReplay
+python3 update-benchmark/packaged.py linux-x64             # requires Mesa Lavapipe
+python3 update-benchmark/packaged.py linux-x64 --hardware  # requires a physical GPU
+```
 
 ### Compatibility and ownership changes
 

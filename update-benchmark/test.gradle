@@ -3,7 +3,7 @@ allprojects {
         systemProperty "net.rsprot.updateBackend", System.getProperty("net.rsprot.updateBackend", "cpu")
         def library = System.getProperty("rsprot.library")
         if (library != null) {
-            systemProperty "java.library.path", library
+            systemProperty "net.rsprot.nativeDirectory", library
             if (System.getProperty("net.rsprot.updateBackend", "cpu") != "cpu") {
                 inputs.file(new File(library, System.mapLibraryName("rsprot_updates")))
                 inputs.property("portable", System.getenv("RSPROT_PORTABLE") != null)

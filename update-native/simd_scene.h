@@ -47,6 +47,22 @@ struct Rect {
 // and clipped build bounds fit in signed 16 bits. The lane order matches ctz.
 using Compare = Bits (*)(const int16_t*, const int16_t*, Rect);
 #if defined(__x86_64__)
+Bits rect128(const int16_t* x, const int16_t* z, Rect r) {
+    Bits mask = 0;
+    auto outside = [&](unsigned j) {
+        auto a = _mm_loadu_si128(reinterpret_cast<const __m128i*>(x + j));
+        auto b = _mm_loadu_si128(reinterpret_cast<const __m128i*>(z + j));
+        auto dx = _mm_or_si128(_mm_cmpgt_epi16(_mm_set1_epi16(r.left), a),
+                               _mm_cmpgt_epi16(a, _mm_set1_epi16(r.right)));
+        auto dz = _mm_or_si128(_mm_cmpgt_epi16(_mm_set1_epi16(r.bottom), b),
+                               _mm_cmpgt_epi16(b, _mm_set1_epi16(r.top)));
+        return _mm_or_si128(dx, dz);
+    };
+    for (unsigned i = 0; i < 64; i += 16)
+        mask |= Bits(_mm_movemask_epi8(_mm_packs_epi16(outside(i), outside(i + 8)))) << i;
+    return ~mask;
+}
+
 __attribute__((target("avx2")))
 Bits rect256(const int16_t* x, const int16_t* z, Rect r) {
     Bits mask = 0;
@@ -66,7 +82,7 @@ Bits rect256(const int16_t* x, const int16_t* z, Rect r) {
     return ~mask;
 }
 
-__attribute__((target("avx512f,avx512bw")))
+__attribute__((target("avx512f,avx512bw" RSPROT_EVEX)))
 Bits rect512(const int16_t* x, const int16_t* z, Rect r) {
     Bits mask = 0;
     for (unsigned i = 0; i < 64; i += 32) {
@@ -95,13 +111,12 @@ Bits rectNeon(const int16_t* x, const int16_t* z, Rect r) {
 
 Compare comparator() {
 #if defined(__x86_64__)
-    if (!__builtin_cpu_supports("popcnt")) throw std::runtime_error("Resident SIMD requires POPCNT");
-    if (__builtin_cpu_supports("avx512bw")) return rect512;
-    if (__builtin_cpu_supports("avx2")) return rect256;
+    if (cpu.avx512bw) return rect512;
+    return cpu.avx2 ? rect256 : rect128;
 #elif defined(__aarch64__)
     return rectNeon;
 #endif
-    throw std::runtime_error("Resident SIMD requires AVX2, AVX-512BW or NEON");
+    throw std::runtime_error("Resident SIMD requires x64 or ARM64");
 }
 
 constexpr uint frameSize = 2048 * (528 + 40064);
@@ -330,10 +345,20 @@ struct Scene {
         return {max(v[3], x-radius), max(v[4], z-radius), min(v[5], x+radius), min(v[6], z+radius)};
     }
 
+    void renderPlayers(uint viewer, History& row) const {
+#if defined(__x86_64__)
+        if (cpu.popcnt) return renderWithPopcount(viewer, row);
+#endif
+        encodePlayers(viewer, row);
+    }
+
 #if defined(__x86_64__)
     __attribute__((target("popcnt")))
+    void renderWithPopcount(uint viewer, History& row) const { encodePlayers(viewer, row); }
 #endif
-    void renderPlayers(uint viewer, History& row) const {
+
+    __attribute__((always_inline))
+    void encodePlayers(uint viewer, History& row) const {
         Packet packet(players, viewer - 1);
         const auto* d = player.data();
         auto v = d + viewer * 24;

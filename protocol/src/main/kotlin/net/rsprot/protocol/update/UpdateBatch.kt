@@ -33,7 +33,7 @@ public enum class UpdateBackend {
 
 private object NativeUpdates {
     init {
-        System.loadLibrary("rsprot_updates")
+        NativeUpdateLibrary.load(UpdateBackend.selected == UpdateBackend.GPU)
     }
 
     external fun initialize(gpu: Boolean): String

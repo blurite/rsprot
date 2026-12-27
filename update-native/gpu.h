@@ -1,5 +1,5 @@
 #pragma once
-#include <vulkan/vulkan.h>
+#include "vulkan_loader.h"
 #include <mutex>
 #include <memory>
 #include <algorithm>
@@ -24,7 +24,7 @@ void check(VkResult status) {
 
 // A single ordered queue and persistently mapped staging buffers shared by independent
 // protocol instances. No native pointer is retained to JVM memory or to a Netty packet.
-class Gpu {
+class Gpu : private VulkanLoader {
     VkInstance instance{};
     VkPhysicalDevice physical{};
     VkDevice device{};
@@ -56,7 +56,11 @@ class Gpu {
         for (auto candidate : devices) {
             VkPhysicalDeviceProperties props;
             vkGetPhysicalDeviceProperties(candidate, &props);
-            if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) continue;
+            if (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU &&
+                !std::getenv("RSPROT_TEST_VULKAN") && !std::getenv("RSPROT_ALLOW_SOFTWARE")) continue;
+            if (props.apiVersion < VK_API_VERSION_1_1 || props.limits.maxComputeSharedMemorySize < 32768 ||
+                props.limits.maxComputeWorkGroupInvocations < 128 || props.limits.maxComputeWorkGroupSize[0] < 128)
+                continue;
             uint32_t n;
             vkGetPhysicalDeviceQueueFamilyProperties(candidate, &n, nullptr);
             std::vector<VkQueueFamilyProperties> families(n);
@@ -72,7 +76,7 @@ class Gpu {
                 break;
             }
         }
-        if (!physical) throw std::runtime_error("No physical Vulkan compute device available");
+        if (!physical) throw std::runtime_error("No compatible Vulkan 1.1 compute device with 32 KiB shared memory and 128 threads");
     }
 
     void allocate(int i, uint32_t bytes) {
@@ -116,7 +120,22 @@ public:
         VkApplicationInfo application{VK_STRUCTURE_TYPE_APPLICATION_INFO};
         application.apiVersion = VK_API_VERSION_1_1;
         info.pApplicationInfo = &application;
-        check(vkCreateInstance(&info, nullptr, &instance));
+        const auto enumerate = resolve<PFN_vkEnumerateInstanceExtensionProperties>(
+            nullptr, "vkEnumerateInstanceExtensionProperties");
+        uint32_t count = 0;
+        check(enumerate(nullptr, &count, nullptr));
+        std::vector<VkExtensionProperties> extensions(count);
+        check(enumerate(nullptr, &count, extensions.data()));
+        const char* portability = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME;
+        for (const auto& extension : extensions) {
+            if (std::strcmp(extension.extensionName, portability) != 0) continue;
+            info.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
+            info.enabledExtensionCount = 1;
+            info.ppEnabledExtensionNames = &portability;
+        }
+        auto create = resolve<PFN_vkCreateInstance>(nullptr, "vkCreateInstance");
+        check(create(&info, nullptr, &instance));
+        bind(instance);
         selectDevice();
         float priority = 1;
         VkDeviceQueueCreateInfo q{VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
@@ -126,6 +145,16 @@ public:
         VkDeviceCreateInfo dev{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
         dev.queueCreateInfoCount = 1;
         dev.pQueueCreateInfos = &q;
+        // MoltenVK exposes this extension on portability devices.
+        check(vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, nullptr));
+        extensions.resize(count);
+        check(vkEnumerateDeviceExtensionProperties(physical, nullptr, &count, extensions.data()));
+        const char* subset = "VK_KHR_portability_subset";
+        for (const auto& extension : extensions) {
+            if (std::strcmp(extension.extensionName, subset) != 0) continue;
+            dev.enabledExtensionCount = 1;
+            dev.ppEnabledExtensionNames = &subset;
+        }
         check(vkCreateDevice(physical, &dev, nullptr, &device));
         vkGetDeviceQueue(device, family, 0, &queue);
         allocate(0, inputBytes);
@@ -306,16 +335,35 @@ public:
             }
             vkDestroyDevice(device, nullptr);
         }
-        if (instance) vkDestroyInstance(instance, nullptr);
+        if (instance && vkDestroyInstance) vkDestroyInstance(instance, nullptr);
     }
 };
+
+#ifdef _WIN32
+// Destroying a Vulkan device joins driver threads. Windows has already
+// stopped those threads when it runs DLL destructors at process exit.
+// Clean up on class-loader unload, outside the Windows loader lock.
+Gpu* windowsDevice = nullptr;
+#endif
 
 Gpu& device() {
     static auto value = [] {
         auto gpu = std::make_unique<Gpu>();
         gpu->initialize();
+#ifdef _WIN32
+        windowsDevice = gpu.release();
+        return windowsDevice;
+#else
         return gpu;
+#endif
     }();
     return *value;
 }
 } // namespace
+
+#ifdef _WIN32
+extern "C" JNIEXPORT void JNICALL JNI_OnUnload(JavaVM*, void*) {
+    delete windowsDevice;
+    windowsDevice = nullptr;
+}
+#endif

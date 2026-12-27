@@ -1,4 +1,5 @@
 #include <jni.h>
+#include "cpu_features.h"
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
@@ -32,6 +33,16 @@ using Kernel = int (*)(const Field*, int, uint32_t*, uint32_t);
 Kernel kernel = nullptr;
 
 #if defined(__x86_64__)
+// Baseline for x64 VMs that mask AVX. Each SSE2 shift uses its own count.
+int sse2(const Field* fields, int count, uint32_t* words, uint32_t bytes) {
+    for (int i = 0; i < count; ++i) {
+        auto value = _mm_cvtsi64_si128(fields[i].value);
+        auto shift = _mm_cvtsi32_si128(-fields[i].end & 31);
+        merge(words, bytes, fields[i].end, _mm_cvtsi128_si64(_mm_sll_epi64(value, shift)));
+    }
+    return count;
+}
+
 __attribute__((target("avx2")))
 int avx2(const Field* fields, int count, uint32_t* words, uint32_t bytes) {
     int i = 0;
@@ -47,7 +58,7 @@ int avx2(const Field* fields, int count, uint32_t* words, uint32_t bytes) {
     return i;
 }
 
-__attribute__((target("avx512f")))
+__attribute__((target("avx512f" RSPROT_EVEX)))
 int avx512(const Field* fields, int count, uint32_t* words, uint32_t bytes) {
     int i = 0;
     for (; i + 8 <= count; i += 8) {
@@ -103,18 +114,21 @@ Java_net_rsprot_protocol_update_NativeUpdates_initialize(JNIEnv* env, jobject, j
 #endif
         } else {
 #if defined(__x86_64__)
-            if (__builtin_cpu_supports("avx512f")) {
+            if (cpu.avx512f) {
                 kernel = avx512;
                 name = "AVX-512F";
-            } else if (__builtin_cpu_supports("avx2")) {
+            } else if (cpu.avx2) {
                 kernel = avx2;
                 name = "AVX2";
+            } else {
+                kernel = sse2;
+                name = "SSE2";
             }
 #elif defined(__aarch64__)
             kernel = neon;
             name = "NEON";
 #endif
-            if (!name) throw std::runtime_error("SIMD requires AVX2, AVX-512F or NEON");
+            if (!name) throw std::runtime_error("SIMD requires x64 or ARM64");
         }
         return env->NewStringUTF(name);
     } catch (const std::exception& e) {

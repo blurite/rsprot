@@ -13,6 +13,6 @@ settingsEvaluated { settings ->
 allprojects {
     tasks.withType(JavaExec).configureEach {
         systemProperty("net.rsprot.updateBackend", backend)
-        if (library != null) systemProperty("java.library.path", library)
+        if (library != null) systemProperty("net.rsprot.nativeDirectory", library)
     }
 }

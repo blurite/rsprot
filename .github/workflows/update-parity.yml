@@ -1,0 +1,137 @@
+name: Update JAR and byte parity
+
+on:
+  push:
+    branches: [master, main, feature/accelerated-updates]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      hardware:
+        description: Optional dedicated runner with a physical GPU
+        required: true
+        default: none
+        type: choice
+        options: [none, linux-x64, linux-arm64, windows-x64, macos-x64, macos-arm64]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install cross-compiler and shader tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools spirv-tools
+          python3 -m pip install ziglang==0.14.1
+      - name: Build and publish all targets into the local Maven repository
+        env:
+          RSPROT_BUNDLE_NATIVES: 'true'
+        run: bash update-benchmark/install.sh
+      - name: Test loader and protocol code
+        run: >
+          bash gradlew :protocol:test --tests '*Update*Test'
+          :protocol:osrs-243:osrs-243-desktop:test --tests '*info.*'
+      - name: Verify and record the protocol JAR
+        run: |
+          cd build/update-repository
+          sha256sum net/rsprot/protocol/*/protocol-*[0-9].jar | tee protocol.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rsprot-maven
+          path: build/update-repository/
+          if-no-files-found: error
+
+  parity:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: windows-2022, target: windows-x64 }
+          - { os: macos-15, target: macos-arm64 }
+          - { os: macos-15-intel, target: macos-x64 }
+    name: ${{ matrix.target }} / CPU, SIMD and software Vulkan
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsprot-maven
+          path: build/update-repository
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Mesa Lavapipe
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libvulkan1
+      - name: Resolve only published RSProt dependencies
+        shell: bash
+        run: bash gradlew -p update-benchmark/consumer prepareReplay
+      - name: Compare packets and ordered lists with stock
+        run: python update-benchmark/packaged.py ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parity-${{ matrix.target }}
+          path: update-benchmark/consumer/build/replay/hosted/*.csv
+          if-no-files-found: warn
+
+  physical:
+    if: github.event_name == 'workflow_dispatch' && inputs.hardware != 'none'
+    needs: package
+    name: ${{ inputs.hardware }} / physical GPU
+    runs-on: [self-hosted, rsprot-gpu, "${{ inputs.hardware }}"]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rsprot-maven
+          path: build/update-repository
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Replay with normal dispatch and forced portable shaders
+        shell: bash
+        run: |
+          bash gradlew -p update-benchmark/consumer prepareReplay
+          python update-benchmark/packaged.py "${{ inputs.hardware }}" --hardware
+      - uses: actions/upload-artifact@v4
+        with:
+          name: physical-${{ inputs.hardware }}
+          path: update-benchmark/consumer/build/replay/hardware/*.csv
+          if-no-files-found: error

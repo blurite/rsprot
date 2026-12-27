@@ -32,7 +32,7 @@ def run(case, backend, workers):
         prefix = ["taskset", "-c", ",".join(args.cores.split(",")[:workers])]
     cmd = prefix + [
         "java", "-Xms2g", "-Xmx3g", "-Xbatch", f"-XX:ActiveProcessorCount={workers}",
-        f"-Djava.library.path={args.library.resolve()}",
+        f"-Dnet.rsprot.nativeDirectory={args.library.resolve()}",
         "-Dnet.rsprot.updateBackend=" + ("cpu" if reference else backend),
         "-cp", cp, "UpdateBenchmarkKt", case, str(workers), str(warm), str(samples)
     ]

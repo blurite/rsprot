@@ -493,11 +493,22 @@ relatively minor given the circumstances here.
 
 The default updater uses Kotlin. Set `-Dnet.rsprot.updateBackend=simd` or
 `-Dnet.rsprot.updateBackend=gpu` at JVM startup to use a native backend.
-Keep the same server calls. Native modes require the matching JNI library.
+Keep the same server calls. This fork's Maven publication includes the native
+libraries in `net.rsprot:protocol`, pulled in by the desktop dependency. The JVM
+extracts only the selected platform at startup. No `java.library.path` is needed.
+The [Maven setup and parity checks](benchmark.md#using-the-fork) cover Linux
+and macOS on x64 and ARM64, and Windows on x64. GPU mode requires a compatible
+Vulkan device or Metal through the bundled MoltenVK on macOS. Only the NVIDIA
+fast path requires a 32-lane subgroup. Other devices use portable shaders.
+
+Download the **rsprot-maven** repository from the
+[build workflow](.github/workflows/update-parity.yml) or build it on Linux with
+`bash update-benchmark/install.sh` after installing the [build tools](benchmark.md#building-the-maven-repository).
+Use matching fork modules together and keep the selected backend fixed for the life of the JVM.
 SIMD and GPU packets can be read-only and must be released after sending.
 
 Median milliseconds per tick for 2,000 players and 10,000 NPCs on revision 243 desktop,
-with one calling thread on a Ryzen 9 5900X and RTX 3080.
+with one calling thread on a Ryzen 9 5900X and RTX 3080 (Linux, build `1bca645e`).
 
 | Scenario | Stock RSProt | Kotlin | AVX2 | Vulkan |
 |---|---:|---:|---:|---:|

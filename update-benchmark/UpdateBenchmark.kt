@@ -452,21 +452,6 @@ public fun main(args: Array<String>) {
         repeat(5) { world.tick(-1, null) }
         replay()
         repeat(warm.toInt()) { world.tick(it % 8, null) }
-        // Optional exhaustive replay is deliberately outside the timing path.
-        if (java.lang.Boolean.getBoolean("net.rsprot.verifyEveryTick")) {
-            val digest = MessageDigest.getInstance("SHA-256")
-            DataOutputStream(DigestOutputStream(OutputStream.nullOutputStream(), digest)).use { out ->
-                repeat(samples.toInt()) { tick ->
-                    world.tick(tick % 8, out)
-                    val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                    println("capture,$tick,$hash")
-                }
-            }
-            return
-        }
-        val times = LongArray(samples.toInt())
-        val bytes = LongArray(times.size)
-
         fun counters() {
             for (field in listOf(
                 "residentTicks",
@@ -480,6 +465,24 @@ public fun main(args: Array<String>) {
                 }
             }
         }
+
+        // Optional exhaustive replay is deliberately outside the timing path.
+        if (java.lang.Boolean.getBoolean("net.rsprot.verifyEveryTick")) {
+            counters()
+            val digest = MessageDigest.getInstance("SHA-256")
+            DataOutputStream(DigestOutputStream(OutputStream.nullOutputStream(), digest)).use { out ->
+                repeat(samples.toInt()) { tick ->
+                    world.tick(tick % 8, out)
+                    val hash = digest.digest().joinToString("") { "%02x".format(it) }
+                    println("capture,$tick,$hash")
+                }
+            }
+            counters()
+            return
+        }
+        val times = LongArray(samples.toInt())
+        val bytes = LongArray(times.size)
+
         counters()
         for (i in times.indices) {
             val start = System.nanoTime()
