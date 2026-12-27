@@ -1,0 +1,101 @@
+name: Publish to Maven Central
+run-name: Maven Central ${{ inputs.mode }} · ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact release version committed in build.gradle.kts
+        required: true
+        type: string
+      mode:
+        description: Stage for review in Central Portal or publish automatically after validation
+        required: true
+        type: choice
+        default: stage
+        options: [stage, publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rsprot-maven-central
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check release request
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Select the repository's default branch to release."
+            exit 1
+          fi
+          if [[ ! "$RELEASE_VERSION" =~ ^[0-9][a-zA-Z0-9._+-]*$ || "$RELEASE_VERSION" == *-SNAPSHOT ]]; then
+            echo "::error::Enter a release version, not a snapshot."
+            exit 1
+          fi
+
+  verify:
+    needs: check
+    uses: ./.github/workflows/update-parity.yml
+    with:
+      expected_version: ${{ inputs.version }}
+
+  release:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: maven-central
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            21
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rsprot-maven
+          path: build/update-repository
+      - name: Restore the protocol JAR tested on all five platforms
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          repo=build/update-repository
+          jar="protocol-$RELEASE_VERSION.jar"
+          (cd "$repo" && sha256sum --check --strict protocol.sha256)
+          install -Dm644 "$repo/net/rsprot/protocol/$RELEASE_VERSION/$jar" "protocol/build/libs/$jar"
+      - name: Sign and upload all RSProt modules
+        env:
+          MODE: ${{ inputs.mode }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing MAVEN_CENTRAL_USERNAME}"
+          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing MAVEN_CENTRAL_PASSWORD}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing SIGNING_KEY}"
+          if [[ -n "${SIGNING_KEY_ID:-}" ]]; then
+            export ORG_GRADLE_PROJECT_signingInMemoryKeyId="$SIGNING_KEY_ID"
+          fi
+          case "$MODE" in
+            stage) task=publishAllPublicationsToMavenCentralRepository ;;
+            publish) task=publishAndReleaseToMavenCentral ;;
+            *) exit 1 ;;
+          esac
+
+          # Sign the verified protocol JAR in place. Gradle builds the remaining
+          # modules, sources, documentation and metadata from this same commit.
+          bash gradlew --no-daemon --no-configuration-cache --max-workers=2 \
+            -x :protocol:buildUpdateNatives -x :protocol:jar "$task"
+          echo "Submitted ${MODE} deployment for commit ${GITHUB_SHA} to [Central Portal](https://central.sonatype.com/publishing/deployments)." >> "$GITHUB_STEP_SUMMARY"

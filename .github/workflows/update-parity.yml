@@ -4,6 +4,12 @@ on:
   push:
     branches: [master, main, feature/accelerated-updates]
   pull_request:
+  workflow_call:
+    inputs:
+      expected_version:
+        description: Confirm the version before testing a release
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       hardware:
@@ -48,9 +54,22 @@ jobs:
           bash gradlew :protocol:test --tests '*Update*Test'
           :protocol:osrs-243:osrs-243-desktop:test --tests '*info.*'
       - name: Verify and record the protocol JAR
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+        shell: bash
         run: |
           cd build/update-repository
-          sha256sum net/rsprot/protocol/*/protocol-*[0-9].jar | tee protocol.sha256
+          versions=(net/rsprot/protocol/*/)
+          if [[ ${#versions[@]} != 1 ]]; then
+            echo "::error::Expected a single protocol version."
+            exit 1
+          fi
+          version=$(basename "${versions[0]}")
+          if [[ -n "$EXPECTED_VERSION" && "$version" != "$EXPECTED_VERSION" ]]; then
+            echo "::error::The requested version must match the version in build.gradle.kts."
+            exit 1
+          fi
+          sha256sum "net/rsprot/protocol/$version/protocol-$version.jar" | tee protocol.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: rsprot-maven
@@ -105,7 +124,7 @@ jobs:
           if-no-files-found: warn
 
   physical:
-    if: github.event_name == 'workflow_dispatch' && inputs.hardware != 'none'
+    if: github.event_name == 'workflow_dispatch' && inputs.hardware && inputs.hardware != 'none'
     needs: package
     name: ${{ inputs.hardware }} / physical GPU
     runs-on: [self-hosted, rsprot-gpu, "${{ inputs.hardware }}"]

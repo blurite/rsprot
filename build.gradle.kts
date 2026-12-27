@@ -137,7 +137,13 @@ subprojects {
             // Enable GPG signing for all publications.
             // Signing can be skipped for localhost and GitHub packages,
             // it is only required for Maven Central.
-            if ("publishAllPublicationsToMavenCentralRepository" in gradle.startParameter.taskNames) {
+            val centralTasks =
+                setOf(
+                    "publishAllPublicationsToMavenCentralRepository",
+                    "publishToMavenCentral",
+                    "publishAndReleaseToMavenCentral",
+                )
+            if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') in centralTasks }) {
                 signAllPublications()
             }
         }

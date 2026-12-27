@@ -22,6 +22,8 @@ implementation("net.rsprot:osrs-243-api:1.0.0-ALPHA-20261211")
 An in-depth tutorial on how to implement it will be added into this read-me
 document in the future!
 
+Maintainers can use the [Maven Central release workflow](PUBLISHING.md) to sign and publish all modules.
+
 ## Introduction
 RSProt is an all-in-one networking library for private servers,
 primarily targeting the OldSchool RuneScape scene. Contributions for
