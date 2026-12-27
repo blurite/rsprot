@@ -5,6 +5,7 @@ import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityProtocol
 import net.rsprot.protocol.internal.checkCommunicationThread
+import net.rsprot.protocol.update.UpdateBackend
 
 /**
  * A combination class for the three info protocols, making it easier for servers
@@ -50,7 +51,22 @@ public class InfoProtocols(
      */
     public fun update() {
         worldEntityInfoProtocol.update()
-        playerInfoProtocol.update()
-        npcInfoProtocol.update()
+        // A custom NPC filter may inspect the player state just published by this tick.
+        if (UpdateBackend.selected != UpdateBackend.GPU || npcInfoProtocol.hasCustomFilter) {
+            playerInfoProtocol.update()
+            npcInfoProtocol.update()
+            return
+        }
+        // Record all bit streams before encoding the observer-specific extended blocks.
+        val batch = playerInfoProtocol.batch
+        try {
+            playerInfoProtocol.beginUpdate(batch)
+            npcInfoProtocol.beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        playerInfoProtocol.finishUpdate()
+        npcInfoProtocol.finishUpdate()
     }
 }

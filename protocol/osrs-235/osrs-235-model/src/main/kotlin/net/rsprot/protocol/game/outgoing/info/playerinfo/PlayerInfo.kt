@@ -20,6 +20,7 @@ import net.rsprot.protocol.game.outgoing.info.util.ReferencePooledObject
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityInfo
 import net.rsprot.protocol.internal.checkCommunicationThread
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
+import net.rsprot.protocol.update.UpdateBatch
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.math.abs
@@ -579,7 +580,7 @@ public class PlayerInfo internal constructor(
      * Writes to the actual buffers the prepared bitcodes and extended information.
      * This function will be thread-safe relative to other players and can be calculated concurrently for all players.
      */
-    internal fun pBitcodes() {
+    internal fun pBitcodes(batch: UpdateBatch) {
         avatar.resize(highResolutionCount)
         val worldEntityInfo =
             checkNotNull(this.worldEntityInfo) {
@@ -588,7 +589,7 @@ public class PlayerInfo internal constructor(
         val sourceCoord = avatar.currentCoord
         val sourceWorldIndex = protocol.getWorldEntityIndex(localIndex)
         val buffer = allocBuffer()
-        val bitBuf = buffer.toBitBuf()
+        val bitBuf = batch.writer(buffer)
         bitBuf.use { processHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = true) }
         bitBuf.use { processHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = false) }
         bitBuf.use { processLowResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = false) }

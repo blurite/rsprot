@@ -92,7 +92,26 @@ public class NpcAvatar internal constructor(
             renderDistance,
         )
 
+    private fun moveZone(next: CoordGrid) {
+        val previous = details.currentCoord
+        zoneIndexStorage.move(details.index, previous, next)
+        val changes = extendedInfo.changes ?: return
+        if (previous.level != next.level || previous.x shr 3 != next.x shr 3 || previous.z shr 3 != next.z shr 3) {
+            changes.enterZone(details.index)
+        } else {
+            changes.dirty.set(details.index)
+        }
+    }
+
     private val tracker: NpcAvatarTracker = NpcAvatarTracker()
+
+    internal fun publishObservers(
+        word: Int,
+        added: Long,
+        removed: Long,
+    ) {
+        tracker.publish(word, added, removed)
+    }
 
     /**
      * The high resolution movement buffer, used to avoid re-calculating the movement information
@@ -161,6 +180,7 @@ public class NpcAvatar internal constructor(
                 "See the table in documentation. Value: $direction"
         }
         this.details.updateDirection(direction)
+        extendedInfo.changes?.dirty?.set(details.index)
     }
 
     /**
@@ -174,6 +194,7 @@ public class NpcAvatar internal constructor(
             "Id must be a value in range of 0..65535. Value: $id"
         }
         this.details.id = id
+        extendedInfo.changes?.dirty?.set(details.index)
     }
 
     /**
@@ -185,6 +206,7 @@ public class NpcAvatar internal constructor(
             "NPC size must be positive."
         }
         this.size = size
+        extendedInfo.changes?.dirty?.set(details.index)
     }
 
     /**
@@ -210,7 +232,7 @@ public class NpcAvatar internal constructor(
     ) {
         checkCommunicationThread()
         val nextCoord = CoordGrid(level, x, z)
-        zoneIndexStorage.move(details.index, details.currentCoord, nextCoord)
+        moveZone(nextCoord)
         details.currentCoord = nextCoord
         details.movementType = details.movementType or (if (jump) NpcAvatarDetails.TELEJUMP else NpcAvatarDetails.TELE)
     }
@@ -280,7 +302,7 @@ public class NpcAvatar internal constructor(
         val opcode = NpcCellOpcodes.singleCellMovementOpcode(deltaX, deltaZ)
         val (level, x, z) = details.currentCoord
         val nextCoord = CoordGrid(level, x + deltaX, z + deltaZ)
-        zoneIndexStorage.move(details.index, details.currentCoord, nextCoord)
+        moveZone(nextCoord)
         details.currentCoord = nextCoord
         when (++details.stepCount) {
             1 -> {
@@ -418,6 +440,7 @@ public class NpcAvatar internal constructor(
     public fun setInaccessible(inaccessible: Boolean) {
         checkCommunicationThread()
         details.inaccessible = inaccessible
+        extendedInfo.changes?.dirty?.set(details.index)
     }
 
     /**

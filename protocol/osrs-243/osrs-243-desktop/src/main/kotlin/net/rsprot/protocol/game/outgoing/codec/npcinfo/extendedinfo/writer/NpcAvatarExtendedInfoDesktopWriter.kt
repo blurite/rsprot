@@ -116,6 +116,10 @@ public class NpcAvatarExtendedInfoDesktopWriter :
         return clientFlags
     }
 
+    override val residentDesktop: Boolean = true
+
+    override fun supportsTemplate(flag: Int): Boolean = flag and SHAREABLE.inv() == 0
+
     override fun pExtendedInfo(
         buffer: JagByteBuf,
         localIndex: Int,
@@ -123,6 +127,10 @@ public class NpcAvatarExtendedInfoDesktopWriter :
         flag: Int,
         blocks: NpcAvatarExtendedInfoBlocks,
     ) {
+        // Only explicitly reviewed precomputed blocks are shareable. New blocks,
+        // hits, head bars and observer-specific tints use the ordinary writer.
+        val reusable = flag and SHAREABLE.inv() == 0
+        if (reusable && reuseMask(blocks, buffer, flag)) return
         var clientFlag = convertFlags(flag)
         if (clientFlag and 0xFF.inv() != 0) clientFlag = clientFlag or EXTENDED_SHORT
         if (clientFlag and 0xFFFF.inv() != 0) clientFlag = clientFlag or EXTENDED_MEDIUM
@@ -160,6 +168,9 @@ public class NpcAvatarExtendedInfoDesktopWriter :
         outFlag = outFlag or pCached(buffer, clientFlag, NAME_CHANGE, blocks.nameChange)
         outFlag = outFlag or pCached(buffer, clientFlag, TINTING, blocks.tinting)
 
+        if (reusable && outFlag == clientFlag) {
+            rememberMask(blocks, buffer, flag, flagIndex)
+        }
         if (outFlag != clientFlag) {
             val finalPos = buffer.writerIndex()
             buffer.writerIndex(flagIndex)
@@ -222,6 +233,15 @@ public class NpcAvatarExtendedInfoDesktopWriter :
 
     @Suppress("unused")
     private companion object {
+        private const val SHAREABLE =
+            NpcAvatarExtendedInfo.SAY or
+                NpcAvatarExtendedInfo.SEQUENCE or
+                NpcAvatarExtendedInfo.SPOTANIM or
+                NpcAvatarExtendedInfo.FACE or
+                NpcAvatarExtendedInfo.EXACT_MOVE or
+                NpcAvatarExtendedInfo.FREEZE or
+                NpcAvatarExtendedInfo.TRANSPARENCY
+
         private val logger = InlineLogger()
         private const val EXTENDED_SHORT: Int = 0x4
         private const val EXTENDED_MEDIUM: Int = 0x2000

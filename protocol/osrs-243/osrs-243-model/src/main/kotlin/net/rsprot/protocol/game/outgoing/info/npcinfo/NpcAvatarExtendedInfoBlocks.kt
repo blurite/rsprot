@@ -1,6 +1,7 @@
 package net.rsprot.protocol.game.outgoing.info.npcinfo
 
 import net.rsprot.protocol.common.client.OldSchoolClientType
+import net.rsprot.protocol.game.outgoing.info.EncodedMask
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.ExtendedInfo
 import net.rsprot.protocol.internal.game.outgoing.info.encoder.ExtendedInfoEncoder
@@ -39,6 +40,9 @@ private typealias NpcExtendedInfoWriters = List<NpcAvatarExtendedInfoWriter>
 public class NpcAvatarExtendedInfoBlocks(
     writers: NpcExtendedInfoWriters,
 ) {
+    @Volatile
+    internal var encodedMask: EncodedMask? = null
+
     public val spotAnims: SpotAnimList = SpotAnimList(encoders(writers, NEnc::spotAnim))
     public val say: Say = Say(encoders(writers, NEnc::say))
     public val visibleOps: VisibleOps = VisibleOps(encoders(writers, NEnc::visibleOps))

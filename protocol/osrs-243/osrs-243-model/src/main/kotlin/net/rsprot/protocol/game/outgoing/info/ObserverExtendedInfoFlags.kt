@@ -18,11 +18,15 @@ internal class ObserverExtendedInfoFlags(
      * The observer-dependent flags. This array will not include "static" flags.
      */
     private val flags: ShortArray = ShortArray(capacity)
+    internal var dirty: Boolean = false
+        private set
 
     /**
      * Resets the observer-dependent flags by filling the array with zeros.
      */
     fun reset() {
+        if (!dirty) return
+        dirty = false
         flags.fill(0)
     }
 
@@ -35,6 +39,7 @@ internal class ObserverExtendedInfoFlags(
         index: Int,
         flag: Int,
     ) {
+        if (flag != 0) dirty = true
         flags[index] = (flags[index].toInt() or flag).toShort()
     }
 

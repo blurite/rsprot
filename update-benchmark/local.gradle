@@ -1,0 +1,18 @@
+// Use the locally built fork only for net.rsprot. Leave server sources and its repositories intact.
+def localRepo = new File(System.getProperty("rsprot.repo"))
+def backend = System.getProperty("net.rsprot.updateBackend", "cpu")
+def library = System.getProperty("rsprot.library")
+settingsEvaluated { settings ->
+    settings.dependencyResolutionManagement.repositories.exclusiveContent {
+        forRepository {
+            settings.dependencyResolutionManagement.repositories.maven { url = localRepo.toURI() }
+        }
+        filter { includeGroup("net.rsprot") }
+    }
+}
+allprojects {
+    tasks.withType(JavaExec).configureEach {
+        systemProperty("net.rsprot.updateBackend", backend)
+        if (library != null) systemProperty("java.library.path", library)
+    }
+}

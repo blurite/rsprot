@@ -9,6 +9,36 @@ import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.NpcAvatarDetails
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import net.rsprot.protocol.update.UpdateBackend
+import java.util.BitSet
+
+/** Setters on the communication thread coalesce repeated changes to one record per index. */
+internal class NpcChanges {
+    val dirty = BitSet(NpcAvatarRepository.AVATAR_CAPACITY)
+    val arrivals = LongArray(NpcAvatarRepository.AVATAR_CAPACITY)
+    var populationChanged = false
+    private var sequence = 0L
+
+    fun allocate(
+        index: Int,
+        info: NpcAvatarExtendedInfo,
+    ) {
+        info.residentIndex = index
+        info.changes = this
+        populationChanged = true
+        enterZone(index)
+    }
+
+    fun enterZone(index: Int) {
+        arrivals[index] = ++sequence
+        dirty.set(index)
+    }
+
+    fun clear() {
+        dirty.clear()
+        populationChanged = false
+    }
+}
 
 /**
  * The NPC avatar repository is a class responsible for keeping track of all the avatars
@@ -39,6 +69,7 @@ internal class NpcAvatarRepository(
      * The array of npc avatars that currently exist in the game.
      */
     private val elements: Array<NpcAvatar?> = arrayOfNulls(AVATAR_CAPACITY)
+    val changes = if (UpdateBackend.selected == UpdateBackend.GPU) NpcChanges() else null
 
     /**
      * A soft-reference pool of avatars that are no longer in use.
@@ -131,6 +162,7 @@ internal class NpcAvatarRepository(
             details.renderDistance = renderDistance
             existing.size = size
             zoneIndexStorage.add(index, details.currentCoord)
+            changes?.allocate(index, existing.extendedInfo)
             elements[index] = existing
             return existing
         }
@@ -160,6 +192,7 @@ internal class NpcAvatarRepository(
                 zoneIndexStorage,
             )
         zoneIndexStorage.add(index, avatar.details.currentCoord)
+        changes?.allocate(index, extendedInfo)
         elements[index] = avatar
         return avatar
     }
@@ -182,6 +215,7 @@ internal class NpcAvatarRepository(
             }
         }
         zoneIndexStorage.remove(index, avatar.details.currentCoord)
+        changes?.populationChanged = true
         this.elements[index] = null
         avatar.extendedInfo.reset()
         pool.push(avatar)

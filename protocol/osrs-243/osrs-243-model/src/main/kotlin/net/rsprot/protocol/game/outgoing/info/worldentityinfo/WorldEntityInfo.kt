@@ -3,6 +3,7 @@ package net.rsprot.protocol.game.outgoing.info.worldentityinfo
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
+import io.netty.buffer.Unpooled
 import net.rsprot.buffer.JagByteBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.common.client.OldSchoolClientType
@@ -75,7 +76,8 @@ public class WorldEntityInfo internal constructor(
     private var renderDistance: Int = DEFAULT_RENDER_DISTANCE
     private var zoneSeekRadius: Int = DEFAULT_ZONE_SEEK_RADIUS
     private var coordInRootWorld: CoordGrid = CoordGrid.INVALID
-    private var rootBuildArea: BuildArea = BuildArea.INVALID
+    internal var rootBuildArea: BuildArea = BuildArea.INVALID
+        private set
     private var highResolutionIndicesCount: Int = 0
     private var highResolutionIndices: ShortArray =
         ShortArray(WorldEntityProtocol.CAPACITY) {
@@ -233,7 +235,7 @@ public class WorldEntityInfo internal constructor(
      */
     private fun allocBuffer(): ByteBuf {
         // Acquire a new buffer with each cycle, in case the previous one isn't fully written out yet
-        val buffer = allocator.buffer(BUF_CAPACITY, BUF_CAPACITY)
+        val buffer = allocator.buffer(if (avatarRepository.activeCount == 0) 1 else BUF_CAPACITY, BUF_CAPACITY)
         this.buffer = buffer
         recycler += buffer
         this.addedWorldEntities.clear()
@@ -266,6 +268,14 @@ public class WorldEntityInfo internal constructor(
      * Performs the full world entity info update for the given player.
      */
     internal fun updateWorldEntities() {
+        // Preserve the removal packet on the tick the last entity disappears.
+        // Use an independent heap byte instead of recycling a pooled allocation.
+        if (avatarRepository.activeCount == 0 && highResolutionIndicesCount == 0) {
+            addedWorldEntities.clear()
+            removedWorldEntities.clear()
+            buffer = Unpooled.wrappedBuffer(byteArrayOf(0))
+            return
+        }
         val buffer = allocBuffer().toJagByteBuf()
         search()
         val fragmented = processHighResolution(buffer)
@@ -353,6 +363,8 @@ public class WorldEntityInfo internal constructor(
      */
     private fun search() {
         this.unsortedTopKArray.reset()
+        // Still process removals when the last world was released this tick.
+        if (avatarRepository.activeCount == 0) return
         val currentWorldEntityIndex = getWorldEntityIndex(this.coordInRootWorld)
         val coordFineInRootWorld = getCoordFineInRootWorld(this.coordInRootWorld)
         val level = coordFineInRootWorld.y

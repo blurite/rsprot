@@ -9,6 +9,7 @@ import net.rsprot.protocol.game.outgoing.info.playerinfo.util.LowResolutionPosit
 import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.internal.checkCommunicationThread
+import net.rsprot.protocol.update.UpdateBatch
 import java.util.concurrent.Callable
 import java.util.concurrent.ForkJoinPool
 import kotlin.Exception
@@ -136,9 +137,24 @@ public class PlayerInfoProtocol(
         lowResolutionPositionRepository.getCurrentLowResolutionPosition(idx)
 
     public fun update() {
+        try {
+            beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        finishUpdate()
+    }
+
+    internal val batch: UpdateBatch = UpdateBatch()
+
+    internal fun beginUpdate(batch: UpdateBatch) {
         checkCommunicationThread()
         prepare()
-        putBitcodes()
+        putBitcodes(batch)
+    }
+
+    internal fun finishUpdate() {
         prepareExtendedInfo()
         putExtendedInfo()
         postUpdate()
@@ -180,9 +196,9 @@ public class PlayerInfoProtocol(
      * Writes the bitcodes for each avatar in the world according to the implementation
      * defined by the [worker].
      */
-    private fun putBitcodes() {
+    private fun putBitcodes(batch: UpdateBatch) {
         execute {
-            pBitcodes()
+            pBitcodes(batch)
         }
     }
 

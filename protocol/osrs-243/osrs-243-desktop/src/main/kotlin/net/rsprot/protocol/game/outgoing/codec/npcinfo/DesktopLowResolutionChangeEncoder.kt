@@ -7,6 +7,7 @@ import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.NpcAvatarDetails
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 
 public class DesktopLowResolutionChangeEncoder : NpcResolutionChangeEncoder {
+    override val residentDesktop: Boolean = true
     override val clientType: OldSchoolClientType = OldSchoolClientType.DESKTOP
 
     override fun encode(

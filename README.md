@@ -66,9 +66,8 @@ Once you've prepared all the info packets through the above step, it is time to
 actually build all the packets. In order to do so, simply call
 `networkservice.infoProtocols.update()`. This will run an expensive task
 of building world entity infos, player infos and npc infos for each player.
-This step should not ever throw any errors. Errors during processing will be
-propagated to the player from the player's perspective, as it tries to request
-each packet.
+Per-player processing errors are reported when requesting the corresponding
+packet. Worker or native backend failures can propagate from the update itself.
 
 Once the protocols are ready, it is time to actually write it out to the player's
 session.
@@ -490,9 +489,33 @@ relatively minor given the circumstances here.
 > into the binary, as those require updating a previous section of the blob file.
 
 
+## Player and NPC update backends
+
+The default updater uses Kotlin. Set `-Dnet.rsprot.updateBackend=simd` or
+`-Dnet.rsprot.updateBackend=gpu` at JVM startup to use a native backend.
+Keep the same server calls. Native modes require the matching JNI library.
+GPU packets can be read-only and must be released after sending.
+
+Median milliseconds per tick for 2,000 players and 10,000 NPCs on revision 243 desktop,
+with one calling thread on a Ryzen 9 5900X and RTX 3080.
+
+| Scenario | Stock RSProt | Kotlin | AVX2 | Vulkan |
+|---|---:|---:|---:|---:|
+| Full | 116.305 | 11.890 | 11.307 | **2.930** |
+| Mixed | 87.433 | 2.643 | 2.779 | **1.968** |
+| Churn | 112.262 | 40.149 | 50.177 | **4.109** |
+
+Full, Mixed and Churn used joint GPU assembly throughout. Specific NPC visibility,
+explicit viewer exclusions and additional desktop masks can stay resident.
+With arbitrary NPC callbacks or world entities, eligible player packets stay
+on the GPU while Kotlin handles NPC selection and per-world packets.
+
+See the [update benchmark and setup guide](benchmark.md) for p95, four-worker results,
+mask coverage, GPU residency limits and buffer ownership.
+
 ## Benchmarks
-Benchmarks can be found [here](BENCHMARKS.md). Only performance-critical
-aspects of the application will be benchmarked.
+
+See the [existing microbenchmarks](BENCHMARKS.md) for individual components.
 
 ## Acknowledgements
 YourKit supports open source projects with innovative and intelligent tools

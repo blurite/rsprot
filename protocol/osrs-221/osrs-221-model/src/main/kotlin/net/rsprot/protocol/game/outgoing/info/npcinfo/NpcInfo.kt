@@ -5,7 +5,6 @@ package net.rsprot.protocol.game.outgoing.info.npcinfo
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import net.rsprot.buffer.bitbuffer.BitBuf
-import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.ByteBufRecycler
@@ -18,6 +17,7 @@ import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
 import net.rsprot.protocol.message.OutgoingGameMessage
+import net.rsprot.protocol.update.UpdateBatch
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
@@ -291,10 +291,10 @@ public class NpcInfo internal constructor(
      * additionally marks down which NPCs need to furthermore send their extended info
      * updates.
      */
-    internal fun compute() {
+    internal fun compute(batch: UpdateBatch) {
         val viewDistance = this.viewDistance
         val buffer = allocBuffer()
-        buffer.toBitBuf().use { bitBuffer ->
+        batch.writer(buffer).use { bitBuffer ->
             val fragmented = processHighResolution(bitBuffer, viewDistance)
             if (fragmented) {
                 defragmentIndices()

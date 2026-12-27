@@ -6,10 +6,10 @@ import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import net.rsprot.buffer.bitbuffer.BitBuf
-import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.ByteBufRecycler
+import net.rsprot.protocol.game.outgoing.info.StablePackets
 import net.rsprot.protocol.game.outgoing.info.exceptions.InfoProcessException
 import net.rsprot.protocol.game.outgoing.info.util.PacketResult
 import net.rsprot.protocol.game.outgoing.info.util.ReferencePooledObject
@@ -22,6 +22,9 @@ import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
 import net.rsprot.protocol.message.ConsumableMessage
+import net.rsprot.protocol.update.NpcMembership
+import net.rsprot.protocol.update.UpdateBatch
+import java.nio.ByteBuffer
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.math.max
@@ -57,6 +60,115 @@ public class NpcInfo internal constructor(
     private val filter: NpcAvatarFilter?,
     private var worldEntityInfo: WorldEntityInfo?,
 ) : ReferencePooledObject<WorldEntityInfo> {
+    private var reconnected = false
+
+    internal fun residentView(coord: CoordGrid): Int {
+        val root = details[ROOT_WORLD] ?: return -1
+        val world = worldEntityInfo ?: return -1
+        if (oldSchoolClientType != OldSchoolClientType.DESKTOP || activeWorlds.size != 1 ||
+            !lowResolutionToHighResolutionEncoders[oldSchoolClientType].residentDesktop ||
+            root.normalPrioritySoftCap + root.lowPriorityCap != MAX_HIGH_RESOLUTION_NPCS ||
+            root.observerExtendedInfoFlags.dirty || renderDistance !in 0..31 || zoneSearchRadius != 3 ||
+            coord != localPlayerCurrentCoord || root.largeUpdate || reconnected
+        ) {
+            return -1
+        }
+        return (renderDistance shl 1) or if (world.isVisible(localPlayerLastCoord, coord, 31)) 0 else 1
+    }
+
+    internal fun seedResident(seed: java.nio.IntBuffer) {
+        val root = checkNotNull(details[ROOT_WORLD])
+        val base = 2048 * 2048 + (localPlayerIndex - 1) * 150
+        seed.put(base, root.highResolutionNpcIndexCount)
+        for (i in 0 until root.highResolutionNpcIndexCount) {
+            seed.put(base + 1 + i, root.highResolutionNpcIndices[i].toInt())
+        }
+    }
+
+    internal fun publishResident(
+        output: UpdateBatch.MappedPackets,
+        observers: NpcObserverChanges,
+    ) {
+        publishMapped(output.residentPacket(localPlayerIndex))
+        val root = checkNotNull(details[ROOT_WORLD])
+        val count = output.count(localPlayerIndex)
+        val indices = root.highResolutionNpcIndices
+        if (!output.npcListChanged(localPlayerIndex)) {
+            if (root.lowPriorityCount > 0) updatePriorities(root, count)
+            return
+        }
+        // The GPU already knows the old and new slots. A teleport which
+        // re-adds the same NPC must not change the observer count.
+        for (word in 0..2) {
+            var removed = output.npcChanges(localPlayerIndex, word, false)
+            while (removed != 0L) {
+                val slot = word * 64 + removed.countTrailingZeroBits()
+                val id = indices[slot].toInt()
+                observers.record(id, localPlayerIndex, false)
+                removed = removed and (removed - 1)
+            }
+            var added = output.npcChanges(localPlayerIndex, word, true)
+            while (added != 0L) {
+                val slot = word * 64 + added.countTrailingZeroBits()
+                val id = output.member(localPlayerIndex, slot)
+                observers.record(id, localPlayerIndex, true)
+                added = added and (added - 1)
+            }
+        }
+        output.copyMembers(localPlayerIndex, indices.asShortArray(), count)
+        root.highResolutionNpcIndexCount = count
+        updatePriorities(root, count)
+    }
+
+    private fun updatePriorities(
+        root: NpcInfoWorldDetails,
+        count: Int,
+    ) {
+        root.clearPriorities()
+        root.normalPriorityCount = minOf(count, root.normalPrioritySoftCap)
+        for (i in root.normalPriorityCount until count) root.incrementPriority(i, false)
+    }
+
+    internal fun matchesCell(
+        owners: IntArray,
+        key: Int,
+        count: Int,
+        coord: CoordGrid,
+    ): Boolean {
+        val root = details[ROOT_WORLD] ?: return false
+        if (oldSchoolClientType != OldSchoolClientType.DESKTOP || activeWorlds.size != 1 ||
+            root.highResolutionNpcIndexCount != count || count > root.normalPrioritySoftCap + root.lowPriorityCap ||
+            root.observerExtendedInfoFlags.dirty || renderDistance !in 0..31 || zoneSearchRadius != 3 ||
+            coord != localPlayerCurrentCoord || worldEntityInfo?.isVisible(localPlayerLastCoord, coord, 31) != true
+        ) {
+            return false
+        }
+        for (i in 0 until count) {
+            if (owners[root.highResolutionNpcIndices[i].toInt()] != key) return false
+        }
+        return true
+    }
+
+    internal fun writeList(scene: StablePackets) {
+        val root = checkNotNull(details[ROOT_WORLD])
+        scene.list(
+            root.highResolutionNpcIndices.asShortArray(),
+            root.highResolutionNpcIndexCount,
+            localPlayerIndex,
+            true,
+        )
+    }
+
+    internal fun publishMapped(packet: ByteBuf) {
+        val root = checkNotNull(details[ROOT_WORLD])
+        root.lastCycleHighResolutionNpcIndexCount = root.highResolutionNpcIndexCount
+        root.buffer = packet
+    }
+
+    internal fun publishStable(packet: ByteBuffer) {
+        allocBuffer(ROOT_WORLD, packet.remaining()).writeBytes(packet)
+    }
+
     /**
      * The maximum render distance how far a player will see other NPCs.
      * Unlike with player info, this does not automatically resize to accommodate for nearby NPCs,
@@ -82,9 +194,12 @@ public class NpcInfo internal constructor(
 
     /**
      * An array of world details, containing all the player info properties specific to a single world.
-     * The root world is placed at the end of this array, however id -1 will be treated as the root.
+     * Index zero is the root world.
      */
     internal val details: Array<NpcInfoWorldDetails?> = arrayOfNulls(WORLD_ENTITY_CAPACITY)
+
+    // Keep the original ascending traversal order without scanning 2048 empty slots per phase.
+    internal val activeWorlds: ArrayList<NpcInfoWorldDetails> = ArrayList(1)
 
     /**
      * The last cycle's coordinate of the local player, used to perform faster npc removal.
@@ -127,7 +242,9 @@ public class NpcInfo internal constructor(
         require(existing == null) {
             "World $worldId already allocated."
         }
-        details[worldId] = detailsStorage.poll(worldId)
+        val world = detailsStorage.poll(worldId)
+        details[worldId] = world
+        activeWorlds.add(activeWorlds.binarySearchBy(worldId) { it.worldId }.inv(), world)
     }
 
     /**
@@ -146,6 +263,7 @@ public class NpcInfo internal constructor(
         }
         releaseObservers(existing)
         detailsStorage.push(existing)
+        activeWorlds.remove(existing)
         details[worldId] = null
     }
 
@@ -435,6 +553,7 @@ public class NpcInfo internal constructor(
         val longIndex = index ushr 6
         val bit = 1L shl (index and 0x3F)
         val cur = this.specificVisible[longIndex]
+        if (cur and bit == 0L) repository.changes?.dirty?.set(index)
         this.specificVisible[longIndex] = cur or bit
     }
 
@@ -446,6 +565,7 @@ public class NpcInfo internal constructor(
         val longIndex = index ushr 6
         val bit = 1L shl (index and 0x3F)
         val cur = this.specificVisible[longIndex]
+        if (cur and bit != 0L) repository.changes?.dirty?.set(index)
         this.specificVisible[longIndex] = cur and bit.inv()
     }
 
@@ -503,14 +623,17 @@ public class NpcInfo internal constructor(
     }
 
     /**
-     * Allocates a new buffer from the [allocator] with a capacity of [BUF_CAPACITY].
+     * Allocates a new buffer, using the exact initial size when the packet is already assembled.
      * The old [NpcInfoWorldDetails.buffer] will not be released, as that is the duty of the encoder class.
      */
     @Suppress("DuplicatedCode")
-    private fun allocBuffer(worldId: Int): ByteBuf {
+    private fun allocBuffer(
+        worldId: Int,
+        size: Int = BUF_CAPACITY,
+    ): ByteBuf {
         val details = getDetails(worldId)
         // Acquire a new buffer with each cycle, in case the previous one isn't fully written out yet
-        val buffer = allocator.buffer(BUF_CAPACITY, BUF_CAPACITY)
+        val buffer = allocator.buffer(size, BUF_CAPACITY)
         details.buffer = buffer
         details.lastCycleHighResolutionNpcIndexCount = details.highResolutionNpcIndexCount
         recycler += buffer
@@ -532,17 +655,28 @@ public class NpcInfo internal constructor(
      * additionally marks down which NPCs need to furthermore send their extended info
      * updates.
      */
-    internal fun compute(details: NpcInfoWorldDetails) {
+    internal fun compute(
+        details: NpcInfoWorldDetails,
+        batch: UpdateBatch,
+    ) {
         val renderDistance = this.renderDistance
         val zoneSearchRadius = this.zoneSearchRadius
         val buffer = allocBuffer(details.worldId)
+        val membership = NpcMembership.current()
+        membership.begin()
+        for (i in 0..<details.highResolutionNpcIndexCount) {
+            membership.retain(details.highResolutionNpcIndices[i].toInt())
+        }
         search(details, renderDistance, zoneSearchRadius)
-        buffer.toBitBuf().use { bitBuffer ->
+        membership.select(normalPriorityTopKArray.indices, normalPriorityTopKArray.size, true)
+        membership.select(lowPriorityTopKArray.indices, lowPriorityTopKArray.size, false)
+        batch.writer(buffer).use { bitBuffer ->
             val fragmented = processHighResolution(details, bitBuffer, renderDistance, zoneSearchRadius)
             if (fragmented) {
                 details.defragmentIndices()
             }
-            rebuildPriorities(details)
+            membership.begin()
+            rebuildPriorities(details, membership)
             details.pendingObserverIndex = details.highResolutionNpcIndexCount
             if (details.worldId == ROOT_WORLD) {
                 processRootWorldLowResolution(details, bitBuffer, zoneSearchRadius)
@@ -585,11 +719,9 @@ public class NpcInfo internal constructor(
      * NPC, and only do so against the player's last coordinate.
      */
     internal fun afterUpdate() {
+        reconnected = false
         this.localPlayerLastCoord = this.localPlayerCurrentCoord
-        for (details in this.details) {
-            if (details == null) {
-                continue
-            }
+        for (details in activeWorlds) {
             details.extendedInfoCount = 0
             details.observerExtendedInfoFlags.reset()
 
@@ -748,7 +880,15 @@ public class NpcInfo internal constructor(
         }
         val processedCount = details.highResolutionNpcIndexCount
         buffer.pBits(8, processedCount)
+        var chunk = 0
+        var used = 0
         for (i in 0..<processedCount) {
+            // A run is the widest movement at 11 bits. Never cross a 32-bit field.
+            if (used > 21) {
+                buffer.pBits(used, chunk)
+                used = 0
+                chunk = 0
+            }
             val npcIndex = details.highResolutionNpcIndices[i].toInt()
             val avatar = repository.getOrNull(npcIndex)
             if (removeHighResolutionNpc(
@@ -758,8 +898,8 @@ public class NpcInfo internal constructor(
                     renderDistance,
                 )
             ) {
-                buffer.pBits(1, 1)
-                buffer.pBits(2, 3)
+                chunk = (chunk shl 3) or 7
+                used += 3
                 details.highResolutionNpcIndices[i] = NPC_INDEX_TERMINATOR
                 details.highResolutionNpcIndexCount--
                 avatar?.removeObserver(localPlayerIndex)
@@ -773,8 +913,12 @@ public class NpcInfo internal constructor(
                 checkNotNull(avatar.highResMovementBuffer) {
                     "High resolution movement buffer is null for $avatar"
                 }
-            buffer.pBits(movementBuffer)
+            val width = movementBuffer.readableBits()
+            val bits = movementBuffer.gBitsLong(movementBuffer.readerIndex(), width).toInt()
+            chunk = (chunk shl width) or bits
+            used += width
         }
+        if (used != 0) buffer.pBits(used, chunk)
         return processedCount != details.highResolutionNpcIndexCount
     }
 
@@ -832,7 +976,7 @@ public class NpcInfo internal constructor(
         normalPriorityTopKArray.reset(maxSize)
         lowPriorityTopKArray.reset(details.lowPriorityCap)
         if (details.worldId == ROOT_WORLD) {
-            searchRootWorld(details, renderDistance, zoneSearchRadius)
+            searchRootWorld(renderDistance, zoneSearchRadius)
         } else {
             searchWorld(details)
         }
@@ -866,11 +1010,10 @@ public class NpcInfo internal constructor(
         val maxZones = (LARGE_MAX_OFFSET + 1) shr 3
         val limitX = minOf(endX, startX + maxZones)
         val limitZ = minOf(endZ, startZ + maxZones)
-        searchZones(details, level, startX, startZ, limitX, limitZ, center, false, 0)
+        searchZones(level, startX, startZ, limitX, limitZ, center, false, 0)
     }
 
     private fun searchRootWorld(
-        details: NpcInfoWorldDetails,
         renderDistance: Int,
         zoneSearchRadius: Int,
     ) {
@@ -883,11 +1026,10 @@ public class NpcInfo internal constructor(
         val startZ = ((center.z shr 3) - zoneSearchRadius).coerceAtLeast(0)
         val endX = ((center.x shr 3) + zoneSearchRadius).coerceAtMost(0x7FF) + 1
         val endZ = ((center.z shr 3) + zoneSearchRadius).coerceAtMost(0x7FF) + 1
-        searchZones(details, center.level, startX, startZ, endX, endZ, center, true, renderDistance)
+        searchZones(center.level, startX, startZ, endX, endZ, center, true, renderDistance)
     }
 
     private fun searchZones(
-        details: NpcInfoWorldDetails,
         level: Int,
         startX: Int,
         startZ: Int,
@@ -902,6 +1044,7 @@ public class NpcInfo internal constructor(
                 "World entity info is null"
             }
         val filter = this.filter
+        val membership = NpcMembership.current()
         val maxOffset = if (zoneSearchRadius > SMALL_MAX_ZONE_RADIUS) LARGE_MAX_OFFSET else SMALL_MAX_OFFSET
         for (x in startX..<endX) {
             for (z in startZ..<endZ) {
@@ -938,7 +1081,7 @@ public class NpcInfo internal constructor(
                             val dx = center.x.toLong() - coord.x
                             val dz = center.z.toLong() - coord.z
                             -(((dx * dx + dz * dz) shl 16) + index.toLong())
-                        } else if (isHighResolution(details, index)) {
+                        } else if (membership.contains(index)) {
                             1L
                         } else {
                             0L
@@ -953,10 +1096,14 @@ public class NpcInfo internal constructor(
         }
     }
 
-    private fun rebuildPriorities(details: NpcInfoWorldDetails) {
+    private fun rebuildPriorities(
+        details: NpcInfoWorldDetails,
+        membership: NpcMembership,
+    ) {
         details.clearPriorities()
         for (i in 0..<details.highResolutionNpcIndexCount) {
             val index = details.highResolutionNpcIndices[i].toInt()
+            membership.retain(index)
             val avatar = repository.getOrNull(index) ?: continue
             details.incrementPriority(
                 i,
@@ -1021,12 +1168,14 @@ public class NpcInfo internal constructor(
         largeDistance: Boolean,
         topKArray: UnsortedTopKArray,
     ) {
+        val membership = NpcMembership.current()
         for (k in 0..<topKArray.size) {
             val index = topKArray.indices[k]
-            if (isHighResolution(details, index)) {
+            if (membership.contains(index)) {
                 continue
             }
             val avatar = repository.getOrNull(index) ?: continue
+            membership.retain(index)
             val i = details.highResolutionNpcIndexCount++
             details.incrementPriority(
                 i,
@@ -1053,33 +1202,10 @@ public class NpcInfo internal constructor(
     }
 
     private fun isSelected(avatar: NpcAvatar): Boolean {
-        val topKArray =
-            if (avatar.details.priorityBitcode and AVATAR_NORMAL_PRIORITY_FLAG != 0) {
-                normalPriorityTopKArray
-            } else {
-                lowPriorityTopKArray
-            }
-        return topKArray.contains(avatar.details.index)
-    }
-
-    /**
-     * Checks whether a npc by the index of [index] is already within our high resolution
-     * view.
-     * @param index the index of the npc to check
-     * @return whether the npc at the given index is already in high resolution.
-     */
-    private fun isHighResolution(
-        details: NpcInfoWorldDetails,
-        index: Int,
-    ): Boolean {
-        // NOTE: Perhaps it's more efficient to just allocate 65535 bits and do a bit check?
-        // Would cost ~16.76mb at max world capacity
-        for (i in 0..<details.highResolutionNpcIndexCount) {
-            if (details.highResolutionNpcIndices[i].toInt() == index) {
-                return true
-            }
-        }
-        return false
+        return NpcMembership.current().selected(
+            avatar.details.index,
+            avatar.details.priorityBitcode and AVATAR_NORMAL_PRIORITY_FLAG != 0,
+        )
     }
 
     /**
@@ -1092,9 +1218,11 @@ public class NpcInfo internal constructor(
         checkCommunicationThread()
         if (isDestroyed()) return
         releaseAllWorlds()
+        reconnected = true
         // Restore the root world by polling a new one
         val details = detailsStorage.poll(ROOT_WORLD)
         this.details[ROOT_WORLD] = details
+        activeWorlds.add(details)
     }
 
     override fun onAlloc(
@@ -1112,7 +1240,7 @@ public class NpcInfo internal constructor(
             this.worldEntityInfo = info
         }
         // There is always a root world!
-        details[ROOT_WORLD] = detailsStorage.poll(ROOT_WORLD)
+        details[ROOT_WORLD] = detailsStorage.poll(ROOT_WORLD).also { activeWorlds.add(it) }
     }
 
     override fun onDealloc() {
@@ -1122,6 +1250,7 @@ public class NpcInfo internal constructor(
     }
 
     private fun releaseAllWorlds() {
+        activeWorlds.clear()
         for (index in this.details.indices) {
             val details = this.details[index] ?: continue
             releaseObservers(details)

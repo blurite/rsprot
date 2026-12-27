@@ -11,6 +11,7 @@ import net.rsprot.protocol.internal.checkCommunicationThread
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import net.rsprot.protocol.update.UpdateBatch
 import java.util.concurrent.Callable
 
 /**
@@ -42,7 +43,7 @@ public class NpcInfoProtocol(
     /**
      * The avatar repository keeps track of all the avatars currently in the game.
      */
-    private val avatarRepository = avatarFactory.avatarRepository
+    internal val avatarRepository = avatarFactory.avatarRepository
 
     /**
      * Npc info repository keeps track of the main npc info objects which are allocated
@@ -127,13 +128,39 @@ public class NpcInfoProtocol(
      * allowing multithreaded execution if selected.
      */
     public fun update() {
+        try {
+            beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        finishUpdate()
+    }
+
+    internal val visibilityFilter: NpcVisibilityFilter? get() = filter as? NpcVisibilityFilter
+    internal val hasCustomFilter: Boolean get() = filter != null
+    internal val batch: UpdateBatch = UpdateBatch()
+
+    internal fun beginUpdate(batch: UpdateBatch) {
+        prepareUpdate()
+        putBitcodes(batch)
+    }
+
+    internal fun prepareUpdate() {
         checkCommunicationThread()
         synchronizeModifiedWorlds()
         prepareBitcodes()
-        putBitcodes()
-        prepareExtendedInfo()
-        putExtendedInfo()
-        postUpdate()
+    }
+
+    internal fun finishUpdate(
+        precomputed: Boolean = false,
+        rendered: Boolean = false,
+        resident: Boolean = false,
+    ) {
+        if (!precomputed) prepareExtendedInfo()
+        if (!rendered) putExtendedInfo()
+        postUpdate(resident)
+        avatarRepository.changes?.clear()
         recycler.cycle()
         cycleCount++
     }
@@ -164,7 +191,7 @@ public class NpcInfoProtocol(
      * observer (after calculating all the bitcodes, to ensure any new additions are included).
      * Extended info blocks such as hits will still be computed on-demand though.
      */
-    private fun prepareExtendedInfo() {
+    internal fun prepareExtendedInfo() {
         for (i in 0..<NpcAvatarRepository.AVATAR_CAPACITY) {
             val avatar = avatarRepository.getOrNull(i) ?: continue
             try {
@@ -204,20 +231,19 @@ public class NpcInfoProtocol(
      * Writes the bitcodes of npc info objects over into the buffer.
      * The work is split across according to the [worker] specified.
      */
-    private fun putBitcodes() {
+    internal fun putBitcodes(
+        batch: UpdateBatch,
+        selected: BooleanArray? = null,
+        include: Boolean = false,
+    ) {
         execute {
-            for (details in this.details) {
-                if (details == null) {
-                    continue
-                }
-                compute(details)
+            if (selected != null && selected[localPlayerIndex] != include) return@execute
+            for (details in activeWorlds) {
+                compute(details, batch)
             }
             // A transfer may add an NPC to an earlier world before removing it from a later one.
             // Apply registrations after all removals, before extended info precomputation.
-            for (details in this.details) {
-                if (details == null) {
-                    continue
-                }
+            for (details in activeWorlds) {
                 registerNewObservers(details)
             }
         }
@@ -227,12 +253,10 @@ public class NpcInfoProtocol(
      * Writes the extended info blocks over into the buffer.
      * The work is split across according to the [worker] specified.
      */
-    private fun putExtendedInfo() {
+    internal fun putExtendedInfo(skip: BooleanArray? = null) {
         execute {
-            for (details in this.details) {
-                if (details == null) {
-                    continue
-                }
+            if (skip != null && skip[localPlayerIndex]) return@execute
+            for (details in activeWorlds) {
                 putExtendedInfo(details)
             }
         }
@@ -241,9 +265,18 @@ public class NpcInfoProtocol(
     /**
      * Cleans up any single-cycle temporary information for npc info protocol.
      */
-    private fun postUpdate() {
+    private fun postUpdate(resident: Boolean) {
         execute {
             afterUpdate()
+        }
+        if (resident) {
+            val dirty = checkNotNull(avatarRepository.changes).dirty
+            var index = dirty.nextSetBit(0)
+            while (index >= 0) {
+                avatarRepository.getOrNull(index)?.postUpdate()
+                index = dirty.nextSetBit(index + 1)
+            }
+            return
         }
         for (i in 0..<NpcAvatarRepository.AVATAR_CAPACITY) {
             val avatar = avatarRepository.getOrNull(i) ?: continue

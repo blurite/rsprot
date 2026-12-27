@@ -40,6 +40,9 @@ public class WorldEntityProtocol(
 ) {
     private val recycler: ByteBufRecycler = ByteBufRecycler()
     private val avatarRepository = factory.avatarRepository
+
+    internal val hasActiveWorlds: Boolean
+        get() = avatarRepository.activeCount != 0
     private val worldEntityInfoRepository: WorldEntityInfoRepository =
         WorldEntityInfoRepository { localIndex, clientType, _ ->
             WorldEntityInfo(

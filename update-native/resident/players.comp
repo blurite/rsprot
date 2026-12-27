@@ -1,0 +1,195 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#ifdef ISPC_FULL32
+#extension GL_KHR_shader_subgroup_ballot : require
+#endif
+#define ISPC_SEGMENTED_CARRY
+#define PLAYER
+#include "packet.glsl"
+#include "world.glsl"
+#define TILE (2048u/ISPC_GROUP_SIZE)
+
+// Low two state bits are previous visibility and stationary status.
+// The remaining bits store the last appearance version sent to this viewer.
+shared uint events[2048];
+shared uint dirty;
+#ifdef ISPC_FULL32
+shared uint activeWords[64], quietWords[64];
+#endif
+#ifdef SKIP_EMPTY
+shared uint activePasses;
+#endif
+// Spread strided tile reads across shared memory banks.
+#define eventAt(id) events[(id)^(((id)>>5)&(TILE-1u))]
+
+uint skipWidth(uint run) {
+    return run==0 ? 0 : run==1 ? 3 : run<=32 ? 8 : run<=256 ? 11 : 14;
+}
+void skipRun(inout uint bit, uint run) {
+    if(run==0) return;
+    uint width=skipWidth(run);
+    uint tag=width==3 ? 0 : width==8 ? 1 : width==11 ? 2 : 3;
+    put(bit,width,(tag<<(width-3))|(run-1));
+}
+void low(inout uint bit, uint a) {
+    uint w=uint(d[a+13]);
+    put(bit,1,uint(w!=0));
+    put(bit,w,uint(d[a+14]));
+}
+void main() {
+#ifdef SKIP_EMPTY
+    if(lane==0) activePasses=1;
+    uint seen=0;
+#endif
+    uint v=viewer*24;
+    if(d[v+23]==0) return;
+    if(lane==0) dirty=0;
+    uint diff=0;
+    beginRow();
+    int vx=d[v], vz=d[v+1], level=d[v+2];
+    if((d[v+9]&4)!=0) {
+        int center=d[instanceBase+viewer*65];
+        vx=center&16383; vz=(center>>14)&16383; level=center>>28;
+    }
+    // Adjacent lanes read adjacent history. Reorder in shared storage
+    // so each lane can subsequently process an ordered tile.
+    for(uint id=lane;id<2048;id+=ISPC_GROUP_SIZE) {
+        uint a=id*24;
+        uint pos=viewerIndex*2048+id;
+        uint old=state[pos];
+        bool high=(old&1)!=0, stationary=(old&2)!=0;
+        uint pass=high ? uint(stationary) : 3-uint(stationary);
+#ifdef SKIP_EMPTY
+        if(id!=0) seen|=1u<<pass;
+#endif
+        int visibility=d[a+9];
+        bool preferred=(visibility&3)==1 || uint(d[v+23])==id+1;
+        int radius=d[v+(preferred ? 8 : 7)];
+        bool visible=id==viewer || ((visibility&3)!=0 && radius==2147483647);
+        if(!visible && (visibility&3)!=0) {
+            if((visibility&4)!=0) {
+                visible=(uint(d[instanceBase+id*65+1+viewer/32])&(1u<<(viewer&31)))!=0;
+            } else {
+                int x=d[a], z=d[a+1];
+                visible=level==d[a+2] && max(abs(x-vx),abs(z-vz))<=radius &&
+                    x>=d[v+3] && z>=d[v+4] && x<=d[v+5] && z<=d[v+6];
+            }
+        }
+        uint version=old>>2;
+        bool stale=uint(d[a+15])>version;
+        uint variant=high ? (viewer==id ? 4 : 0) : (stale ? (version==0 ? 3 : 5) : (version==0 ? 1 : 2));
+        uint mask=visible ? uint(d[a+17+variant]) : 0;
+        bool emitEvent=high ? (!visible || d[a+10]!=0 || mask!=0) : (visible || d[a+13]!=0);
+        if(visible && (d[a+16]!=0 || (!high && stale))) version=uint(d[a+15]);
+        bool quiet=id!=0 && (!emitEvent || (!high && visible));
+        uint next=(version<<2)|uint(visible)|(uint(quiet)<<1);
+        if(next!=old) state[pos]=next;
+        diff|=(next^old)&3;
+#ifdef ISPC_FULL32
+        uint visibleBits=subgroupBallot(visible).x;
+        uint quietBits=subgroupBallot(quiet).x;
+        if(gl_SubgroupInvocationID==0) {
+            activeWords[id/32]=visibleBits;
+            quietWords[id/32]=quietBits;
+        }
+#endif
+        uint width=high ? (visible ? 2+max(2u,uint(d[a+10])) : 5+uint(d[a+13]))
+                        : (visible ? 31 : 1)+uint(d[a+13]);
+        eventAt(id)=pass | (uint(visible)<<2) | ((emitEvent ? width : 0)<<3) | ((mask==0 ? 0 : variant+1)<<10);
+    }
+#ifdef SKIP_EMPTY
+    uint present=subgroupOr(seen);
+    if(gl_SubgroupInvocationID==0) atomicOr(activePasses,present);
+#endif
+#ifdef ISPC_FULL32
+    diff=subgroupOr(diff);
+    if(gl_SubgroupInvocationID==0 && diff!=0) atomicOr(dirty,diff);
+#else
+    if(diff!=0) atomicOr(dirty,diff);
+#endif
+    barrier();
+    uint start=max(1u,lane*TILE), end=lane*TILE+TILE;
+    uvec4 base=uvec4(0);
+    for(uint pass=0;pass<4;pass++) {
+#ifdef SKIP_EMPTY
+        if((activePasses&(1u<<pass))==0) continue;
+#endif
+        // Merge adjacent skip runs across tile boundaries. A tile without
+        // events contributes its entire matching population to the next.
+        uint run=0;
+        bool found=false;
+        for(uint id=start;id<end;id++) {
+            uint e=eventAt(id);
+            if((e&3)!=pass) continue;
+            if((e>>3)==0) run++; else { run=0; found=true; }
+        }
+        uint carry=ispcExclusiveCarry(run,found);
+        uvec4 size=uvec4(0);
+        run=carry;
+        for(uint id=start;id<end;id++) {
+            uint e=eventAt(id);
+            if(pass==0) size.w+=(e>>2)&1;
+            if((e&3)!=pass) continue;
+            if((e>>3)==0) { run++; continue; }
+            size.x+=skipWidth(run)+((e>>3)&127);
+            run=0;
+            if((e>>10)!=0) {
+                size.y+=uint(d[id*24+16+(e>>10)])>>24;
+                size.z++;
+            }
+        }
+        if(lane==ISPC_GROUP_SIZE-1) size.x+=skipWidth(run);
+        uvec4 total;
+        uvec4 at=base+prefix(size,total);
+        run=carry;
+        for(uint id=start;id<end;id++) {
+            uint e=eventAt(id), a=id*24;
+            bool visible=(e&4)!=0;
+
+            if((e&3)!=pass) continue;
+            if((e>>3)==0) { run++; continue; }
+            skipRun(at.x,run);
+            run=0;
+            uint mask=(e>>10)==0 ? 0 : uint(d[a+16+(e>>10)]);
+            if(pass<2 && visible) {
+                put(at.x,2,mask==0 ? 2 : 3);
+                uint width=max(2u,uint(d[a+10]));
+                if(width>32) put(at.x,width-32,uint(d[a+12]));
+                put(at.x,min(width,32u),uint(d[a+11]));
+            } else if(pass<2) {
+                put(at.x,4,8);
+                low(at.x,a);
+            } else if(visible) {
+                put(at.x,3,4);
+                low(at.x,a);
+                put(at.x,13,uint(d[a]));
+                put(at.x,13,uint(d[a+1]));
+                put(at.x,1,uint(mask!=0));
+            } else {
+                put(at.x,1,1);
+                put(at.x,uint(d[a+13]),uint(d[a+14]));
+            }
+            addMask(at,mask);
+        }
+        if(lane==ISPC_GROUP_SIZE-1) skipRun(at.x,run);
+        base+=total;
+        base.x=(base.x+7)&~7u;
+    }
+    publish(base,dirty);
+    // The JVM can mirror all player lists using two compact bitmaps.
+    if(lane<64 && dirty!=0) {
+#ifdef ISPC_FULL32
+        uint quiet=quietWords[lane], high=activeWords[lane];
+#else
+        uint quiet=0, high=0;
+        for(uint i=0;i<32;i++) {
+            uint id=lane*32+i, e=eventAt(id);
+            high|=((e>>2)&1)<<i;
+            quiet|=uint((e>>3)==0 || (e&6)==6)<<i;
+        }
+        if(lane==0) quiet&=~1u;
+#endif
+        if((dirty&1)!=0) rows[listBase+lane]=high;
+        if((dirty&2)!=0) rows[listBase+64+lane]=quiet;
+    }
+}

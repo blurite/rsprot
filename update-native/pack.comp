@@ -1,0 +1,125 @@
+#version 450
+
+// One workgroup owns a byte-aligned pass. Each pair stores a masked unsigned
+// field and its exclusive end bit. No protocol-specific mask layout is needed.
+layout(local_size_x = 128) in;
+layout(binding = 0, std430) readonly buffer Input { uint data[]; };
+layout(binding = 1, std430) writeonly buffer Output { uint packed[]; };
+shared uint words[2048];
+
+// Stable local lists have no promotions or removals. Each row owns a full
+// packet. Mask templates are produced by the actual revision writer in Kotlin.
+shared uint maskAt[256];
+shared uint maskSource[256];
+shared uint length;
+shared uint packetSize;
+
+uint swapBytes(uint x) {
+    uint t = ((x & 0xff00ffu) << 8) | ((x >> 8) & 0xff00ffu);
+    return (t << 16) | (t >> 16);
+}
+
+void put(inout uint bit, uint n, uint value) {
+    if (n == 0) return;
+    uint i = bit >> 5, remaining = 32 - (bit & 31);
+    value &= 0xffffffffu >> (32 - n);
+    if (i < 2048) atomicOr(words[i], n <= remaining ? value << (remaining - n) : value >> (n - remaining));
+    if (n > remaining && i + 1 < 2048) atomicOr(words[i + 1], value << (32 + remaining - n));
+    bit += n;
+}
+
+void skipRun(inout uint bit, uint run) {
+    if (run == 0) return;
+    uint tag = run == 1 ? 0 : run <= 32 ? 1 : run <= 256 ? 2 : 3;
+    uint width = tag == 0 ? 0 : tag == 1 ? 5 : tag == 2 ? 8 : 11;
+    put(bit, 3 + width, (tag << width) | (run - 1));
+}
+
+shared uvec4 actors[256];
+shared uint indices[256];
+void stablePacket() {
+    uint id = gl_WorkGroupID.x, row = 4 + id * 4, lane = gl_LocalInvocationID.x;
+    uint first = data[row], count = data[row + 1], self = data[row + 2];
+    bool npc = data[row + 3] != 0;
+    for (uint i = lane; i < 2048; i += 128) words[i] = 0;
+    for (uint i = lane; i < count; i += 128) {
+        uint slot = (data[first + i / 2] >> (16 * (i & 1))) & 65535;
+        uint key = npc ? slot + 2048 : slot & 2047;
+        uint a = 16384 + 4 * key;
+        indices[i] = slot;
+        actors[i] = uvec4(data[a], data[a + 1], data[a + 2 + uint(self == key)], 0);
+    }
+    barrier();
+    // Use one ordered lane for the variable-length control stream. Copying the much larger
+    // extended blocks is distributed over the entire group after byte alignment.
+    if (lane == 0) {
+        uint bit = 0, bytes = 0;
+        if (npc) put(bit, 8, count);
+        for (uint pass = 0; pass < (npc ? 1 : 2); ++pass) {
+            uint quiet = 0;
+            for (uint i = 0; i < count; ++i) {
+                if (!npc && (indices[i] >> 15) != pass) continue;
+                uvec4 a = actors[i];
+                maskAt[i] = bytes;
+                maskSource[i] = a.z;
+                bytes += a.z >> 22;
+                if (a.x == 0) { ++quiet; continue; }
+                skipRun(bit, quiet);
+                quiet = 0;
+                put(bit, a.x, a.y);
+            }
+            skipRun(bit, quiet);
+            if (!npc) bit = (bit + 7) & ~7u;
+        }
+        if (!npc) skipRun(bit, 2047 - count);
+        if (npc && bytes != 0) put(bit, 16, 65535);
+        length = (bit + 7) / 8;
+        packetSize = length + bytes;
+        packed[id] = packetSize;
+    }
+    barrier();
+    for (uint i = lane; i < count; i += 128) {
+        uint desc = maskSource[i], src = desc & 0x3fffff, size = desc >> 22;
+        uint at = (length + maskAt[i]) * 8;
+        for (uint j = 0; j < size; j += 4) {
+            uint n = min(4, size - j) * 8;
+            put(at, n, swapBytes(data[min(src + j / 4, 4194303u)]) >> (32 - n));
+        }
+    }
+    barrier();
+    uint dest = 4096 + id * 2048;
+    for (uint i = lane; i < 2048; i += 128) {
+        if (i * 4 < packetSize) packed[dest + i] = swapBytes(words[i]);
+    }
+}
+
+void main() {
+    if (data[0] == 0xffffffffu) { stablePacket(); return; }
+    uint row = gl_WorkGroupID.x * 4;
+    uint first = data[row];
+    uint count = data[row + 1];
+    uint dest = data[row + 2];
+    uint length = (data[row + 3] + 3) >> 2;
+    uint lane = gl_LocalInvocationID.x;
+    // Repeat for long streams without imposing a smaller maximum than the codec.
+    for (uint start = 0; start < length; start += 2048) {
+        uint size = min(length - start, 2048);
+        for (uint i = lane; i < size; i += 128) words[i] = 0;
+        barrier();
+        for (uint i = lane; i < count; i += 128) {
+            uint value = data[first + 2 * i];
+            uint end = data[first + 2 * i + 1];
+            uint word = ((end - 1) >> 5) - start;
+            uint shift = (-end) & 31;
+            if (word < size) atomicOr(words[word], value << shift);
+            if (shift != 0 && word - 1 < size) atomicOr(words[word - 1], value >> (32 - shift));
+        }
+        barrier();
+        for (uint i = lane; i < size; i += 128) {
+            uint x = words[i];
+            packed[dest + start + i] = (x << 24) | ((x & 0xff00) << 8) |
+                                        ((x >> 8) & 0xff00) | (x >> 24);
+        }
+        barrier();
+    }
+}

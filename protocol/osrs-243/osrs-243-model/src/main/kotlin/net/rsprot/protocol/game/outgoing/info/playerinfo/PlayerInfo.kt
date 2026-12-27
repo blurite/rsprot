@@ -11,6 +11,7 @@ import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.AvatarPriority
 import net.rsprot.protocol.game.outgoing.info.ByteBufRecycler
 import net.rsprot.protocol.game.outgoing.info.ObserverExtendedInfoFlags
+import net.rsprot.protocol.game.outgoing.info.StablePackets
 import net.rsprot.protocol.game.outgoing.info.exceptions.InfoProcessException
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol.Companion.PROTOCOL_CAPACITY
 import net.rsprot.protocol.game.outgoing.info.playerinfo.util.CellOpcodes
@@ -20,6 +21,8 @@ import net.rsprot.protocol.game.outgoing.info.util.ReferencePooledObject
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityInfo
 import net.rsprot.protocol.internal.checkCommunicationThread
 import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
+import net.rsprot.protocol.update.UpdateBatch
+import java.nio.ByteBuffer
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.math.abs
@@ -58,14 +61,186 @@ public class PlayerInfo internal constructor(
     private val globalLowResolutionPositionRepository: GlobalLowResolutionPositionRepository,
     private var worldEntityInfo: WorldEntityInfo?,
 ) : ReferencePooledObject<WorldEntityInfo> {
-    /**
-     * Low resolution indices are tracked together with [lowResolutionCount].
-     * Whenever a player enters the low resolution view, their index
-     * is added into this [lowResolutionIndices] array, and the [lowResolutionCount]
-     * is incremented by one.
-     * At the end of each cycle, the [lowResolutionIndices] are rebuilt to sort the indices.
-     */
-    private val lowResolutionIndices: ShortArray = ShortArray(PROTOCOL_CAPACITY)
+    internal fun residentView(
+        input: java.nio.IntBuffer,
+        at: Int,
+    ): Boolean {
+        val world = worldEntityInfo ?: return false
+        if (oldSchoolClientType != OldSchoolClientType.DESKTOP || observerExtendedInfoFlags.dirty ||
+            highResolutionCount == 0 || lowResolutionCount != PROTOCOL_CAPACITY - 1 - highResolutionCount ||
+            avatar.lastCoord.invalid() || avatar.currentCoord.invalid() ||
+            avatar.allocateCycle == PlayerInfoProtocol.cycleCount
+        ) {
+            return false
+        }
+        var priority = 0
+        for (i in highPriorityPlayers.indices) {
+            val high = highResolutionPlayers[i]
+            // Login and reconnect can invalidate tracking between successful submissions.
+            if (high and highResolutionExtendedInfoTrackedPlayers[i] != high) return false
+            val bits = highPriorityPlayers[i]
+            if (bits == 0L) continue
+            if (priority != 0 || bits.countOneBits() != 1) return false
+            priority = i * 64 + bits.countTrailingZeroBits()
+        }
+        val area = world.rootBuildArea
+        val x = area.zoneX shl 3
+        val z = area.zoneZ shl 3
+        val maxX = x + area.widthInZones * 8 - 3
+        val maxZ = z + area.heightInZones * 8 - 3
+        if (maxX !in 0..32767 || maxZ !in 0..32767) return false
+        val visibility =
+            if (avatar.hidden) {
+                0
+            } else if (avatar.priority == AvatarPriority.NORMAL) {
+                1
+            } else {
+                2
+            }
+        input.put(at + 3, visibility or (priority shl 8))
+        input.put(at + 8, (x + 1) or ((z + 1) shl 16))
+        input.put(at + 9, maxX or (maxZ shl 16))
+        input.put(at + 10, avatar.nextRange(highResolutionCount))
+        input.put(at + 11, avatar.preferredResizeRange)
+        return true
+    }
+
+    internal fun residentOrigin(): CoordGrid =
+        checkNotNull(
+            worldEntityInfo,
+        ).getCoordGridInRootWorld(avatar.currentCoord)
+
+    internal fun seesInstance(
+        target: CoordGrid,
+        worldId: Int,
+    ): Boolean {
+        val world = checkNotNull(worldEntityInfo)
+        return world.isVisible(avatar.currentCoord, resolveWorldEntityIndex(), target, worldId, 0)
+    }
+
+    internal fun seedResident(seed: java.nio.IntBuffer) {
+        val base = (localIndex - 1) * PROTOCOL_CAPACITY
+        val versions = avatar.extendedInfo.otherAppearanceChangeCycles
+        for (index in versions.indices) {
+            val high = (highResolutionPlayers[index ushr 6] ushr index).toInt() and 1
+            val quiet = (stationary[index ushr 6] ushr index).toInt() and 1
+            seed.put(base + index, ((versions[index] + 1) shl 2) or (quiet shl 1) or high)
+        }
+    }
+
+    internal fun publishResident(
+        output: UpdateBatch.MappedPackets,
+        versions: IntArray,
+        changed: LongArray,
+        hasAppearanceChanges: Boolean,
+    ) {
+        avatar.resize(highResolutionCount)
+        avatar.extendedInfo.observedChatStorage.reset()
+        buffer = output.residentPacket(localIndex)
+        // The device publishes only changed bitmaps. Keep these authoritative even
+        // when the server never requests the ordered list between resident ticks.
+        residentPublished = true
+        val changes = output.playerChanges(localIndex)
+        if (changes != 0) indicesDirty = true
+        if (changes and 1 != 0) {
+            highResolutionCount = output.count(localIndex)
+            lowResolutionCount = PROTOCOL_CAPACITY - 1 - highResolutionCount
+        }
+        if (changes and 2 != 0) {
+            for (word in stationary.indices) stationary[word] = output.stationary(localIndex, word)
+        }
+        if (changes and 1 == 0 && !hasAppearanceChanges) return
+        val cycles = avatar.extendedInfo.otherAppearanceChangeCycles
+        for (word in highResolutionPlayers.indices) {
+            val prior = highResolutionPlayers[word]
+            val high = if (changes and 1 == 0) prior else output.playerBits(localIndex, word)
+            if (high != prior) {
+                highResolutionPlayers[word] = high
+                highResolutionExtendedInfoTrackedPlayers[word] = high
+            }
+            var stale = high and (prior.inv() or changed[word])
+            while (stale != 0L) {
+                val id = word * 64 + stale.countTrailingZeroBits()
+                if (versions[id] != -1) cycles[id] = versions[id]
+                stale = stale and (stale - 1)
+            }
+        }
+    }
+
+    internal fun matchesCell(
+        owners: IntArray,
+        key: Int,
+        count: Int,
+        min: CoordGrid,
+        max: CoordGrid,
+    ): Boolean {
+        if (oldSchoolClientType != OldSchoolClientType.DESKTOP || count > 256 || count != highResolutionCount ||
+            lowResolutionCount != PROTOCOL_CAPACITY - 1 - count || !avatar.stableRange(count) ||
+            observerExtendedInfoFlags.dirty || movementWidth > 30
+        ) {
+            return false
+        }
+        val world = worldEntityInfo ?: return false
+        if (!world.isVisible(avatar.currentCoord, ROOT_WORLD, min, ROOT_WORLD, 15) ||
+            !world.isVisible(avatar.currentCoord, ROOT_WORLD, max, ROOT_WORLD, 15)
+        ) {
+            return false
+        }
+        for (w in highResolutionPlayers.indices) {
+            val high = highResolutionPlayers[w]
+            if (high and highResolutionExtendedInfoTrackedPlayers[w] != high) return false
+            val expected = if (w == 0) -2L else -1L
+            if ((high or stationary[w]) != expected) return false
+        }
+        ensureIndices()
+        for (i in 0 until count) {
+            if (owners[highResolutionIndices[i].toInt() and INDEX_MASK] != key) return false
+        }
+        return true
+    }
+
+    internal fun templateWidth(): Int =
+        if (highResMovementBuffer == null && avatar.extendedInfo.flags == 0) 0 else movementWidth + 2
+
+    internal fun templateCode(): Int =
+        ((if (avatar.extendedInfo.flags != 0) 3 else 2) shl movementWidth) or movementCode.toInt()
+
+    internal fun writeList(scene: StablePackets) {
+        scene.list(highResolutionIndices, highResolutionCount, localIndex, false, avatar.extendedInfo.hasHits())
+    }
+
+    internal fun publishStable(
+        scene: StablePackets,
+        packet: ByteBuffer,
+    ) {
+        allocBuffer(packet.remaining()).writeBytes(packet)
+        finishStable(scene)
+    }
+
+    internal fun publishMapped(
+        scene: StablePackets,
+        packet: ByteBuf,
+    ) {
+        buffer = packet
+        finishStable(scene)
+    }
+
+    private fun finishStable(scene: StablePackets) {
+        avatar.resize(highResolutionCount)
+        for (w in nextStationary.indices) {
+            nextStationary[w] = highResolutionPlayers[w].inv() or scene.quiet[w]
+        }
+        nextStationary[0] = nextStationary[0] and -2L
+        for (i in 0 until highResolutionCount) {
+            val id = highResolutionIndices[i].toInt() and INDEX_MASK
+            val version = scene.appearances[id]
+            if (version != -1) avatar.extendedInfo.recordAppearance(id, version)
+        }
+    }
+
+    // Snapshot before either high pass. A removal cannot be re-added in the same tick.
+    private val previousHigh = LongArray(PROTOCOL_CAPACITY ushr 6)
+    private val candidates = LongArray(PROTOCOL_CAPACITY ushr 6)
 
     /**
      * The number of players in low resolution according to the protocol.
@@ -88,6 +263,29 @@ public class PlayerInfo internal constructor(
      * At the end of each cycle, the [highResolutionIndices] are rebuilt to sort the indices.
      */
     private val highResolutionIndices: ShortArray = ShortArray(PROTOCOL_CAPACITY)
+    private var indicesDirty = false
+    private var residentPublished = false
+
+    private fun ensureIndices() {
+        if (!indicesDirty) return
+        rebuildIndices()
+    }
+
+    private fun rebuildIndices() {
+        indicesDirty = false
+        highResolutionCount = 0
+        for (word in highResolutionPlayers.indices) {
+            val quiet = stationary[word]
+            var members = highResolutionPlayers[word]
+            while (members != 0L) {
+                val bit = members.countTrailingZeroBits()
+                val flag = ((quiet ushr bit).toInt() and 1) shl STATIONARY_INDEX_SHIFT
+                highResolutionIndices[highResolutionCount++] = ((word shl 6) or bit or flag).toShort()
+                members = members and (members - 1)
+            }
+        }
+        lowResolutionCount = PROTOCOL_CAPACITY - 1 - highResolutionCount
+    }
 
     /**
      * A bitset of high resolution players for whom we have written extended info.
@@ -130,7 +328,8 @@ public class PlayerInfo internal constructor(
      * with each skip block, as players are far more likely to be in the same state
      * as they were in the last cycle.
      */
-    private val stationary = ByteArray(PROTOCOL_CAPACITY)
+    private val stationary = LongArray(PROTOCOL_CAPACITY ushr 6)
+    private val nextStationary = LongArray(PROTOCOL_CAPACITY ushr 6)
 
     /**
      * The observer info flags are used for us to track extended info blocks which weren't necessarily
@@ -151,6 +350,8 @@ public class PlayerInfo internal constructor(
      * data size will always fit in under 50 bits.
      */
     private var highResMovementBuffer: UnsafeLongBackedBitBuf? = null
+    private var movementCode = 0L
+    private var movementWidth = 2
 
     /**
      * The buffer into which all the information is written in this cycle.
@@ -304,6 +505,7 @@ public class PlayerInfo internal constructor(
         checkCommunicationThread()
         if (isDestroyed()) return ArrayList(0)
         val collection = ArrayList<Int>(highResolutionCount)
+        ensureIndices()
         for (i in 0..<highResolutionCount) {
             val index = highResolutionIndices[i].toInt() and INDEX_MASK
             collection.add(index)
@@ -320,6 +522,7 @@ public class PlayerInfo internal constructor(
     public fun <T> appendHighResolutionIndices(collection: T): T where T : MutableCollection<Int> {
         checkCommunicationThread()
         if (isDestroyed()) return collection
+        ensureIndices()
         for (i in 0..<highResolutionCount) {
             val index = highResolutionIndices[i].toInt() and INDEX_MASK
             collection.add(index)
@@ -368,16 +571,6 @@ public class PlayerInfo internal constructor(
         checkCommunicationThread()
         if (isDestroyed()) return
         this.avatar.updateCoord(coordGrid)
-    }
-
-    /**
-     * Checks whether the player at [index] is currently among high resolution players.
-     * @param index the index of the player to check.
-     */
-    private fun isHighResolution(index: Int): Boolean {
-        val longIndex = index ushr 6
-        val bit = 1L shl (index and 0x3F)
-        return this.highResolutionPlayers[longIndex] and bit != 0L
     }
 
     /**
@@ -454,7 +647,7 @@ public class PlayerInfo internal constructor(
                 }
                 val lowResolutionPosition = protocol.getLowResolutionPosition(i)
                 buffer.pBits(18, lowResolutionPosition.packed)
-                lowResolutionIndices[lowResolutionCount++] = i.toShort()
+                lowResolutionCount++
             }
         }
         // Sync the coordinate delta here!
@@ -473,8 +666,9 @@ public class PlayerInfo internal constructor(
         buffer = null
         highResMovementBuffer = null
         previousPacket = null
-        lowResolutionIndices.fill(0)
         lowResolutionCount = 0
+        indicesDirty = false
+        residentPublished = false
         highResolutionIndices.fill(0)
         highResolutionCount = 0
         highResolutionPlayers.fill(0L)
@@ -482,6 +676,7 @@ public class PlayerInfo internal constructor(
         extendedInfoCount = 0
         extendedInfoIndices.fill(0)
         stationary.fill(0)
+        nextStationary.fill(0)
         observerExtendedInfoFlags.reset()
         avatar.postUpdate()
         avatar.extendedInfo.onReconnect()
@@ -520,7 +715,10 @@ public class PlayerInfo internal constructor(
     internal fun prepareBitcodes() {
         this.avatar.extendedInfo.observedChatStorage
             .reset()
-        this.highResMovementBuffer = prepareHighResMovement()
+        val movement = prepareHighResMovement()
+        highResMovementBuffer = movement
+        movementWidth = movement?.readableBits() ?: 2
+        movementCode = movement?.gBitsLong(movement.readerIndex(), movementWidth) ?: 0L
     }
 
     /**
@@ -579,7 +777,7 @@ public class PlayerInfo internal constructor(
      * Writes to the actual buffers the prepared bitcodes and extended information.
      * This function will be thread-safe relative to other players and can be calculated concurrently for all players.
      */
-    internal fun pBitcodes() {
+    internal fun pBitcodes(batch: UpdateBatch) {
         avatar.resize(highResolutionCount)
         val worldEntityInfo =
             checkNotNull(this.worldEntityInfo) {
@@ -588,7 +786,15 @@ public class PlayerInfo internal constructor(
         val sourceCoord = avatar.currentCoord
         val sourceWorldIndex = protocol.getWorldEntityIndex(localIndex)
         val buffer = allocBuffer()
-        val bitBuf = buffer.toBitBuf()
+        highResolutionPlayers.copyInto(previousHigh)
+        val radius =
+            if (sourceWorldIndex == WorldEntityInfo.ROOT_WORLD) {
+                maxOf(avatar.resizeRange, avatar.preferredResizeRange)
+            } else {
+                Int.MAX_VALUE
+            }
+        protocol.candidates.query(sourceCoord.x, sourceCoord.z, sourceCoord.level, radius, candidates)
+        val bitBuf = batch.writer(buffer)
         bitBuf.use { processHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = true) }
         bitBuf.use { processHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = false) }
         bitBuf.use { processLowResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, it, skipStationary = false) }
@@ -609,45 +815,39 @@ public class PlayerInfo internal constructor(
         skipStationary: Boolean,
     ) {
         var skips = -1
-        for (i in 0 until lowResolutionCount) {
-            val packedIndex = lowResolutionIndices[i].toInt()
-            val index = packedIndex and INDEX_MASK
-            val wasStationary = packedIndex < 0
-            if (skipStationary == wasStationary) {
-                continue
-            }
-            val other = protocol.getPlayerInfo(index)
-            val lowResolutionMovementBuffer = globalLowResolutionPositionRepository.getBuffer(index)
-            if (other == null) {
-                if (lowResolutionMovementBuffer != null) {
-                    if (skips > -1) {
-                        pStationary(buffer, skips)
-                        skips = -1
-                    }
-                    buffer.pBits(1, 1)
-                    buffer.pBits(lowResolutionMovementBuffer)
-                    continue
+        if (lowResolutionCount == 0) return
+        for (word in previousHigh.indices) {
+            val pass = if (skipStationary) stationary[word].inv() else stationary[word]
+            var remaining = pass and previousHigh[word].inv()
+            if (word == 0) remaining = remaining and -2L
+            if (remaining == 0L) continue
+            // All low slots become stationary unless they transmit a coarse movement.
+            var quiet = remaining
+            var pending = remaining and candidates[word]
+            while (pending != 0L) {
+                val bit = pending and -pending
+                pending = pending and (pending - 1)
+                val index = (word shl 6) + bit.countTrailingZeroBits()
+                val other = protocol.getPlayerInfo(index)
+                val movement = globalLowResolutionPositionRepository.getBuffer(index)
+                val visible = shouldMoveToHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, other)
+                if (!visible && movement == null) continue
+                skips += (remaining and (bit - 1)).countOneBits()
+                remaining = remaining and (bit or (bit - 1)).inv()
+                if (skips > -1) {
+                    pStationary(buffer, skips)
+                    skips = -1
                 }
-                skips++
-                stationary[index] = (stationary[index].toInt() or IS_STATIONARY).toByte()
-                continue
+                if (visible) {
+                    pLowResToHighRes(buffer, checkNotNull(other))
+                } else {
+                    quiet = quiet and bit.inv()
+                    buffer.pBits(1, 1)
+                    buffer.pBits(checkNotNull(movement))
+                }
             }
-            val visible = shouldMoveToHighResolution(worldEntityInfo, sourceCoord, sourceWorldIndex, other)
-            if (!visible && lowResolutionMovementBuffer == null) {
-                skips++
-                stationary[index] = (stationary[index].toInt() or IS_STATIONARY).toByte()
-                continue
-            }
-            if (skips > -1) {
-                pStationary(buffer, skips)
-                skips = -1
-            }
-            if (!visible) {
-                buffer.pBits(1, 1)
-                buffer.pBits(lowResolutionMovementBuffer!!)
-                continue
-            }
-            pLowResToHighRes(buffer, other)
+            skips += remaining.countOneBits()
+            nextStationary[word] = nextStationary[word] or quiet
         }
         if (skips > -1) {
             pStationary(buffer, skips)
@@ -688,7 +888,6 @@ public class PlayerInfo internal constructor(
             )
         // Mark those flags as observer-dependent.
         observerExtendedInfoFlags.addFlag(index, extraFlags)
-        stationary[index] = (stationary[index].toInt() or IS_STATIONARY).toByte()
         setHighResolution(index)
         val flag = other.avatar.extendedInfo.flags or observerExtendedInfoFlags.getFlag(index)
         val hasExtendedInfoBlock = flag != 0
@@ -714,6 +913,7 @@ public class PlayerInfo internal constructor(
         buffer: BitBuf,
         skipStationary: Boolean,
     ) {
+        ensureIndices()
         var skips = -1
         for (i in 0 until highResolutionCount) {
             val packedIndex = highResolutionIndices[i].toInt()
@@ -753,11 +953,12 @@ public class PlayerInfo internal constructor(
                     pStationary(buffer, skips)
                     skips = -1
                 }
-                pHighRes(buffer, index, hasExtendedInfoBlock, highResBuf)
+                pHighRes(buffer, index, hasExtendedInfoBlock, other)
                 continue
             }
             skips++
-            stationary[index] = (stationary[index].toInt() or IS_STATIONARY).toByte()
+            val word = index ushr 6
+            nextStationary[word] = nextStationary[word] or (1L shl index)
         }
         if (skips > -1) {
             pStationary(buffer, skips)
@@ -772,7 +973,7 @@ public class PlayerInfo internal constructor(
      * The actual number that is written will always be 1 less, as the client automatically
      * includes 1 in the total value through the presence of a stationary block in the first place.
      */
-    private fun pStationary(
+    internal fun pStationary(
         buffer: BitBuf,
         count: Int,
     ) {
@@ -812,26 +1013,20 @@ public class PlayerInfo internal constructor(
      * @param buffer the buffer into which to write the bitcodes.
      * @param index the index of the player whose information we are writing.
      * @param extendedInfo whether this player also had extended info block changes.
-     * @param highResBuf the pre-computed bit buffer regarding this player's movement.
+     * @param other the avatar whose movement has already been encoded for this tick.
      */
     private fun pHighRes(
         buffer: BitBuf,
         index: Int,
         extendedInfo: Boolean,
-        highResBuf: UnsafeLongBackedBitBuf?,
+        other: PlayerInfo,
     ) {
-        buffer.pBits(1, 1)
-        if (extendedInfo) {
-            extendedInfoIndices[extendedInfoCount++] = index.toShort()
-            buffer.pBits(1, 1)
-        } else {
-            buffer.pBits(1, 0)
-        }
-        if (highResBuf != null) {
-            buffer.pBits(highResBuf)
-        } else {
-            buffer.pBits(2, 0)
-        }
+        if (extendedInfo) extendedInfoIndices[extendedInfoCount++] = index.toShort()
+        val prefix = if (extendedInfo) 3L else 2L
+        val width = other.movementWidth + 2
+        val code = (prefix shl other.movementWidth) or other.movementCode
+        if (width > 32) buffer.pBits(width - 32, (code ushr 32).toInt())
+        buffer.pBits(minOf(width, 32), code.toInt())
     }
 
     /**
@@ -964,12 +1159,12 @@ public class PlayerInfo internal constructor(
         }.getWorldEntity(avatar.currentCoord)
 
     /**
-     * Allocates a new buffer from the [allocator] with a capacity of [BUF_CAPACITY].
+     * Allocates a new buffer, using the exact initial size when the packet is already assembled.
      * The old [buffer] will not be released, as that is the duty of the encoder class.
      */
-    private fun allocBuffer(): ByteBuf {
+    private fun allocBuffer(size: Int = BUF_CAPACITY): ByteBuf {
         // Acquire a new buffer with each cycle, in case the previous one isn't fully written out yet
-        val buffer = allocator.buffer(BUF_CAPACITY, BUF_CAPACITY)
+        val buffer = allocator.buffer(size, BUF_CAPACITY)
         this.buffer = buffer
         recycler += buffer
         return buffer
@@ -981,22 +1176,15 @@ public class PlayerInfo internal constructor(
     internal fun postUpdate() {
         this.avatar.postUpdate()
         avatar.extendedInfo.postUpdate()
-        lowResolutionCount = 0
-        highResolutionCount = 0
-        // Only need to reset the count here, the actual numbers don't matter.
         extendedInfoCount = 0
-        for (i in 1 until PROTOCOL_CAPACITY) {
-            val stationaryState = (stationary[i].toInt() shr 1).toByte()
-            stationary[i] = stationaryState
-            val packedIndex = i or ((stationaryState.toInt() and WAS_STATIONARY) shl STATIONARY_INDEX_SHIFT)
-            if (isHighResolution(i)) {
-                highResolutionIndices[highResolutionCount++] = packedIndex.toShort()
-            } else {
-                lowResolutionIndices[lowResolutionCount++] = packedIndex.toShort()
-            }
+        if (residentPublished) {
+            residentPublished = false
+        } else {
+            nextStationary.copyInto(stationary)
+            nextStationary.fill(0L)
+            rebuildIndices()
         }
         observerExtendedInfoFlags.reset()
-        avatar.extendedInfo.postUpdate()
         if (this.previousPacket?.isConsumed() == false) {
             logger.warn {
                 "Previous player info packet was calculated but not sent out to the client for index $localIndex!"
@@ -1029,8 +1217,9 @@ public class PlayerInfo internal constructor(
         if (info != null) {
             this.worldEntityInfo = info
         }
-        lowResolutionIndices.fill(0)
         lowResolutionCount = 0
+        indicesDirty = false
+        residentPublished = false
         highResolutionIndices.fill(0)
         highResolutionCount = 0
         highResolutionPlayers.fill(0L)
@@ -1039,6 +1228,7 @@ public class PlayerInfo internal constructor(
         extendedInfoCount = 0
         extendedInfoIndices.fill(0)
         stationary.fill(0)
+        nextStationary.fill(0)
         observerExtendedInfoFlags.reset()
         buffer = null
         previousPacket = null
@@ -1176,16 +1366,6 @@ public class PlayerInfo internal constructor(
         // alongside each resolution-list entry so both protocol passes avoid a dependent array read.
         private const val INDEX_MASK: Int = 0x7FFF
         private const val STATIONARY_INDEX_SHIFT: Int = 15
-
-        /**
-         * The flag indicating that a player was stationary in the previous cycle.
-         */
-        private const val WAS_STATIONARY: Int = 0x1
-
-        /**
-         * The flag indicating that a player is stationary in the current cycle.
-         */
-        private const val IS_STATIONARY: Int = 0x2
 
         /**
          * The constant id for the root world.

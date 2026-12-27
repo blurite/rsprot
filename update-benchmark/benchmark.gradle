@@ -1,0 +1,15 @@
+// Attach the same driver to either source tree without changing the published artifacts.
+def driver = new File(System.getProperty("driver"))
+allprojects {
+    if (name == "osrs-243-desktop") {
+        afterEvaluate {
+            kotlin.sourceSets.test.kotlin.srcDir(driver)
+            tasks.register("updateClasspath") {
+                dependsOn testClasses
+                doLast {
+                    new File(System.getProperty("output")).text = sourceSets.test.runtimeClasspath.asPath
+                }
+            }
+        }
+    }
+}

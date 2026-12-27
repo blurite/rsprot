@@ -1,0 +1,127 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "packet.glsl"
+
+// The persistent per-viewer row holds the count and ordered previous IDs.
+// Rebuild the reverse map in shared memory to allow sparse 16-bit NPC IDs.
+#define row (viewerIndex*150u)
+shared uint reverseMap[512];
+#define actor(id) (24576u+12u*(id))
+shared uint candidates[1024], chosen[149], prior[149], keep[149];
+shared uint items[298];
+shared uint processed, itemCount, changed;
+shared uint removed[6], added[6];
+#include "select.glsl"
+// Width tags follow DesktopLowResolutionChangeEncoder, including negative
+// spawn clocks, which take the full 32-bit form.
+uint typeTag(uint id) { return id<4096 ? 0 : id<16384 ? 1 : id<131072 ? 2 : 3; }
+uint typeWidth(uint tag) { return tag==0 ? 12 : tag==1 ? 14 : tag==2 ? 17 : 24; }
+uint clockTag(uint t) { return t<262144 ? 0 : t<524288 ? 1 : t<1048576 ? 2 : 3; }
+uint clockWidth(uint tag) { return tag==3 ? 32 : 18+tag; }
+uint additionSize(uint id) {
+    uint meta=npcMasks+id*64+28;
+    uint type=uint(d[meta])>>8, cycle=uint(d[meta+1]);
+    return 36+typeWidth(typeTag(type))+(cycle==0 ? 0 : 2+clockWidth(clockTag(cycle)));
+}
+
+void main() {
+    uint v=viewer*12;
+    if(d[v+11]==0) return;
+    beginRow();
+    uint count=min(state[row],149u);
+    if(lane==0) changed=0;
+    if(lane<6) {
+        removed[lane]=count<=lane*32 ? 0 : 0xffffffffu>>(32-min(count-lane*32,32u));
+        added[lane]=0;
+    }
+    for(uint i=lane;i<512;i+=ISPC_GROUP_SIZE) reverseMap[i]=0;
+    barrier();
+    for(uint i=lane;i<count;i+=ISPC_GROUP_SIZE) {
+        uint id=state[row+1+i];
+        prior[i]=id;
+        keep[i]=0;
+        uint at=id&511;
+        while(atomicCompSwap(reverseMap[at],0,id|((i+1)<<16))!=0) at=(at+1)&511;
+    }
+    barrier();
+    selectMembers(v);
+    // Each lane encodes a consecutive tile. Offsets are computed before
+    // writing so movement, variable-width additions and masks can share boundaries.
+    uvec4 size=uvec4(0);
+    const uint tile=(298u+ISPC_GROUP_SIZE-1u)/ISPC_GROUP_SIZE;
+    uint start=lane*tile, end=min(start+tile,itemCount);
+    for(uint i=start;i<end;i++) {
+        uint id=items[i];
+        if(id==65535) { size.x+=3; continue; }
+        uint a=actor(id);
+        size.x+=i<processed ? uint(d[a+6]) : additionSize(id);
+        uint mask=uint(d[a+(i<processed ? 8 : 9)]);
+        size.y+=mask>>24;
+        size.z+=uint(mask!=0);
+        size.w++;
+    }
+    uvec4 total;
+    uvec4 at=prefix(size,total);
+    at.x+=8;
+    total.x+=8;
+    if(lane==0) {
+        state[row]=total.w;
+        uint zero=0;
+        put(zero,8,processed);
+    }
+    for(uint i=start;i<end;i++) {
+        uint id=items[i];
+        if(id==65535) { put(at.x,3,7); continue; }
+        uint a=actor(id);
+        state[row+1+at.w]=id;
+        if(at.w>=count || prior[at.w]!=id) atomicOr(changed,1);
+        uint slot=id&511;
+        while(reverseMap[slot]!=0 && (reverseMap[slot]&65535)!=id) slot=(slot+1)&511;
+        uint rank=reverseMap[slot]>>16;
+        if(rank==0) atomicOr(added[at.w/32],1u<<(at.w&31));
+        else atomicAnd(removed[(rank-1)/32],~(1u<<((rank-1)&31)));
+        member(at.w++,id);
+        uint mask=uint(d[a+(i<processed ? 8 : 9)]);
+        if(i<processed) {
+            uint width=uint(d[a+6]), steps=uint(d[a+7]), flag=uint(mask!=0);
+            uint code=width==11 ? (13u<<7)|(steps<<1)|flag :
+                      width==8 ? (12u<<4)|((steps>>3)<<1)|flag :
+                      width==7 ? (5u<<4)|((steps>>3)<<1)|flag :
+                      width==3 ? 4u : 0u;
+            put(at.x,width,code);
+        }
+        else {
+            uint dx=uint(d[a]-d[v])&63, dz=uint(d[a+1]-d[v+1])&63;
+            put(at.x,16,id);
+            uint meta=npcMasks+id*64+28, misc=uint(d[meta]), type=misc>>8;
+            uint tag=typeTag(type), cycle=uint(d[meta+1]);
+            put(at.x,2+typeWidth(tag),(tag<<typeWidth(tag))|type);
+            put(at.x,12,(uint(d[a+5])<<11)|(uint(mask!=0)<<10)|((misc&7)<<7)|(dx<<1)|uint(cycle!=0));
+            if(cycle!=0) {
+                uint kind=clockTag(cycle);
+                put(at.x,2,kind);
+                put(at.x,clockWidth(kind),cycle);
+            }
+            put(at.x,6,dz);
+        }
+        addMask(at,mask);
+    }
+    if(total.z>0) {
+        uint bit=total.x;
+        if(lane==0) put(bit,16,65535);
+        total.x+=16;
+    }
+    // Do not manufacture descriptors on an overflow. The host rejects the
+    // entire frame before publishing or advancing any protocol state.
+    if(d[0]!=0 || offsets[49]>1024) {
+        if(lane==0) rows[viewerIndex*4]=0;
+        return;
+    }
+    barrier();
+    uint listChanged=changed|uint(total.w!=count);
+    publish(total,listChanged);
+    if(lane<6 && listChanged!=0) {
+        rows[listBase+80+lane]=removed[lane];
+        rows[listBase+86+lane]=added[lane];
+    }
+}

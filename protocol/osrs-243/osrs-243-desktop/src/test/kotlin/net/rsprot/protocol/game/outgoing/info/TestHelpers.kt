@@ -14,6 +14,7 @@ import net.rsprot.protocol.game.outgoing.codec.worldentity.extendedinfo.WorldEnt
 import net.rsprot.protocol.game.outgoing.info.filter.DefaultExtendedInfoFilter
 import net.rsprot.protocol.game.outgoing.info.npcinfo.DeferredNpcInfoProtocolSupplier
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFactory
+import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcAvatarFilter
 import net.rsprot.protocol.game.outgoing.info.npcinfo.NpcInfoProtocol
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerAvatarFactory
 import net.rsprot.protocol.game.outgoing.info.playerinfo.PlayerInfoProtocol
@@ -30,8 +31,8 @@ import kotlin.test.assertEquals
 internal fun generateNpcAvatarFactory(
     allocator: ByteBufAllocator,
     storage: ZoneIndexStorage,
+    protocolSupplier: DeferredNpcInfoProtocolSupplier = DeferredNpcInfoProtocolSupplier(),
 ): NpcAvatarFactory {
-    val protocolSupplier = DeferredNpcInfoProtocolSupplier()
     return NpcAvatarFactory(
         allocator,
         DefaultExtendedInfoFilter(),
@@ -59,8 +60,9 @@ internal fun generateInfoProtocolContext(
     npcAvatarFactory: NpcAvatarFactory = generateNpcAvatarFactory(allocator, npcIndexStorage),
     playerProtocolWorker: ProtocolWorker = DefaultProtocolWorker(),
     worldEntityAvatarFilter: WorldEntityAvatarFilter? = null,
+    npcFilter: NpcAvatarFilter? = null,
+    protocolSupplier: DeferredNpcInfoProtocolSupplier = DeferredNpcInfoProtocolSupplier(),
 ): TestInfoProtocolContext {
-    val protocolSupplier = DeferredNpcInfoProtocolSupplier()
     val encoders =
         ClientTypeMap.of(
             listOf(DesktopLowResolutionChangeEncoder()),
@@ -77,6 +79,7 @@ internal fun generateInfoProtocolContext(
                 e.printStackTrace()
             },
             zoneIndexStorage = npcIndexStorage,
+            filter = npcFilter,
         )
     protocolSupplier.supply(npcInfoProtocol)
 

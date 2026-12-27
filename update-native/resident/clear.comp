@@ -1,0 +1,13 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "world.glsl"
+layout(local_size_x=128) in;
+layout(binding=0,std430) buffer World { int d[]; };
+// Clear transient NPC movement and masks even when no changes arrive.
+void main() {
+    uint a=npcBase+gl_GlobalInvocationID.x*12;
+    if(d[a+6]!=1 || d[a+4]!=0) {
+        d[a+4]=0; d[a+6]=1; d[a+7]=0; d[a+8]=0; d[a+9]=d[npcMasks+gl_GlobalInvocationID.x*64+31];
+        d[a+5]=1;
+    }
+}

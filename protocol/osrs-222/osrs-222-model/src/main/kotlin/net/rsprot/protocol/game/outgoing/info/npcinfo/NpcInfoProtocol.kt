@@ -9,6 +9,7 @@ import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
+import net.rsprot.protocol.update.UpdateBatch
 import java.util.concurrent.Callable
 
 /**
@@ -106,8 +107,23 @@ public class NpcInfoProtocol(
      * allowing multithreaded execution if selected.
      */
     public fun update() {
+        try {
+            beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        finishUpdate()
+    }
+
+    internal val batch: UpdateBatch = UpdateBatch()
+
+    internal fun beginUpdate(batch: UpdateBatch) {
         prepareBitcodes()
-        putBitcodes()
+        putBitcodes(batch)
+    }
+
+    internal fun finishUpdate() {
         prepareExtendedInfo()
         putExtendedInfo()
         postUpdate()
@@ -171,13 +187,13 @@ public class NpcInfoProtocol(
      * Writes the bitcodes of npc info objects over into the buffer.
      * The work is split across according to the [worker] specified.
      */
-    private fun putBitcodes() {
+    private fun putBitcodes(batch: UpdateBatch) {
         execute {
             for (details in this.details) {
                 if (details == null) {
                     continue
                 }
-                compute(details)
+                compute(details, batch)
             }
             // A transfer may add an NPC to an earlier world before removing it from a later one.
             // Apply registrations after all removals, before extended info precomputation.

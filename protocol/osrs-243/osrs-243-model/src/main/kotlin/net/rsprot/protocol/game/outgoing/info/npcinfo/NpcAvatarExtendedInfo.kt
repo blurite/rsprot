@@ -1,10 +1,14 @@
 package net.rsprot.protocol.game.outgoing.info.npcinfo
 
+import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import net.rsprot.buffer.JagByteBuf
+import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.common.client.OldSchoolClientType
+import net.rsprot.protocol.game.outgoing.info.EncodedMask
 import net.rsprot.protocol.game.outgoing.info.ExtendedInfoWriterSupport
+import net.rsprot.protocol.game.outgoing.info.filter.DefaultExtendedInfoFilter
 import net.rsprot.protocol.game.outgoing.info.filter.ExtendedInfoFilter
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.internal.checkCommunicationThread
@@ -24,6 +28,40 @@ public abstract class NpcAvatarExtendedInfoWriter(
     oldSchoolClientType: OldSchoolClientType,
     encoders: NpcExtendedInfoEncoders,
 ) : ExtendedInfoWriterSupport<NpcExtendedInfoEncoders>(oldSchoolClientType, encoders) {
+    /** Only valid for complete blocks whose encoding is independent of the observer. */
+    protected fun reuseMask(
+        blocks: NpcAvatarExtendedInfoBlocks,
+        buffer: JagByteBuf,
+        flag: Int,
+    ): Boolean {
+        val cached = blocks.encodedMask ?: return false
+        if (cached.writer !== this || cached.flag != flag || cached.data.size > buffer.writableBytes()) {
+            return false
+        }
+        buffer.buffer.writeBytes(cached.data)
+        return true
+    }
+
+    protected fun rememberMask(
+        blocks: NpcAvatarExtendedInfoBlocks,
+        buffer: JagByteBuf,
+        flag: Int,
+        start: Int,
+    ) {
+        // Concurrent first readers can publish equivalent immutable copies.
+        // Never hold a reference to a viewer's Netty packet after publication.
+        val length = buffer.writerIndex() - start
+        if (length > 1024 || blocks.encodedMask != null) return
+        val bytes = ByteArray(length)
+        buffer.buffer.getBytes(start, bytes)
+        blocks.encodedMask = EncodedMask(this, flag, bytes)
+    }
+
+    /** Custom writers must explicitly opt in to per-actor packet templates. */
+    public open val residentDesktop: Boolean get() = false
+
+    public open fun supportsTemplate(flag: Int): Boolean = false
+
     public abstract fun pExtendedInfo(
         buffer: JagByteBuf,
         localIndex: Int,
@@ -55,13 +93,20 @@ public class NpcAvatarExtendedInfo(
      * The extended info blocks enabled on this NPC in a given cycle.
      */
     internal var flags: Int = 0
+        set(value) {
+            if (value != 0 && field == 0) changes?.dirty?.set(residentIndex)
+            field = value
+        }
+
+    internal var changes: NpcChanges? = null
+    internal var residentIndex: Int = -1
 
     /**
      * Extended info blocks used to transmit changes to the client,
      * wrapped in its own class as we must pass this onto the client-specific
      * implementations.
      */
-    private val blocks: NpcAvatarExtendedInfoBlocks = NpcAvatarExtendedInfoBlocks(extendedInfoWriters)
+    internal val blocks: NpcAvatarExtendedInfoBlocks = NpcAvatarExtendedInfoBlocks(extendedInfoWriters)
 
     /**
      * The client-specific extended info writers, indexed by the respective [OldSchoolClientType]'s id.
@@ -1326,6 +1371,8 @@ public class NpcAvatarExtendedInfo(
      * Clears any transient information and resets the flag to zero at the end of the cycle.
      */
     internal fun postUpdate() {
+        blocks.encodedMask = null
+        promotionFlags = -1
         clearTransientExtendedInformation()
         flags = 0
     }
@@ -1335,6 +1382,8 @@ public class NpcAvatarExtendedInfo(
      * by another avatar.
      */
     internal fun reset() {
+        blocks.encodedMask = null
+        promotionFlags = -1
         flags = 0
         blocks.sequence.clear()
         blocks.say.clear()
@@ -1435,6 +1484,57 @@ public class NpcAvatarExtendedInfo(
         }
     }
 
+    internal fun acceptsResident(): Boolean =
+        filter is DefaultExtendedInfoFilter && writers[OldSchoolClientType.DESKTOP.id]?.residentDesktop == true
+
+    internal fun compactMask(): Boolean = flags and (SAY or SEQUENCE or HITMARKS or FACE).inv() == 0
+
+    internal fun persistentMask(): Int {
+        val mask = computePromotionFlags(0)
+        // Reset slots are sent once. Match clearTransientExtendedInformation()
+        // when preparing the variant which will survive on the device.
+        if (flags and HEADICON_CUSTOMISATION == 0) return mask
+        val icons = blocks.headIconCustomisation
+        for (i in 0 until 8) {
+            if (icons.flag and (1 shl i) == 0) continue
+            if (icons.headIconGroups[i] != -1 || icons.headIconIndices[i].toInt() != -1) return mask
+        }
+        return mask and HEADICON_CUSTOMISATION.inv()
+    }
+
+    internal fun stageVariants(write: (Int) -> Boolean): Boolean {
+        if (blocks.hitmarkList.elements.any { it.sourceIndex >= 65536 } ||
+            blocks.headbarList.elements.any { it.sourceIndex >= 65536 }
+        ) {
+            return false
+        }
+        precompute()
+        val persistent = persistentMask()
+        return write(flags) && write(flags or persistent) && write(persistent)
+    }
+
+    internal fun residentFace(): ByteBuf? {
+        if (flags and FACE != 0) blocks.face.precompute(allocator, huffmanCodec)
+        return blocks.face.getBuffer(OldSchoolClientType.DESKTOP)
+    }
+
+    internal fun supportsTemplate(): Boolean =
+        filter is DefaultExtendedInfoFilter &&
+            writers[OldSchoolClientType.DESKTOP.id]?.supportsTemplate(flags) == true
+
+    internal fun writeTemplate(
+        buffer: ByteBuf,
+        mask: Int = flags,
+    ) {
+        checkNotNull(writers[OldSchoolClientType.DESKTOP.id]).pExtendedInfo(
+            buffer.toJagByteBuf(),
+            avatarIndex,
+            0,
+            mask,
+            blocks,
+        )
+    }
+
     /**
      * Writes the extended info block of this avatar for the given observer.
      * @param oldSchoolClientType the client that the observer is using.
@@ -1489,48 +1589,57 @@ public class NpcAvatarExtendedInfo(
      * need to be transmitted to any new users.
      * @return the bit flag of all the non-transient extended info blocks that were previously flagged.
      */
+    @Volatile
+    private var promotionFlags = -1
+
     internal fun getLowToHighResChangeExtendedInfoFlags(): Int {
+        val cached = promotionFlags
+        if (cached != -1) return cached
+        return computePromotionFlags().also { promotionFlags = it }
+    }
+
+    private fun computePromotionFlags(current: Int = flags): Int {
         var flag = 0
-        if (this.flags and OPS == 0 &&
+        if (current and OPS == 0 &&
             blocks.visibleOps.ops != VisibleOps.DEFAULT_OPS
         ) {
             flag = flag or OPS
         }
-        if (this.flags and HEADICON_CUSTOMISATION == 0 &&
+        if (current and HEADICON_CUSTOMISATION == 0 &&
             blocks.headIconCustomisation.flag != HeadIconCustomisation.DEFAULT_FLAG
         ) {
             flag = flag or HEADICON_CUSTOMISATION
         }
-        if (this.flags and NAME_CHANGE == 0 &&
+        if (current and NAME_CHANGE == 0 &&
             blocks.nameChange.name != null
         ) {
             flag = flag or NAME_CHANGE
         }
-        if (this.flags and HEAD_CUSTOMISATION == 0 &&
+        if (current and HEAD_CUSTOMISATION == 0 &&
             blocks.headCustomisation.customisation != null
         ) {
             flag = flag or HEAD_CUSTOMISATION
         }
-        if (this.flags and BODY_CUSTOMISATION == 0 &&
+        if (current and BODY_CUSTOMISATION == 0 &&
             blocks.bodyCustomisation.isPresent()
         ) {
             flag = flag or BODY_CUSTOMISATION
         }
-        if (this.flags and LEVEL_CHANGE == 0 &&
+        if (current and LEVEL_CHANGE == 0 &&
             blocks.combatLevelChange.level !=
             CombatLevelChange.DEFAULT_LEVEL_OVERRIDE
         ) {
             flag = flag or LEVEL_CHANGE
         }
-        if (this.flags and FACE == 0 && blocks.face.hasPersistentTarget()) {
+        if (current and FACE == 0 && blocks.face.hasPersistentTarget()) {
             flag = flag or FACE
         }
-        if (this.flags and BAS_CHANGE == 0 &&
+        if (current and BAS_CHANGE == 0 &&
             blocks.baseAnimationSet.overrides != BaseAnimationSet.DEFAULT_OVERRIDES_FLAG
         ) {
             flag = flag or BAS_CHANGE
         }
-        if (this.flags and TRANSFORMATION == 0 &&
+        if (current and TRANSFORMATION == 0 &&
             blocks.transformation.id.toInt() in EXTENDED_NPC_ID_RANGE
         ) {
             flag = flag or TRANSFORMATION

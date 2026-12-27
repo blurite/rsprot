@@ -29,6 +29,9 @@ public class WorldEntityAvatarRepository internal constructor(
     private val huffmanCodec: HuffmanCodecProvider,
     private val map: WorldEntityMap = WorldEntityMap(),
 ) {
+    internal var activeCount: Int = 0
+        private set
+
     private val elements: Array<WorldEntityAvatar?> = arrayOfNulls(AVATAR_CAPACITY)
     private val pool: SoftReferencePool<WorldEntityAvatar> =
         SoftReferencePool(
@@ -126,6 +129,7 @@ public class WorldEntityAvatarRepository internal constructor(
             existing.specific = false
             zoneIndexStorage.add(index, existing.currentCoordGrid)
             elements[index] = existing
+            activeCount++
             return existing
         }
         val extendedInfo =
@@ -155,6 +159,7 @@ public class WorldEntityAvatarRepository internal constructor(
             )
         zoneIndexStorage.add(index, avatar.currentCoordGrid)
         elements[index] = avatar
+        activeCount++
         return avatar
     }
 
@@ -219,6 +224,7 @@ public class WorldEntityAvatarRepository internal constructor(
         )
         zoneIndexStorage.remove(index, avatar.currentCoordGrid)
         this.elements[index] = null
+        activeCount--
         pool.push(avatar)
     }
 

@@ -47,6 +47,28 @@ public class NpcAvatarTracker {
     private val cachedSet: AvatarSet = AvatarSet()
 
     /**
+     * Apply a device membership delta on the communication thread. The GPU batch
+     * publishes after all workers join, so no other writer can race this update.
+     * Regular worker updates still use atomic read-modify-write operations.
+     */
+    internal fun publish(
+        word: Int,
+        added: Long,
+        removed: Long,
+    ) {
+        val delta =
+            if (trackIndices) {
+                val current = observingPlayers[word]
+                val next = (current or added) and removed.inv()
+                observingPlayers.lazySet(word, next)
+                next.countOneBits() - current.countOneBits()
+            } else {
+                added.countOneBits() - removed.countOneBits()
+            }
+        if (delta != 0) counter.lazySet(counter.get() + delta)
+    }
+
+    /**
      * Adds the player with the specified [index] to this bit set if it doesn't already exist.
      * @param index the index of the player to add to this set.
      */

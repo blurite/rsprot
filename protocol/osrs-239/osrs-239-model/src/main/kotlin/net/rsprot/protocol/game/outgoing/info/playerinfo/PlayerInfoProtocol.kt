@@ -10,6 +10,8 @@ import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityInfo
 import net.rsprot.protocol.internal.checkCommunicationThread
+import net.rsprot.protocol.update.PlayerCandidates
+import net.rsprot.protocol.update.UpdateBatch
 import java.util.concurrent.Callable
 import java.util.concurrent.ForkJoinPool
 import kotlin.Exception
@@ -150,9 +152,25 @@ public class PlayerInfoProtocol(
     internal fun getWorldEntityIndex(idx: Int): Int = worldEntityIndices[idx]
 
     public fun update() {
+        try {
+            beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        finishUpdate()
+    }
+
+    internal val batch: UpdateBatch = UpdateBatch()
+    internal val candidates: PlayerCandidates = PlayerCandidates()
+
+    internal fun beginUpdate(batch: UpdateBatch) {
         checkCommunicationThread()
         prepare()
-        putBitcodes()
+        putBitcodes(batch)
+    }
+
+    internal fun finishUpdate() {
         prepareExtendedInfo()
         putExtendedInfo()
         postUpdate()
@@ -168,6 +186,7 @@ public class PlayerInfoProtocol(
      * for every avatar in the world.
      */
     private fun prepare() {
+        candidates.clear()
         // Synchronize the known low res positions of everyone for this cycle
         for (i in 1..<PROTOCOL_CAPACITY) {
             val info = playerInfoRepository.getOrNull(i)
@@ -178,10 +197,19 @@ public class PlayerInfoProtocol(
                 lowResolutionPositionRepository.update(i, info.avatar.currentCoord)
             }
             lowResolutionPositionRepository.prepareLowResBuffer(i)
+            if (lowResolutionPositionRepository.getBuffer(i) != null) {
+                candidates.requireIndex(i)
+            }
             try {
                 if (info != null) {
                     worldEntityIndices[i] = info.resolveWorldEntityIndex()
                     info.prepareBitcodes()
+                    if (worldEntityIndices[i] == WorldEntityInfo.ROOT_WORLD) {
+                        val coord = info.avatar.currentCoord
+                        candidates.add(i, coord.x, coord.z, coord.level)
+                    } else {
+                        candidates.requireIndex(i)
+                    }
                 }
             } catch (e: Exception) {
                 worldEntityIndices[i] = WorldEntityInfo.ROOT_WORLD
@@ -199,9 +227,9 @@ public class PlayerInfoProtocol(
      * Writes the bitcodes for each avatar in the world according to the implementation
      * defined by the [worker].
      */
-    private fun putBitcodes() {
+    private fun putBitcodes(batch: UpdateBatch) {
         execute {
-            pBitcodes()
+            pBitcodes(batch)
         }
     }
 

@@ -6,7 +6,6 @@ import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import net.rsprot.buffer.bitbuffer.BitBuf
-import net.rsprot.buffer.bitbuffer.toBitBuf
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.ByteBufRecycler
@@ -20,6 +19,7 @@ import net.rsprot.protocol.internal.game.outgoing.info.CoordGrid
 import net.rsprot.protocol.internal.game.outgoing.info.npcinfo.encoder.NpcResolutionChangeEncoder
 import net.rsprot.protocol.internal.game.outgoing.info.util.ZoneIndexStorage
 import net.rsprot.protocol.message.ConsumableMessage
+import net.rsprot.protocol.update.UpdateBatch
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.math.max
@@ -84,6 +84,9 @@ public class NpcInfo internal constructor(
      */
     internal val details: Array<NpcInfoWorldDetails?> = arrayOfNulls(WORLD_ENTITY_CAPACITY)
 
+    // Keep the original ascending traversal order without scanning 2048 empty slots per phase.
+    internal val activeWorlds: ArrayList<NpcInfoWorldDetails> = ArrayList(1)
+
     /**
      * The last cycle's coordinate of the local player, used to perform faster npc removal.
      * If the player moves a greater distance than the [NpcInfo.renderDistance], we can make the assumption
@@ -123,7 +126,9 @@ public class NpcInfo internal constructor(
         require(existing == null) {
             "World $worldId already allocated."
         }
-        details[worldId] = detailsStorage.poll(worldId)
+        val world = detailsStorage.poll(worldId)
+        details[worldId] = world
+        activeWorlds.add(activeWorlds.binarySearchBy(worldId) { it.worldId }.inv(), world)
     }
 
     /**
@@ -142,6 +147,7 @@ public class NpcInfo internal constructor(
         }
         releaseObservers(existing)
         detailsStorage.push(existing)
+        activeWorlds.remove(existing)
         details[worldId] = null
     }
 
@@ -549,11 +555,14 @@ public class NpcInfo internal constructor(
      * additionally marks down which NPCs need to furthermore send their extended info
      * updates.
      */
-    internal fun compute(details: NpcInfoWorldDetails) {
+    internal fun compute(
+        details: NpcInfoWorldDetails,
+        batch: UpdateBatch,
+    ) {
         val renderDistance = this.renderDistance
         val zoneSearchRadius = this.zoneSearchRadius
         val buffer = allocBuffer(details.worldId)
-        buffer.toBitBuf().use { bitBuffer ->
+        batch.writer(buffer).use { bitBuffer ->
             val fragmented = processHighResolution(details, bitBuffer, renderDistance, zoneSearchRadius)
             if (fragmented) {
                 details.defragmentIndices()
@@ -601,10 +610,7 @@ public class NpcInfo internal constructor(
      */
     internal fun afterUpdate() {
         this.localPlayerLastCoord = this.localPlayerCurrentCoord
-        for (details in this.details) {
-            if (details == null) {
-                continue
-            }
+        for (details in activeWorlds) {
             details.extendedInfoCount = 0
             details.observerExtendedInfoFlags.reset()
 
@@ -1078,6 +1084,7 @@ public class NpcInfo internal constructor(
         // Restore the root world by polling a new one
         val details = detailsStorage.poll(ROOT_WORLD)
         this.details[ROOT_WORLD] = details
+        activeWorlds.add(details)
     }
 
     override fun onAlloc(
@@ -1095,7 +1102,7 @@ public class NpcInfo internal constructor(
             this.worldEntityInfo = info
         }
         // There is always a root world!
-        details[ROOT_WORLD] = detailsStorage.poll(ROOT_WORLD)
+        details[ROOT_WORLD] = detailsStorage.poll(ROOT_WORLD).also { activeWorlds.add(it) }
     }
 
     override fun onDealloc() {
@@ -1105,6 +1112,7 @@ public class NpcInfo internal constructor(
     }
 
     private fun releaseAllWorlds() {
+        activeWorlds.clear()
         for (index in this.details.indices) {
             val details = this.details[index] ?: continue
             releaseObservers(details)

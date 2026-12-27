@@ -62,6 +62,9 @@ public class PlayerAvatar internal constructor(
      */
     private var preferredPlayerCount: Int = DEFAULT_PREFERRED_PLAYER_COUNT
 
+    internal fun stableRange(count: Int): Boolean =
+        resizeRange == 15 && preferredResizeRange == 15 && count < preferredPlayerCount
+
     /**
      * The interval in game cycles in which the resizing logic is re-attempted after failure.
      * The default value is 10 game cycles.
@@ -279,6 +282,14 @@ public class PlayerAvatar internal constructor(
      * in order for them to be drawn on the world map.
      * @param highResCount the number of avatars in high resolution view.
      */
+    internal fun nextRange(highResCount: Int): Int =
+        when {
+            preferredResizeRange == Int.MAX_VALUE -> resizeRange
+            highResCount >= preferredPlayerCount -> maxOf(0, resizeRange - 1)
+            resizeCounter + 1 >= preferredResizeInterval && resizeRange < preferredResizeRange -> resizeRange + 1
+            else -> resizeRange
+        }
+
     internal fun resize(highResCount: Int) {
         // Resizing is disabled if it is set to max int
         if (preferredResizeRange == Int.MAX_VALUE) {

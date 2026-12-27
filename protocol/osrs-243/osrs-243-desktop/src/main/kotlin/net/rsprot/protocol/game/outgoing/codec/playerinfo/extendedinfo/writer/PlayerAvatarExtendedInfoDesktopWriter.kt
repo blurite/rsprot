@@ -100,6 +100,11 @@ public class PlayerAvatarExtendedInfoDesktopWriter :
         return clientFlags
     }
 
+    override val residentDesktop: Boolean = true
+
+    override fun supportsTemplate(flag: Int): Boolean =
+        flag and (SHAREABLE or PlayerAvatarExtendedInfo.HITMARKS).inv() == 0
+
     override fun pExtendedInfo(
         buffer: JagByteBuf,
         localIndex: Int,
@@ -107,6 +112,10 @@ public class PlayerAvatarExtendedInfoDesktopWriter :
         flag: Int,
         blocks: PlayerAvatarExtendedInfoBlocks,
     ) {
+        // Only explicitly reviewed precomputed blocks are shareable. New blocks,
+        // hits, head bars and observer-specific tints use the ordinary writer.
+        val reusable = flag and SHAREABLE.inv() == 0
+        if (reusable && reuseMask(blocks, buffer, flag)) return
         var clientFlag = convertFlags(flag)
         if (clientFlag and 0xFF.inv() != 0) clientFlag = clientFlag or EXTENDED_SHORT
         if (clientFlag and 0xFFFF.inv() != 0) clientFlag = clientFlag or EXTENDED_MEDIUM
@@ -137,6 +146,9 @@ public class PlayerAvatarExtendedInfoDesktopWriter :
         outFlag = outFlag or pCached(buffer, clientFlag, FACE, blocks.face)
         outFlag = outFlag or pCached(buffer, clientFlag, SEQUENCE, blocks.sequence)
 
+        if (reusable && outFlag == clientFlag) {
+            rememberMask(blocks, buffer, flag, flagIndex)
+        }
         if (outFlag != clientFlag) {
             val finalPos = buffer.writerIndex()
             buffer.writerIndex(flagIndex)
@@ -195,6 +207,19 @@ public class PlayerAvatarExtendedInfoDesktopWriter :
 
     @Suppress("unused")
     private companion object {
+        private const val SHAREABLE =
+            PlayerAvatarExtendedInfo.SAY or
+                PlayerAvatarExtendedInfo.SEQUENCE or
+                PlayerAvatarExtendedInfo.SPOTANIM or
+                PlayerAvatarExtendedInfo.FACE or
+                PlayerAvatarExtendedInfo.EXACT_MOVE or
+                PlayerAvatarExtendedInfo.FREEZE or
+                PlayerAvatarExtendedInfo.TRANSPARENCY or
+                PlayerAvatarExtendedInfo.APPEARANCE or
+                PlayerAvatarExtendedInfo.MOVE_SPEED or
+                PlayerAvatarExtendedInfo.TEMP_MOVE_SPEED or
+                PlayerAvatarExtendedInfo.CHAT
+
         private val logger = InlineLogger()
         private const val EXTENDED_SHORT = 0x2
         private const val EXTENDED_MEDIUM = 0x400

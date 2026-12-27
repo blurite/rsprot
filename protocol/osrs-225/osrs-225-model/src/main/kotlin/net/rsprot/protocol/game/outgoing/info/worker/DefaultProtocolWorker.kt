@@ -1,5 +1,7 @@
 package net.rsprot.protocol.game.outgoing.info.worker
 
+import net.rsprot.protocol.update.UpdateBackend
+import net.rsprot.protocol.update.UpdateJobs
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.ForkJoinPool
@@ -16,10 +18,14 @@ public class DefaultProtocolWorker(
     /**
      * A default implementation that switches to parallel processing using [ForkJoinPool]
      * if there are at least `coreCount * 4` callables to execute.
-     * Otherwise, utilizes the calling thread.
+     * GPU updating stays on the calling thread unless an explicit worker is supplied.
      */
     public constructor() : this(
-        Runtime.getRuntime().availableProcessors() * 4,
+        if (UpdateBackend.selected == UpdateBackend.GPU) {
+            Int.MAX_VALUE
+        } else {
+            Runtime.getRuntime().availableProcessors() * 4
+        },
         ForkJoinPool.commonPool(),
     )
 
@@ -29,7 +35,7 @@ public class DefaultProtocolWorker(
                 callable.call()
             }
         } else {
-            executorService.invokeAll(callables)
+            UpdateJobs.execute(executorService, callables)
         }
     }
 }

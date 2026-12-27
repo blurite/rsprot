@@ -1,0 +1,57 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "world.glsl"
+layout(local_size_x=128) in;
+layout(binding=0,std430) buffer World { int d[]; };
+layout(push_constant) uniform Params { uint limit; } p;
+shared int previous[256];
+shared uint counts[128];
+
+bool earlier(int a, int b) {
+    uint highA=uint(d[npcMasks+a*64+30])>>8, highB=uint(d[npcMasks+b*64+30])>>8;
+    return highA==highB ? uint(d[npcBase+12*a+11])<uint(d[npcBase+12*b+11]) : highA<highB;
+}
+
+void main() {
+    uint lane=gl_LocalInvocationID.x, z=zoneBase+gl_WorkGroupID.x*zoneStride;
+    if(d[z+3]==0) return;
+    uint n=uint(d[z+1]), added=min(uint(d[z+2]),p.limit);
+    // Stable deletion, equivalent to removing from the zone vector in order.
+    uint alive=0;
+    for(uint i=2*lane;i<min(2*lane+2,n);i++) {
+        int id=d[z+4+i];
+        bool keep=d[npcBase+12*id+10]==int(z);
+        previous[i]=keep ? id : -1;
+        alive+=uint(keep);
+    }
+    counts[lane]=alive;
+    memoryBarrierBuffer();
+    barrier();
+    for(uint s=1;s<128;s*=2) {
+        uint prev=lane<s ? 0 : counts[lane-s];
+        barrier();
+        counts[lane]+=prev;
+        barrier();
+    }
+    uint at=counts[lane]-alive;
+    for(uint i=2*lane;i<min(2*lane+2,n);i++)
+        if(previous[i]>=0) d[z+4+at++]=previous[i];
+    // Atomics gather arrivals in arbitrary order. Rank each by its unique
+    // insertion sequence, including movement within this tick.
+    uint total=counts[127]+added;
+    if(total<=p.limit) {
+        for(uint i=lane;i<added;i+=128) {
+            int id=d[z+260+i];
+            uint rank=0;
+            for(uint j=0;j<added;j++) rank+=uint(earlier(d[z+260+j],id));
+            d[z+4+counts[127]+rank]=id;
+        }
+    }
+    barrier();
+    if(lane==0) {
+        if(total>p.limit) atomicOr(d[0],2);
+        d[z+1]=int(min(total,p.limit));
+        d[z+2]=0;
+        d[z+3]=0;
+    }
+}

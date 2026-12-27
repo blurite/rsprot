@@ -2,11 +2,15 @@
 
 package net.rsprot.protocol.game.outgoing.info.playerinfo
 
+import io.netty.buffer.ByteBuf
 import io.netty.buffer.ByteBufAllocator
 import net.rsprot.buffer.JagByteBuf
+import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.compression.provider.HuffmanCodecProvider
 import net.rsprot.protocol.common.client.OldSchoolClientType
+import net.rsprot.protocol.game.outgoing.info.EncodedMask
 import net.rsprot.protocol.game.outgoing.info.ExtendedInfoWriterSupport
+import net.rsprot.protocol.game.outgoing.info.filter.DefaultExtendedInfoFilter
 import net.rsprot.protocol.game.outgoing.info.filter.ExtendedInfoFilter
 import net.rsprot.protocol.internal.RSProtFlags
 import net.rsprot.protocol.internal.checkCommunicationThread
@@ -24,6 +28,40 @@ public abstract class PlayerAvatarExtendedInfoWriter(
     oldSchoolClientType: OldSchoolClientType,
     encoders: PlayerExtendedInfoEncoders,
 ) : ExtendedInfoWriterSupport<PlayerExtendedInfoEncoders>(oldSchoolClientType, encoders) {
+    /** Only valid for complete blocks whose encoding is independent of the observer. */
+    protected fun reuseMask(
+        blocks: PlayerAvatarExtendedInfoBlocks,
+        buffer: JagByteBuf,
+        flag: Int,
+    ): Boolean {
+        val cached = blocks.encodedMask ?: return false
+        if (cached.writer !== this || cached.flag != flag || cached.data.size > buffer.writableBytes()) {
+            return false
+        }
+        buffer.buffer.writeBytes(cached.data)
+        return true
+    }
+
+    protected fun rememberMask(
+        blocks: PlayerAvatarExtendedInfoBlocks,
+        buffer: JagByteBuf,
+        flag: Int,
+        start: Int,
+    ) {
+        // Concurrent first readers can publish equivalent immutable copies.
+        // Never hold a reference to a viewer's Netty packet after publication.
+        val length = buffer.writerIndex() - start
+        if (length > 1024 || blocks.encodedMask != null) return
+        val bytes = ByteArray(length)
+        buffer.buffer.getBytes(start, bytes)
+        blocks.encodedMask = EncodedMask(this, flag, bytes)
+    }
+
+    /** Custom writers must explicitly opt in to per-actor packet templates. */
+    public open val residentDesktop: Boolean get() = false
+
+    public open fun supportsTemplate(flag: Int): Boolean = false
+
     public abstract fun pExtendedInfo(
         buffer: JagByteBuf,
         localIndex: Int,
@@ -68,7 +106,7 @@ public class PlayerAvatarExtendedInfo(
      * wrapped in its own class as we must pass this onto the client-specific
      * implementations.
      */
-    private val blocks: PlayerAvatarExtendedInfoBlocks = PlayerAvatarExtendedInfoBlocks(extendedInfoWriters)
+    internal val blocks: PlayerAvatarExtendedInfoBlocks = PlayerAvatarExtendedInfoBlocks(extendedInfoWriters)
 
     /**
      * The client-specific extended info writers, indexed by the respective [OldSchoolClientType]'s id.
@@ -81,7 +119,7 @@ public class PlayerAvatarExtendedInfo(
      * An int array to track the last cycle during which we recorded other players' appearances.
      * If the values align, the client will utilize its previously cached variant.
      */
-    private val otherAppearanceChangeCycles: IntArray =
+    internal val otherAppearanceChangeCycles: IntArray =
         IntArray(PlayerInfoProtocol.PROTOCOL_CAPACITY) {
             -1
         }
@@ -89,7 +127,8 @@ public class PlayerAvatarExtendedInfo(
     /**
      * The last player info cycle on which our appearance changed.
      */
-    private var lastAppearanceChangeCycle: Int = 0
+    internal var lastAppearanceChangeCycle: Int = 0
+        private set
 
     /**
      * A storage of all the observed chat messages that a player saw in a tick.
@@ -1647,6 +1686,7 @@ public class PlayerAvatarExtendedInfo(
      * making it ready for the next.
      */
     internal fun postUpdate() {
+        blocks.encodedMask = null
         clearTransientExtendedInformation()
         flags = 0
     }
@@ -1656,6 +1696,7 @@ public class PlayerAvatarExtendedInfo(
      * by another avatar.
      */
     internal fun reset() {
+        blocks.encodedMask = null
         flags = 0
         this.lastAppearanceChangeCycle = 0
         this.otherAppearanceChangeCycles.fill(-1)
@@ -1771,6 +1812,79 @@ public class PlayerAvatarExtendedInfo(
         if (flags and PLAYER_RESET != 0) {
             blocks.playerReset.precompute(allocator, huffmanCodec)
         }
+    }
+
+    internal fun acceptsResident(): Boolean =
+        filter is DefaultExtendedInfoFilter &&
+            writers[OldSchoolClientType.DESKTOP.id]?.residentDesktop == true &&
+            !blocks.face.outOfDate
+
+    internal fun compactMask(): Boolean =
+        flags and (APPEARANCE or SAY or SEQUENCE or HITMARKS or FACE or MOVE_SPEED or TEMP_MOVE_SPEED).inv() == 0
+
+    internal fun stageVariants(write: (Int, Int) -> Boolean): Boolean {
+        if (blocks.tinting.observerDependent.isNotEmpty() ||
+            blocks.hitmarkList.elements.any { it.sourceIndex >= 65536 } ||
+            blocks.headbarList.elements.any { it.sourceIndex >= 65536 }
+        ) {
+            return false
+        }
+        precompute()
+        val type = OldSchoolClientType.DESKTOP
+        val fresh = flags and SAY.inv()
+        var added = fresh
+        var returning = fresh
+        if (blocks.moveSpeed.isPrecomputed(type)) {
+            if (blocks.moveSpeed.value != MoveSpeed.DEFAULT_MOVESPEED) added = added or MOVE_SPEED
+            returning = returning or MOVE_SPEED
+        }
+        if (blocks.face.isPrecomputed(type)) {
+            if (blocks.face.hasPersistentTarget()) added = added or FACE
+            returning = returning or FACE
+        }
+        val appearance = if (blocks.appearance.isPrecomputed(type)) APPEARANCE else 0
+        return write(flags, 0) && write(added, 0) && write(returning, 0) &&
+            write(added or appearance, 0) && write(flags, localIndex) && write(returning or appearance, 0)
+    }
+
+    internal fun cacheResidentBlocks() {
+        if (flags and FACE != 0) blocks.face.precompute(allocator, huffmanCodec)
+        if (flags and MOVE_SPEED != 0) blocks.moveSpeed.precompute(allocator, huffmanCodec)
+    }
+
+    internal fun residentAppearance(): ByteBuf? {
+        if (flags and APPEARANCE != 0) blocks.appearance.precompute(allocator, huffmanCodec)
+        return blocks.appearance.getBuffer(OldSchoolClientType.DESKTOP)
+    }
+
+    internal fun supportsTemplate(): Boolean =
+        filter is DefaultExtendedInfoFilter &&
+            writers[OldSchoolClientType.DESKTOP.id]?.supportsTemplate(flags) == true &&
+            (flags and HITMARKS == 0 || blocks.hitmarkList.elements.none { it.sourceIndex >= 0x10000 })
+
+    internal fun hasHits(): Boolean = flags and HITMARKS != 0
+
+    internal fun appearanceVersion(): Int = if (flags and APPEARANCE != 0) lastAppearanceChangeCycle else -1
+
+    internal fun recordAppearance(
+        index: Int,
+        version: Int,
+    ) {
+        otherAppearanceChangeCycles[index] = version
+    }
+
+    internal fun writeTemplate(
+        buffer: ByteBuf,
+        observer: Int,
+        mask: Int = flags,
+    ) {
+        checkNotNull(writers[OldSchoolClientType.DESKTOP.id]).pExtendedInfo(
+            buffer.toJagByteBuf(),
+            localIndex,
+            observer,
+            mask,
+            blocks,
+        )
     }
 
     /**

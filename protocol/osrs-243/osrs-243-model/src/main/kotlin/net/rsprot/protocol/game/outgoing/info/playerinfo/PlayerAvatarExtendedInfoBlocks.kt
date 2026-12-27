@@ -1,6 +1,7 @@
 package net.rsprot.protocol.game.outgoing.info.playerinfo
 
 import net.rsprot.protocol.common.client.OldSchoolClientType
+import net.rsprot.protocol.game.outgoing.info.EncodedMask
 import net.rsprot.protocol.internal.client.ClientTypeMap
 import net.rsprot.protocol.internal.game.outgoing.info.ExtendedInfo
 import net.rsprot.protocol.internal.game.outgoing.info.encoder.ExtendedInfoEncoder
@@ -35,6 +36,9 @@ private typealias TempMoveSpeed = TemporaryMoveSpeed
 public class PlayerAvatarExtendedInfoBlocks(
     writers: List<PlayerAvatarExtendedInfoWriter>,
 ) {
+    @Volatile
+    internal var encodedMask: EncodedMask? = null
+
     public val appearance: Appearance = Appearance(encoders(writers, PEnc::appearance))
     public val moveSpeed: MoveSpeed = MoveSpeed(encoders(writers, PEnc::moveSpeed))
     public val temporaryMoveSpeed: TempMoveSpeed = TempMoveSpeed(encoders(writers, PEnc::temporaryMoveSpeed))

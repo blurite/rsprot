@@ -10,6 +10,8 @@ import net.rsprot.protocol.game.outgoing.info.worker.DefaultProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worker.ProtocolWorker
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityInfo
 import net.rsprot.protocol.internal.checkCommunicationThread
+import net.rsprot.protocol.update.PlayerCandidates
+import net.rsprot.protocol.update.UpdateBatch
 import java.util.concurrent.Callable
 import java.util.concurrent.ForkJoinPool
 import kotlin.Exception
@@ -32,7 +34,7 @@ import kotlin.Exception
  */
 public class PlayerInfoProtocol(
     private val allocator: ByteBufAllocator,
-    private val worker: ProtocolWorker = DefaultProtocolWorker(),
+    internal val worker: ProtocolWorker = DefaultProtocolWorker(),
     private val avatarFactory: PlayerAvatarFactory,
 ) {
     /**
@@ -150,11 +152,48 @@ public class PlayerInfoProtocol(
     internal fun getWorldEntityIndex(idx: Int): Int = worldEntityIndices[idx]
 
     public fun update() {
+        try {
+            beginUpdate(batch)
+            batch.finish()
+        } finally {
+            batch.discard()
+        }
+        finishUpdate()
+    }
+
+    internal var playerCount: Int = 0
+        private set
+
+    internal val batch: UpdateBatch = UpdateBatch()
+    internal val candidates: PlayerCandidates = PlayerCandidates()
+
+    internal fun beginUpdate(batch: UpdateBatch) {
+        prepareUpdate()
+        putBitcodes(batch)
+    }
+
+    internal fun coarseChanged(index: Int): Boolean = lowResolutionPositionRepository.getBuffer(index) != null
+
+    internal fun syncResident(
+        index: Int,
+        info: PlayerInfo,
+        worldId: Int,
+    ) {
+        worldEntityIndices[index] = worldId
+        lowResolutionPositionRepository.update(index, info.avatar.currentCoord)
+    }
+
+    internal fun prepareUpdate() {
         checkCommunicationThread()
         prepare()
-        putBitcodes()
-        prepareExtendedInfo()
-        putExtendedInfo()
+    }
+
+    internal fun finishUpdate(
+        precomputed: Boolean = false,
+        rendered: Boolean = false,
+    ) {
+        if (!precomputed) prepareExtendedInfo()
+        if (!rendered) putExtendedInfo()
         postUpdate()
         recycler.cycle()
         cycleCount++
@@ -168,6 +207,8 @@ public class PlayerInfoProtocol(
      * for every avatar in the world.
      */
     private fun prepare() {
+        playerCount = 0
+        candidates.clear()
         // Synchronize the known low res positions of everyone for this cycle
         for (i in 1..<PROTOCOL_CAPACITY) {
             val info = playerInfoRepository.getOrNull(i)
@@ -175,13 +216,23 @@ public class PlayerInfoProtocol(
             if (info == null) {
                 lowResolutionPositionRepository.markUnused(i)
             } else {
+                playerCount++
                 lowResolutionPositionRepository.update(i, info.avatar.currentCoord)
             }
             lowResolutionPositionRepository.prepareLowResBuffer(i)
+            if (lowResolutionPositionRepository.getBuffer(i) != null) {
+                candidates.requireIndex(i)
+            }
             try {
                 if (info != null) {
                     worldEntityIndices[i] = info.resolveWorldEntityIndex()
                     info.prepareBitcodes()
+                    if (worldEntityIndices[i] == WorldEntityInfo.ROOT_WORLD) {
+                        val coord = info.avatar.currentCoord
+                        candidates.add(i, coord.x, coord.z, coord.level)
+                    } else {
+                        candidates.requireIndex(i)
+                    }
                 }
             } catch (e: Exception) {
                 worldEntityIndices[i] = WorldEntityInfo.ROOT_WORLD
@@ -199,9 +250,14 @@ public class PlayerInfoProtocol(
      * Writes the bitcodes for each avatar in the world according to the implementation
      * defined by the [worker].
      */
-    private fun putBitcodes() {
+    internal fun putBitcodes(
+        batch: UpdateBatch,
+        selected: BooleanArray? = null,
+        include: Boolean = false,
+    ) {
         execute {
-            pBitcodes()
+            if (selected != null && selected[localIndex] != include) return@execute
+            pBitcodes(batch)
         }
     }
 
@@ -214,7 +270,7 @@ public class PlayerInfoProtocol(
      * will be generated. Anything else, however, will be computed on demand
      * without an intermediate byte buffer.
      */
-    private fun prepareExtendedInfo() {
+    internal fun prepareExtendedInfo() {
         execute {
             precomputeExtendedInfo()
         }
@@ -227,8 +283,9 @@ public class PlayerInfoProtocol(
      * as most of the extended info blocks will be cached.
      * If direct buffers are used, fast native memory copy invocations will be used.
      */
-    private fun putExtendedInfo() {
+    internal fun putExtendedInfo(skip: BooleanArray? = null) {
         execute {
+            if (skip != null && skip[localIndex]) return@execute
             putExtendedInfo()
         }
     }
