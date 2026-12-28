@@ -20,7 +20,14 @@ layout(binding=2,std430) writeonly buffer Result { uint rows[]; };
 #define viewer (viewerIndex+1u)
 shared uint packet[2048];
 shared uint members[254];
-shared uint masks[508], starts[508];
+#ifdef PLAYER
+#define MAX_MASKS 1280
+#define MAX_MEMBERS 2047
+#else
+#define MAX_MASKS 508
+#define MAX_MEMBERS 508
+#endif
+shared uint masks[MAX_MASKS], starts[MAX_MASKS];
 
 void beginRow() {
     for(uint i=lane;i<2048;i+=ISPC_GROUP_SIZE) packet[i]=0;
@@ -49,7 +56,7 @@ void put(inout uint bit, uint n, uint val) {
 }
 void addMask(inout uvec4 at, uint desc) {
     if(desc==0) return;
-    if(at.z<508) {
+    if(at.z<MAX_MASKS) {
         masks[at.z]=desc;
         starts[at.z]=at.y;
     }
@@ -70,7 +77,7 @@ void publish(uvec4 total, uint changedLists) {
     uint base=viewerIndex*4u;
     uint payload=2048u*132u+viewerIndex*10016u;
     if(lane==0) {
-        rows[base]=total.w<=508 && bytes<=29000 && header<=8192 && total.z<=508 ? bytes : 0xffffffffu;
+        rows[base]=total.w<=MAX_MEMBERS && bytes<=29000 && header<=8192 && total.z<=MAX_MASKS ? bytes : 0xffffffffu;
         rows[base+1]=total.w;
         rows[base+2]=changedLists;
     }
@@ -86,7 +93,7 @@ void publish(uvec4 total, uint changedLists) {
             for(uint i=lane;i<2048;i+=ISPC_GROUP_SIZE) packet[i]=0;
             barrier();
         }
-        for(uint i=lane;i<min(total.z,508u);i+=ISPC_GROUP_SIZE) {
+        for(uint i=lane;i<min(total.z,uint(MAX_MASKS));i+=ISPC_GROUP_SIZE) {
             uint dest=header+starts[i], size=masks[i]>>24, src=masks[i]&0xffffff;
             if(dest+size<=window || dest>=window+8192) continue;
             uint j=dest<window ? window-dest : 0;

@@ -36,7 +36,8 @@ import java.util.concurrent.Executors
 private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
     private val standard = java.lang.Boolean.getBoolean("net.rsprot.standardReplay")
     private val smoke = java.lang.Boolean.getBoolean("net.rsprot.smokeReplay")
-    private val transition = scenario == "transition"
+    private val zones = scenario == "zones"
+    private val transition = scenario == "transition" || zones
     private val dynamic = scenario == "dynamic"
     private val visibility = scenario == "visibility"
 
@@ -161,6 +162,13 @@ private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
 
     private val npcs =
         Array(npcCount) { i -> factory.alloc(i, 100, 0, x(i, npcWidth), z(i), specific = visibility && i == 7) }
+
+    // Add one NPC per remote zone. Replace a quarter of the zones per tick
+    // so an eight-tick replay visits more keys than the device table holds.
+    private val remote =
+        Array(if (zones) 15964 else 0) { i ->
+            factory.alloc(10000 + i, 100, 0, (i % 512) * 8, 6400 + (i / 512) * 8)
+        }
 
     private fun excluded(
         player: Int,
@@ -380,12 +388,27 @@ private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
         if (dynamic && t >= 0) changeWorld(t)
         if (visibility && t >= 0) changeVisibility(t)
         if (transition && t >= 0) {
+            for (i in t % 4 until remote.size step 4) {
+                val z = 6656 + (t / 4) * 256 + (i / 512) * 8
+                remote[i].teleport(0, (i % 512) * 8, z, true)
+            }
             viewers[0].playerInfo.avatar.hidden = t == 4
             if (t == 1) viewers[1].playerInfo.avatar.extendedInfo.setColour(1, 3)
             if (t == 2) viewers[2].playerInfo.avatar.extendedInfo.setTinting(0, 1, 2, 3, 4, 5)
-            if (t == 4) {
-                factory.release(npcs[7])
-                npcs[7] = factory.alloc(7, 4100 + t, 0, 3202, 3203)
+            // The odd index is stationary. Cover absent ticks, cross-zone replacement,
+            // same-zone re-entry and a replacement with unchanged list position.
+            when (t) {
+                0 -> factory.release(npcs[7])
+                2 -> npcs[7] = factory.alloc(7, 4102, 0, 3202, 3203)
+                3, 4, 5 -> {
+                    factory.release(npcs[7])
+                    npcs[7] = factory.alloc(7, 4100 + t, 0, if (t == 5) 3211 else 3202, 3203)
+                }
+                6 -> {
+                    npcs[7].teleport(0, 3220, 3203, true)
+                    npcs[7].teleport(0, 3211, 3203, true)
+                }
+                7 -> npcs[7].extendedInfo.setSequence(808, 0)
             }
         }
         if (standard) {
@@ -448,7 +471,7 @@ public fun main(args: Array<String>) {
                 "full", "packed" -> 256
                 "churn" -> 25
                 "resize" -> 400
-                "dynamic", "mixed", "transition", "visibility" -> 16
+                "dynamic", "mixed", "transition", "visibility", "zones" -> 16
                 else -> error("Unknown workload $scenario")
             }
         val world = World(size, scenario, worker)

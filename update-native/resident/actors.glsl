@@ -164,6 +164,7 @@ void applyActor(uint e) {
     d[a+22]=both==stale ? d[a+20] : encode(base+320,both&~4u,seq,text,hit,body,false,true);
 #else
     uint a=npcBase+id*12;
+    int reentry=0;
 #ifndef __cplusplus
     uint k=key(x>>3,z>>3,level), old=uint(d[a+10]);
     if(old==0 || k!=uint(d[old])) {
@@ -171,9 +172,9 @@ void applyActor(uint e) {
         enterZone(k,id,a);
     } else if(d[a+11]!=int(words[e+9]) ||
               (uint(d[npcMasks+id*64+30])>>8)!=(words[e+11]>>8)) {
-        // Left the zone and returned between updates. Rebuild from the
-        // authoritative list on the next tick.
-        atomicOr(d[0],1);
+        // Same cell, new arrival position. Discard the previous slot in zones.comp.
+        reentry=4;
+        enterZone(k,id,a);
     }
 #endif
     d[a+11]=int(words[e+9]);
@@ -184,7 +185,8 @@ void applyActor(uint e) {
         for(uint j=0;j<64;j++) d[allowedBase+id*64+j]=int(words[extraBase()+allowed-1+j]);
     }
     uint movement=words[e+8];
-    d[a+4]=int((movement&24)!=0);
+    // Teleport, new generation, and same-cell re-entry are independent.
+    d[a+4]=int((movement&24)!=0)|int((movement>>29)&2)|reentry;
     uint meta=npcMasks+id*64+28;
     d[meta]=int(misc); d[meta+1]=int(words[e+10]); d[meta+2]=int(words[e+11]);
     d[a+5]=int((movement&8)==0);

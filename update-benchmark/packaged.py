@@ -82,7 +82,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", help="Expected host platform, e.g. linux-x64")
     parser.add_argument("--hardware", action="store_true", help="Require a physical Vulkan/Metal device")
-    parser.add_argument("--full", action="store_true", help="Use 2,000 players, 10,000 NPCs and 232 captures per backend")
+    parser.add_argument("--full", action="store_true", help="Use 2,000 players, 10,000–25,964 NPCs and 240 captures per backend")
     args = parser.parse_args()
     os_name = {"darwin": "macos", "win32": "windows", "linux": "linux"}[sys.platform]
     arch = {"amd64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}[platform.machine().lower()]

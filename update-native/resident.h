@@ -82,7 +82,7 @@ private:
         // output pairs, 14 one-time staging for a JVM history import.
         allocate(5, inputBytes);
         allocate(6, 2048 * (24 + 448 + 65 + 3) * 4);
-        allocate(7, (2048 * 12 + 65536 * (76 + 28 + 64) + 8192 * 516) * 4);
+        allocate(7, (2048 * 12 + 65536 * (76 + 28 + 64) + 32768 * 516) * 4);
         allocate(8, playerBytes);
         allocate(9, npcBytes);
         for (int i = 10; i < 14; ++i) allocate(i, frameBytes);
@@ -186,12 +186,16 @@ public:
         }
         stamp(2);
         if (npcs) {
-            runPass(3, 8192, 256);
+            runPass(3, 32768, 256);
             computeBarrier();
         }
         stamp(3);
         runPass(4, 2047, 0, 0, slot);
         stamp(4);
+        // Only profiling needs a hard boundary between the independent packet passes.
+        if (timestamps && !playersOnly)
+            vkCmdPipelineBarrier(commands, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+                                 0, 0, nullptr, 0, nullptr, 0, nullptr);
         if (!playersOnly) runPass(5, 2047, 0, 0, slot);
         stamp(5);
         finishCommands();

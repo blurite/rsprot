@@ -99,7 +99,9 @@ public class InfoProtocols(
                 val complete = resident.complete
                 System.err.println(
                     "host,${world - start},${ready - world},${complete - ready},${publish - complete}," +
-                        "${players - publish},${finish - players}",
+                        "${players - publish},${finish - players}," +
+                        "${resident.playerStageNanos},${resident.npcStageNanos}," +
+                        "${resident.playerPublishNanos},${resident.npcPublishNanos}",
                 )
             }
             return

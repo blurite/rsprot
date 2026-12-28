@@ -24,7 +24,7 @@ reference = args.backend in ("stock", "standard")
 baseline = args.against
 cp = (args.directory / ("stock.cp" if args.backend == "stock" else "current.cp")).read_text().strip()
 rows = []
-for case in ("full", "mixed", "churn", "dynamic", "transition", "visibility", "resize", "packed"):
+for case in ("full", "mixed", "churn", "dynamic", "transition", "visibility", "resize", "packed", "zones"):
     start = time.monotonic()
     samples = 64 if not (args.smoke or args.one_cycle) and case in ("full", "mixed", "churn") else 8
     cmd = [
@@ -37,14 +37,14 @@ for case in ("full", "mixed", "churn", "dynamic", "transition", "visibility", "r
     ]
     result = subprocess.run(cmd, stdout=subprocess.PIPE, text=True, check=True)
     ticks = [line.split(",") for line in result.stdout.splitlines() if line.startswith("capture,")]
-    if args.backend == "standard" or (args.bundled and args.backend in ("simd", "gpu")):
+    if args.backend in ("standard", "simd", "gpu"):
         def delta(name):
             values = [int(row.split(",")[1]) for row in result.stdout.splitlines() if row.startswith(name + ",")]
             if len(values) != 2:
                 raise RuntimeError(f"Missing {name} counters for {case}")
             return values[1] - values[0]
 
-        expected = {"transition": 7, "dynamic": 0}.get(case, samples)
+        expected = 0 if case == "dynamic" else samples
         if args.backend == "standard":
             if any(delta(field) for field in ("assembledTicks", "residentTicks", "residentPlayerOnlyTicks", "uploadedBytes")):
                 raise RuntimeError(f"Standard Kotlin replay used joint or native assembly for {case}")

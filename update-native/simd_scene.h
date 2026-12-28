@@ -123,7 +123,7 @@ constexpr uint frameSize = 2048 * (528 + 40064);
 struct Packet {
     uint* header;
     unsigned char *list, *start, *out;
-    uint descriptors[508], used = 0, size = 0;
+    uint descriptors[2047], used = 0, size = 0;
     Bits pending = 0;
     unsigned int bits = 0;
 
@@ -154,7 +154,7 @@ struct Packet {
     }
     void mask(uint descriptor) {
         if (!descriptor) return;
-        if (used < 508) descriptors[used++] = descriptor;
+        if (used < 2047) descriptors[used++] = descriptor;
         size += descriptor >> 24;
     }
     void finish(const int* data, uint count, uint changed) {
@@ -163,7 +163,7 @@ struct Packet {
             bits -= 8;
             *out++ = pending >> bits;
         }
-        if (count > 508 || size + (out - start) > 29000) return;
+        if (count > 2047 || size + (out - start) > 29000) return;
         for (uint i = 0; i < used; ++i) {
             uint desc = descriptors[i], n = desc >> 24;
             std::memcpy(out, data + (desc & 0xffffff), n);
@@ -294,9 +294,12 @@ struct Scene {
             auto a = npc.data() + npcBase + id * 12;
             uint old = a[10];
             Bits order = arrival(id);
-            n.applyActor(at);
-            previous.push_back(id);
-            uint k = key(a[0] >> 3, a[1] >> 3, a[2]);
+            bool deleted = (input[at + 8] & 0x80000000u) != 0;
+            if (!deleted) {
+                n.applyActor(at);
+                previous.push_back(id);
+            }
+            uint k = deleted ? 0 : key(a[0] >> 3, a[1] >> 3, a[2]);
             if (old && old != k) {
                 auto& zone = zones.at(old);
                 auto& ids = zone.ids;
@@ -306,6 +309,7 @@ struct Scene {
                 if (!zone.dirty) dirty.push_back(old);
                 zone.dirty = true;
             }
+            if (deleted) { a[10] = 0; continue; }
             auto& zone = zones[k];
             if (!zone.dirty) dirty.push_back(k);
             zone.dirty = true;
@@ -313,7 +317,7 @@ struct Scene {
                 zone.reorder = true;
                 a[10] = k;
                 zone.ids.push_back(id);
-            } else if (order != arrival(id)) return false;
+            } else if (order != arrival(id)) zone.reorder = true;
         }
         for (uint k : dirty) {
             auto& zone = zones.at(k);
@@ -404,7 +408,7 @@ struct Scene {
             if (old != now || (now & b.appearance)) changed |= 1u << i;
             if (row.quiet[i] != quiet[i]) stationary |= 1u << i;
         }
-        if (count > 508) return;
+        if (count > 2047) return;
 
         // Skip whole stretches of inactive actors with one population count.
         // Preserve the four pass boundaries and their independent byte padding.
@@ -558,7 +562,7 @@ struct Scene {
         for (uint i = 0; i < row.count; ++i) removed[i/64] |= Bits(1) << (i & 63);
         for (uint i = 0; i < used; ++i) {
             uint id = selected[i], old = rank[id];
-            if (!old) continue;
+            if (!old || (d[npcBase + id * 12 + 4] & 2)) continue;
             removed[(old-1)/64] &= ~(Bits(1) << ((old-1) & 63));
             if (!v[8] && !d[npcBase + id * 12 + 4]) {
                 keep[old] = true;
@@ -583,14 +587,15 @@ struct Scene {
         for (uint i = 0; i < used; ++i) {
             uint id = selected[i];
             if (keep[rank[id]]) continue;
-            if (!rank[id]) added[count/64] |= Bits(1) << (count & 63);
+            if (!rank[id] || (d[npcBase + id * 12 + 4] & 2)) added[count/64] |= Bits(1) << (count & 63);
             next[count++] = id;
             auto a = d + npcBase + id * 12;
             addNpc(packet, v, a, d + npcMasks + id * 64 + 28, id, a[9]);
             packet.mask(a[9]);
         }
         if (packet.used) packet.put(16, 65535);
-        bool changed = row.count != count || std::memcmp(row.prior, next, count * 4);
+        bool changed = added[0] || added[1] || added[2] || row.count != count ||
+                       std::memcmp(row.prior, next, count * 4);
         if (changed) {
             for (uint i = 0; i < row.count; ++i) rank[row.prior[i]] = 0;
             row.count = count;
@@ -623,7 +628,7 @@ Scene& scene() {
 } // namespace simd
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_net_rsprot_protocol_update_NativeUpdates_beginSimd(JNIEnv* env, jobject, jobject input, jint bytes,
+Java_net_rsprot_protocol_update_NativeUpdates_beginSimdV4(JNIEnv* env, jobject, jobject input, jint bytes,
                                                        jobject seed, jint slot) {
     try {
         auto data = static_cast<const uint32_t*>(address(env, input, bytes));

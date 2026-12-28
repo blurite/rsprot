@@ -28,6 +28,15 @@ internal class ResidentUpdates {
         private set
     var complete: Long = 0
         private set
+    var playerStageNanos: Long = 0
+        private set
+    var npcStageNanos: Long = 0
+        private set
+    var playerPublishNanos: Long = 0
+        private set
+    var npcPublishNanos: Long = 0
+        private set
+
     private val token = Any()
     private val playerToken = Any()
     private val worlds = IntArray(2048)
@@ -95,7 +104,7 @@ internal class ResidentUpdates {
         if (RSProtFlags.captureChat || RSProtFlags.captureSay) return false
         playersOnly = instances || RSProtFlags.npcInfoPreferClosestNpcs ||
             (npcs.hasCustomFilter && npcs.visibilityFilter == null)
-        if (!playersOnly && npcs.avatarRepository.changes?.populationChanged != false) return false
+        if (!playersOnly && npcs.avatarRepository.changes == null) return false
         val reset = nextPlayer != PlayerInfoProtocol.cycleCount || nextNpc != NpcInfoProtocol.cycleCount
         val result =
             UpdateBatch.resident(
@@ -137,18 +146,28 @@ internal class ResidentUpdates {
                 if (profile) complete = System.nanoTime()
                 for (i in 1 until active.size) {
                     if (!active[i]) continue
-                    if (!playerRows.valid(i, 508)) return@resident false
+                    if (!playerRows.valid(i, 2047)) return@resident false
                     if (!playersOnly && !npcRows.valid(i, 149)) return@resident false
                 }
+                val validated = if (profile) System.nanoTime() else 0L
                 for (i in 1 until active.size) {
-                    if (i and 63 == 0) observers.flush(npcs.avatarRepository, (i ushr 6) - 1)
                     if (!active[i]) continue
                     val player = checkNotNull(players.getPlayerInfo(i))
                     players.syncResident(i, player, worlds[i])
                     player.publishResident(playerRows, versions, changedAppearances)
-                    if (!playersOnly) checkNotNull(npcs.getOrNull(i)).publishResident(npcRows, observers)
                 }
-                observers.flush(npcs.avatarRepository, 31)
+                val published = if (profile) System.nanoTime() else 0L
+                if (!playersOnly) {
+                    for (i in 1 until active.size) {
+                        if (i and 63 == 0) observers.flush(npcs.avatarRepository, (i ushr 6) - 1)
+                        if (active[i]) checkNotNull(npcs.getOrNull(i)).publishResident(npcRows, observers)
+                    }
+                    observers.flush(npcs.avatarRepository, 31)
+                }
+                if (profile) {
+                    playerPublishNanos = published - validated
+                    npcPublishNanos = System.nanoTime() - published
+                }
                 true
             }
         if (result) {
@@ -223,6 +242,7 @@ internal class ResidentUpdates {
         fresh: Boolean,
         instances: Boolean,
     ): Int {
+        val start = if (profile) System.nanoTime() else 0L
         extraWords = 0
         changedAppearances.fill(0L)
         var at = 2
@@ -291,17 +311,21 @@ internal class ResidentUpdates {
         if (playerCount < 64) return 0
         val playerRecords = (at - 2) / 16
         words.put(0, playerRecords)
+        val records = if (profile) System.nanoTime() else 0L
         if (playersOnly) {
             words.put(1, Int.MIN_VALUE)
         } else {
             at = stageNpcs(npcs, fresh, at)
+            if (profile) npcStageNanos = System.nanoTime() - records
             if (at == 0) return 0
         }
         if (extraWords != 0) {
             words.position(at).put(extra, 0, extraWords).clear()
             at += extraWords
         }
+        val bodies = if (profile) System.nanoTime() else 0L
         at = stagePlayerBodies(players, playerRecords, at, fresh)
+        if (profile) playerStageNanos = (records - start) + (System.nanoTime() - bodies)
         if (at == 0) return 0
         input.clear()
         uploadBytes = at * 4L +
@@ -364,12 +388,22 @@ internal class ResidentUpdates {
         while (cursor in changes.arrivals.indices) {
             val i = cursor
             cursor = if (fresh) i + 1 else changes.dirty.nextSetBit(i + 1)
-            val npc = npcs.avatarRepository.getOrNull(i) ?: continue
+            val npc = npcs.avatarRepository.getOrNull(i)
+            if (npc == null) {
+                if (fresh) continue
+                // A deletion only needs the index and the sign bit of the movement word.
+                words.put(at, i)
+                words.put(at + 8, Int.MIN_VALUE)
+                at += 12
+                changed++
+                continue
+            }
+            val allocated = npc.details.allocateCycle == NpcInfoProtocol.cycleCount
             val d = npc.details
             val ext = npc.extendedInfo
             if (i == 65535 || d.currentCoord.invalid() || d.id !in 0..0xFFFFFF ||
                 d.priorityBitcode and 1 == 0 || npc.size !in 1..255 ||
-                d.renderDistance !in 0..255 || d.allocateCycle == NpcInfoProtocol.cycleCount || !ext.acceptsResident()
+                d.renderDistance !in 0..255 || !ext.acceptsResident()
             ) {
                 return 0
             }
@@ -380,7 +414,7 @@ internal class ResidentUpdates {
             words.put(at + 2, d.currentCoord.encode())
             words.put(at + 3, definition)
             val compact = ext.compactMask()
-            if (fresh || !compact) {
+            if (fresh || allocated || !compact) {
                 extendedNpc[i] = ext.persistentMask() and NpcAvatarExtendedInfo.FACE.inv() != 0
             }
             var flags = if (compact && !extendedNpc[i]) npcMask(ext, at) else -1
@@ -411,7 +445,8 @@ internal class ResidentUpdates {
                 }
             }
             words.put(at + 7, distance)
-            words.put(at + 8, d.movementType or ((d.firstStep and 7) shl 11) or ((d.secondStep and 7) shl 8))
+            val movement = d.movementType or ((d.firstStep and 7) shl 11) or ((d.secondStep and 7) shl 8)
+            words.put(at + 8, if (allocated) movement or (1 shl 30) else movement)
             words.put(at + 9, arrival.toInt())
             words.put(at + 10, d.spawnCycle)
             words.put(at + 11, size or ((arrival ushr 32).toInt() shl 8))

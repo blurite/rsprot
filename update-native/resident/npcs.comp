@@ -74,8 +74,9 @@ void main() {
         if(id==65535) { put(at.x,3,7); continue; }
         uint a=actor(id);
         state[row+1+at.w]=id;
-        if(at.w>=count || prior[at.w]!=id) atomicOr(changed,1);
-        uint rank=items[i]>>16;
+        bool allocated=(d[a+4]&2)!=0;
+        if(at.w>=count || prior[at.w]!=id || allocated) atomicOr(changed,1);
+        uint rank=allocated ? 0 : items[i]>>16;
         if(rank==0) atomicOr(added[at.w/32],1u<<(at.w&31));
         else atomicAnd(removed[(rank-1)/32],~(1u<<((rank-1)&31)));
         member(at.w++,id);

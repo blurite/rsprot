@@ -10,10 +10,23 @@ layout(binding=2,std430) buffer NpcViews { int view[]; };
 layout(push_constant) uniform Params { uint offset, count; } p;
 #ifndef PLAYER
 void enterZone(uint k, uint id, uint a) {
-    for(uint j=0;j<64;j++) {
-        uint z=cell(k,j);
-        int old=atomicCompSwap(d[z],0,int(k));
-        if(old!=0 && old!=int(k)) continue;
+    // An empty zone becomes a tombstone. Search past it for an existing key
+    // before claiming the first free slot. Only the later zone pass frees slots.
+    for(uint attempt=0;attempt<64;attempt++) {
+        uint z=0;
+        int expected=0;
+        for(uint j=0;j<64;j++) {
+            uint b=cell(k,j);
+            int keyAt=atomicAdd(d[b],0);
+            if(keyAt==int(k)) { z=b; expected=keyAt; break; }
+            if(keyAt<=0 && z==0) { z=b; expected=keyAt; }
+            if(keyAt==0) break;
+        }
+        if(z==0) break;
+        if(expected!=int(k)) {
+            int old=atomicCompSwap(d[z],expected,int(k));
+            if(old!=expected && old!=int(k)) continue;
+        }
         int rank=atomicAdd(d[z+2],1);
         if(rank>=256) atomicOr(d[0],1);
         else d[z+260+rank]=int(id);
@@ -32,6 +45,12 @@ void main() {
     uint e=p.offset+i*16;
 #else
     uint e=p.offset+i*12;
+    if((words[e+8]&0x80000000u)!=0) {
+        uint a=npcBase+words[e]*12, old=uint(d[a+10]);
+        if(old!=0) atomicOr(d[old+3],1);
+        d[a+10]=0;
+        return;
+    }
 #endif
     applyActor(e);
 #ifdef PLAYER

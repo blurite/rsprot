@@ -61,7 +61,7 @@ void selectMembers(uint v) {
     barrier();
     for(uint i=lane;i<used;i+=ISPC_GROUP_SIZE) {
         uint e=chosen[i], id=e&65535;
-        if(e>=65536 && d[v+8]==0 && d[actor(id)+4]==0) {
+        if(e>=65536 && d[v+8]==0 && (d[actor(id)+4]&3)==0) {
             keep[(e>>16)-1]=1;
             atomicMax(processed,e>>16);
         }

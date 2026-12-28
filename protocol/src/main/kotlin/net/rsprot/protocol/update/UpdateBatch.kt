@@ -52,7 +52,7 @@ private object NativeUpdates {
         frame: Int,
     ): ByteBuffer
 
-    external fun residentV3(
+    external fun residentV4(
         input: ByteBuffer,
         bytes: Int,
         players: Int,
@@ -61,7 +61,7 @@ private object NativeUpdates {
         slot: Int,
     ): ByteBuffer
 
-    external fun beginSimd(
+    external fun beginSimdV4(
         input: ByteBuffer,
         bytes: Int,
         seed: ByteBuffer?,
@@ -227,7 +227,7 @@ public class UpdateBatch {
                 val players = playerFrames[slot]
                 val npcs = npcFrames[slot]
                 if (UpdateBackend.selected == UpdateBackend.SIMD) {
-                    if (!NativeUpdates.beginSimd(input, bytes, history, slot)) return false
+                    if (!NativeUpdates.beginSimdV4(input, bytes, history, slot)) return false
                     dispatch(NativeUpdates::renderSimd)
                     players.output =
                         NativeUpdates.simdFrame(slot, false).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
@@ -235,7 +235,7 @@ public class UpdateBatch {
                         NativeUpdates.simdFrame(slot, true).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
                 } else {
                     players.output =
-                        NativeUpdates.residentV3(input, bytes, input.getInt(0), input.getInt(4), history, slot)
+                        NativeUpdates.residentV4(input, bytes, input.getInt(0), input.getInt(4), history, slot)
                             .asReadOnlyBuffer().order(ByteOrder.nativeOrder())
                     npcs.output = NativeUpdates.npcFrame(slot).asReadOnlyBuffer().order(ByteOrder.nativeOrder())
                 }

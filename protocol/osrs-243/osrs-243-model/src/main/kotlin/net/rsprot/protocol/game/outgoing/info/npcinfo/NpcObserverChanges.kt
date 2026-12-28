@@ -26,7 +26,12 @@ internal class NpcObserverChanges {
     ) {
         for (i in 0 until size) {
             val id = touched[i]
-            repository.getOrNull(id)?.publishObservers(word, added[id], removed[id])
+            val npc = repository.getOrNull(id)
+            if (npc != null) {
+                // The old generation's tracker was reset when the slot was reused.
+                val allocated = npc.details.allocateCycle == NpcInfoProtocol.cycleCount
+                npc.publishObservers(word, added[id], if (allocated) 0L else removed[id])
+            }
             added[id] = 0L
             removed[id] = 0L
         }

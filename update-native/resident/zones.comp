@@ -20,7 +20,7 @@ void main() {
     uint alive=0;
     for(uint i=2*lane;i<min(2*lane+2,n);i++) {
         int id=d[z+4+i];
-        bool keep=d[npcBase+12*id+10]==int(z);
+        bool keep=d[npcBase+12*id+10]==int(z) && (d[npcBase+12*id+4]&4)==0;
         previous[i]=keep ? id : -1;
         alive+=uint(keep);
     }
@@ -50,6 +50,7 @@ void main() {
     barrier();
     if(lane==0) {
         if(total>p.limit) atomicOr(d[0],2);
+        if(total==0) d[z]=-1;
         d[z+1]=int(min(total,p.limit));
         d[z+2]=0;
         d[z+3]=0;

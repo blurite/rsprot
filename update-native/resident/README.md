@@ -22,7 +22,7 @@ Words 0 and 1 give the number of **records** for players and NPCs, respectively.
 | 5 | Speech | Speech |
 | 6 | Unused byte, self type, other type, value | Same |
 | 7 | Prior coordinate for imports | Render distance in the low byte, optional visibility offset plus one above |
-| 8 | Inclusive build-area minimum X and Z | Movement type, second step at bit 8, first at bit 11 |
+| 8 | Inclusive build-area minimum X and Z | Movement type, second step at bit 8, first at bit 11, new allocation at bit 30 and removal at bit 31 |
 | 9 | Inclusive build-area maximum X and Z | Low 32 bits of zone arrival sequence |
 | 10 | Predicted adaptive range | Spawn clock |
 | 11 | Preferred range | Footprint size, then 24 more arrival bits. Zero size hides the NPC |
@@ -30,6 +30,8 @@ Words 0 and 1 give the number of **records** for players and NPCs, respectively.
 | 13 | Absolute offset of appearance, just past any new facing body | |
 | 14 | Appearance length including its transformed length byte | |
 | 15 | Reset prior NPC membership in bit 0, NPC view distance above. Bit 31 switches to an instance record offset | |
+
+A removal needs only words 0 and 8. A release followed by allocation at the same index produces a single replacement record. Its old observer membership expires even if the new NPC occupies the same ordered slot. Re-entering the same zone moves an NPC to the end of the arrival order. These controls require the V4 native entry points. Rebuild the native library with the matching Kotlin module.
 
 Both record arrays precede the variable data. Two ASCII characters fit inline in word 5. Other strings use a length in the upper byte and an offset from the end of the record arrays in the lower 24 bits. NPC facing data uses that same origin, starting with a length word. Player facing and appearance bodies come last. Variable data is padded to whole words.
 
@@ -46,7 +48,7 @@ All offsets in this section are relative to the first word after the two record 
 ## State and publication
 
 - Each player has 24 words of device state followed in a separate region by 448 mask words. Six 64-word slots hold current, promotion, returning, stale, self and returning-stale variants. The remaining 64 words cache the two variable bodies. A separate 65-word slot holds instance data. Three arrays of 2,048 words mirror packed coordinates and visibility, movement widths and flags, and appearance versions for coalesced classification. A descriptor packs a byte length into the top byte and a source word offset into the low 24 bits.
-- Each NPC has 12 state words and 64 mask words. The second mask variant includes cached facing for new observers. The final slot at word 60 stores the persistent facing-only variant used after transient masks expire. The device also reserves 28 words per NPC for other persistent masks and 64 words for visibility. Zone key zero denotes an unused hash slot. New entries are ranked by arrival sequence to preserve server insertion order.
+- Each NPC has 12 state words and 64 mask words. The second mask variant includes cached facing for new observers. The final slot at word 60 stores the persistent facing-only variant used after transient masks expire. The device also reserves 28 words per NPC for other persistent masks and 64 words for visibility. The GPU keeps the 32,768-slot zone table after the mask and visibility arrays so persistent mask offsets fit in 24 bits. Key zero ends a lookup. Key -1 marks an emptied cell that can be reused after checking the rest of the probe chain for the same key. New entries are ranked by arrival sequence to preserve server insertion order.
 - Each player history entry stores previous membership and stationary state in its low two bits, with the observed appearance version above. Each NPC history row stores a count and up to 149 ordered IDs. The reverse lookup exists only in shared memory during the dispatch.
 - Each output frame starts with 2,048 four-word headers. Words 0 and 1 hold length and count. For player rows, words 2 and 3 are 32-bit masks indicating which 64-player groups need membership or appearance updates and which need stationary updates. For NPC rows, word 2 marks a changed list. A separate region of 2,048 rows with a 128-word stride follows. Player bits at words 0 and 64 describe membership and stationary state respectively. Read each 64-bit word only when its corresponding header bit is set. Unchanged data may be stale. NPC rows contain ordered 16-bit IDs at word 0, removed old slots at word 80 and added new slots at word 86. A zero change flag leaves the prior list intact. Payloads start at byte `2048 * 528` and have a 40,064-byte stride.
 - On the host, player indices are expanded from the mirrored bitmaps only for readers and ordinary encoding. [NpcObserverChanges](../../protocol/osrs-243/osrs-243-model/src/main/kotlin/net/rsprot/protocol/game/outgoing/info/npcinfo/NpcObserverChanges.kt) merges additions and removals for a word of 64 viewers before publishing to each affected NPC. This requires a single writer after worker completion.

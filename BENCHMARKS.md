@@ -56,6 +56,24 @@ Churn   SIMD    4   6.68×  ███████
 
 [Timing summary](update-benchmark/timings.csv) · [Raw samples](update-benchmark/samples.csv) · [Packet digests and backend counters](update-benchmark/parity.csv)
 
+## Live OpenRune GPU profile
+
+A separate local revision 243 run used 2,000 scripted TCP clients and one interactive player on an RTX 3080. The scripted clients authenticated, walked, chatted and read framed packets. They skipped payload decoding. The test server used a higher loopback connection limit and dedicated test login workers. OpenRune also maintains headless protocol views. Separate snapshots after the sample found 2,011 total viewer slots and about 26,000 allocated NPCs across the world.
+
+After ten settling ticks, **100 of 100 cycles used joint GPU updates**, including all 44 cycles with NPC population changes. The server recorded 38 allocations and 37 releases. Occupancy peaked at 15,212 zones. Player logins during the ramp still caused fallback and are outside this window.
+
+| Live measurement | Median ms | p95 ms |
+|---|---:|---:|
+| Game cycle including RSProt | 83.340 | 93.449 |
+| RSProt update call | 10.344 | 15.059 |
+| Player work | 4.336 | 6.515 |
+| NPC work | 4.800 | 7.247 |
+| Shared work | 1.037 | 2.087 |
+| GPU player dispatch alone | 0.715 | 2.664 |
+| GPU NPC dispatch alone | 0.749 | 2.815 |
+
+The live timer covers `InfoProtocols.update()`. [Profiling](#profiling-the-update) includes host work and waits. The GPU dispatches are subsets of player and NPC work. Each percentile is computed independently. These timings include profiling overhead and exclude packet retrieval and socket writes from the RSProt call.
+
 ## Workloads
 
 | Timed scenario | What happens each tick |
@@ -64,11 +82,12 @@ Churn   SIMD    4   6.68×  ███████
 | **Mixed** | 125 groups of 16 players and 80 NPCs. Half of each population walks and an eighth speaks. |
 | **Churn** | 80 groups start with 25 players and 125 NPCs. Players switch rooms, planes, coarse regions and hidden state. NPCs walk or teleport across zones. Up to 157 NPCs compete for 149 slots. Actors also change appearance, take hits, speak and animate. |
 
-Five additional cases check correctness. Each runs for eight measured ticks. The counts below show where SIMD and Vulkan performed the update. Kotlin handles the remaining work.
+Six additional cases check correctness. Each replay covers eight ticks. The zones case runs in the parity suite. The counts below show where SIMD and Vulkan performed the update. Kotlin handles the remaining work.
 
 | Case | Behaviour under test | Joint ticks | Player-only ticks |
 |---|---|---:|---:|
-| Transition | Appearance, tint, hiding, reappearance and replacing an NPC at the same index | 7 | 0 |
+| Transition | Appearance, tint, hiding, NPC despawn, respawn, index reuse and same-zone re-entry | 8 | 0 |
+| Zones | Transition plus 15,964 remote NPCs in separate zones. A quarter move to new zones per tick | 8 | 0 |
 | Dynamic | Login, logout, reconnect, instances, custom callbacks, high IDs, equipment and extended masks | 0 | 6 |
 | Visibility | Per-viewer exclusions, specific visibility, chat, spot animations, headbars and NPC customisation | 8 | 0 |
 | Resize | Groups of 400, adaptive view range, priority overrides and room changes | 8 | 0 |
@@ -92,15 +111,15 @@ The backend selector and shared bit writers cover revisions 221–243. Joint bat
 - `residentDesktop` declares that a writer or NPC resolution encoder implements the revision 243 desktop layout. Custom codecs default to regular encoding. `desktopColourOffset` locates the five colour bytes in a cached appearance so colour-only edits can update them in place. Other appearance changes invalidate the offset. Both properties stay inside RSProt. Neither adds a wire field or requires OpenRune.
 - The native encoder accepts desktop mask variants from the existing writers. Personal tints, source-specific colours, capture side effects, oversized masks and unsupported custom codecs can require regular encoding. New masks can use the Kotlin writer immediately.
 - Specific visibility and [per-viewer NPC exclusions](protocol/osrs-243/osrs-243-model/src/main/kotlin/net/rsprot/protocol/game/outgoing/info/npcinfo/NpcVisibilityFilter.kt) can stay resident. Clear exclusions before reusing indices. For arbitrary filter callbacks or active world entities, Kotlin handles NPC selection and per-world packets. Eligible players stay on the selected backend.
-- Joint residency requires at least 64 desktop viewers in the root world, standard NPC priorities and capacity, a three-zone search radius and at most one private player priority override per viewer. Each row can hold 508 players, 149 NPCs, 1,024 scanned candidates and 29,000 packet bytes. An oversized frame is rejected before publication. Login, reconnect or index reuse can interrupt residency. The next eligible tick imports authoritative history.
+- Joint residency requires at least 64 desktop viewers in the root world, standard NPC priorities and capacity, a three-zone search radius and at most one private player priority override per viewer. Player membership uses a bitmap for up to 2,047 slots. The GPU can stage 1,280 player masks per viewer. NPC rows allow 149 members and 1,024 scanned candidates. Packets are limited to 29,000 bytes. An oversized frame is rejected before publication. NPC spawns, despawns and index reuse update the resident scene. Player login and reconnect can interrupt residency. The next eligible tick imports authoritative history.
 - Both native backends can return read-only Netty views. Retain and release them normally. Holding both output frames forces regular encoding until one is free. Never keep raw pointers after release.
 
 <details>
 <summary>Memory and encoding limits</summary>
 
-Vulkan requests 111.6 MiB of device-local and 422.3 MiB of host-visible buffers. Actual placement depends on the driver. SIMD reserves about 80.6 MiB for actors and history, plus zone storage and a 64 KiB reverse map per worker. Each of its two output pairs reserves 158.6 MiB of virtual address space. Each resident protocol uses a 16 MiB input buffer and a 17.17 MiB history import buffer.
+Vulkan requests 160.0 MiB of device-local and 422.3 MiB of host-visible buffers. Actual placement depends on the driver. SIMD reserves about 64.5 MiB for actors and history, plus zone storage and a 64 KiB reverse map per worker. Each of its two output pairs reserves 158.6 MiB of virtual address space. Each resident protocol uses a 16 MiB input buffer and a 17.17 MiB history import buffer.
 
-The device index holds 8,192 zone keys and 256 occupants per zone. Cached appearances allow 144 encoded bytes. Writer variants allow 255 bytes per player mask and 112 per NPC mask.
+The GPU index has 32,768 slots for occupied zones and allows 256 occupants per zone. Empty zones release their slots. During movement both old and incoming zones can occupy slots until the zone pass runs. If a key cannot be placed within 64 probes or a zone overflows, the tick uses regular encoding. Cached appearances allow 144 encoded bytes. Writer variants allow 255 bytes per player mask and 112 per NPC mask.
 
 </details>
 
@@ -161,9 +180,9 @@ Each runner generates a fresh **standard Kotlin reference for each tested revisi
 
 | Run | Scene | Captures per backend |
 |---|---|---:|
-| Push or pull request | One cycle of all eight scenarios, 64–400 players and 125–500 NPCs per scenario | 64 |
-| Manual or release | 2,000 players and 10,000 NPCs across all eight scenarios | 232 |
-| Optional physical GPU | Full scene with default and forced portable dispatch | 232 per shader path |
+| Push or pull request | One cycle of nine scenarios, 64–400 players. Zones adds 15,964 remote NPCs | 72 |
+| Manual or release | 2,000 players and 10,000 NPCs, or 25,964 NPCs for zones | 240 |
+| Optional physical GPU | Full scene with default and forced portable dispatch | 240 per shader path |
 
 Linux uses Mesa Lavapipe. Windows and macOS use [SwiftShader](https://github.com/google/swiftshader). The Mac jobs also load the bundled MoltenVK runtime. To test a physical device, dispatch the workflow on a trusted runner labelled `rsprot-gpu` and the platform.
 
@@ -194,6 +213,8 @@ The [driver](update-benchmark/UpdateBenchmark.kt) runs a separate JVM per config
 All 56 configurations matched the single-thread stock captures before and after timing. The driver checked packet contents, ordered player and NPC lists, world IDs, removals, radius and empty flags. Aggregate output lengths matched for all 1,624 measured ticks. The separate parity replay hashes every tick.
 
 ### Profiling the update
+
+With `RSPROT_PROFILE=1`, the CSV splits joint update time into `players_ns`, `npcs_ns` and `shared_ns`. Player and NPC totals each include their own host staging, publication and finish work. On Vulkan, they also include their packet dispatch. The timestamp barrier serializes those two dispatches only during profiling. Shared time includes world updates, validation, transfer, actor changes, zone maintenance and remaining synchronization. The SIMD dispatch processes both kinds of actor together, so its duration stays in shared time. The three totals plus `outside_update_ns` equal `total_ns`. The other columns break down those same intervals.
 
 Keep diagnostic runs separate from timing samples. Use `simd` in both commands to profile CPU SIMD.
 

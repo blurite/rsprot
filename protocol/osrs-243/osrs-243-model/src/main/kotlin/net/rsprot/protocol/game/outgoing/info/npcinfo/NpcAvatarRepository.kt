@@ -16,7 +16,6 @@ import java.util.BitSet
 internal class NpcChanges {
     val dirty = BitSet(NpcAvatarRepository.AVATAR_CAPACITY)
     val arrivals = LongArray(NpcAvatarRepository.AVATAR_CAPACITY)
-    var populationChanged = false
     private var sequence = 0L
 
     fun allocate(
@@ -25,7 +24,6 @@ internal class NpcChanges {
     ) {
         info.residentIndex = index
         info.changes = this
-        populationChanged = true
         enterZone(index)
     }
 
@@ -36,7 +34,6 @@ internal class NpcChanges {
 
     fun clear() {
         dirty.clear()
-        populationChanged = false
     }
 }
 
@@ -215,7 +212,7 @@ internal class NpcAvatarRepository(
             }
         }
         zoneIndexStorage.remove(index, avatar.details.currentCoord)
-        changes?.populationChanged = true
+        changes?.dirty?.set(index)
         this.elements[index] = null
         avatar.extendedInfo.reset()
         pool.push(avatar)

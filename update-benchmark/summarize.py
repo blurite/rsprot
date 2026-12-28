@@ -51,7 +51,7 @@ for case in cases:
         if backend in ("gpu", "simd"):
             if player_only != (6 if case == "dynamic" else 0):
                 raise ValueError(f"Unexpected player-only ticks in {path}: {player_only}")
-            expected = {"dynamic": 0, "transition": 7}.get(case, len(ticks))
+            expected = 0 if case == "dynamic" else len(ticks)
             if resident != expected:
                 raise ValueError(f"Expected {expected} resident ticks in {path}, saw {resident}")
         key = [case, backend, workers]
