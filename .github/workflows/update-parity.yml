@@ -48,11 +48,14 @@ jobs:
       - name: Build and publish all targets into the local Maven repository
         env:
           RSPROT_BUNDLE_NATIVES: 'true'
-        run: bash update-benchmark/install.sh
+        run: bash update-benchmark/install.sh --parity
       - name: Test loader and protocol code
-        run: >
-          bash gradlew :protocol:test --tests '*Update*Test'
-          :protocol:osrs-243:osrs-243-desktop:test --tests '*info.*'
+        run: |
+          tests=(:protocol:test --tests '*Update*Test')
+          while read -r revision; do
+            tests+=(":protocol:osrs-$revision:osrs-$revision-desktop:test" --tests '*info.*')
+          done < build/update-repository/revisions.txt
+          bash gradlew "${tests[@]}"
       - name: Verify and record the protocol JAR
         env:
           EXPECTED_VERSION: ${{ inputs.expected_version }}
@@ -89,7 +92,7 @@ jobs:
           - { os: macos-15-intel, target: macos-x64 }
     name: ${{ matrix.target }} / CPU, SIMD and software Vulkan
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ (inputs.expected_version || github.event_name == 'workflow_dispatch') && 150 || 60 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -114,13 +117,19 @@ jobs:
       - name: Resolve only published RSProt dependencies
         shell: bash
         run: bash gradlew -p update-benchmark/consumer prepareReplay
-      - name: Compare packets and ordered lists with stock
-        run: python update-benchmark/packaged.py ${{ matrix.target }}
+      - name: Compare packets and ordered lists with each revision's Kotlin encoder
+        shell: bash
+        env:
+          FULL: ${{ inputs.expected_version != '' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          args=()
+          if [[ "$FULL" == true ]]; then args+=(--full); fi
+          python update-benchmark/packaged.py "${{ matrix.target }}" "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: parity-${{ matrix.target }}
-          path: update-benchmark/consumer/build/replay/hosted/*.csv
+          path: update-benchmark/consumer/build/replay/*/*/*.csv
           if-no-files-found: warn
 
   physical:
@@ -152,5 +161,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: physical-${{ inputs.hardware }}
-          path: update-benchmark/consumer/build/replay/hardware/*.csv
+          path: update-benchmark/consumer/build/replay/*/hardware/*.csv
           if-no-files-found: error

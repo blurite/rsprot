@@ -34,13 +34,15 @@ import java.util.concurrent.Executors
 
 // Use a complete eight-bit Huffman table so the fixture also exercises public chat.
 private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
+    private val standard = java.lang.Boolean.getBoolean("net.rsprot.standardReplay")
+    private val smoke = java.lang.Boolean.getBoolean("net.rsprot.smokeReplay")
     private val transition = scenario == "transition"
     private val dynamic = scenario == "dynamic"
     private val visibility = scenario == "visibility"
 
     // The same driver also compiles on stock, where the optional filter does not exist.
     private val snapshot =
-        if (visibility) {
+        if (visibility && !standard) {
             try {
                 Class.forName("net.rsprot.protocol.game.outgoing.info.npcinfo.NpcVisibilityFilter")
                     .getConstructor().newInstance() as NpcAvatarFilter
@@ -135,7 +137,16 @@ private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
 
     private fun playerZ(i: Int) = if (resize) 3200 + i % size / 14 % 14 else z(i)
 
-    private val viewers = Array(2000) { i -> login(i) }
+    // Retain a full crowded room, a complete resize group and paired churn rooms.
+    private val playerCount =
+        when {
+            !smoke -> 2000
+            crowded -> size
+            churn -> size * 4
+            else -> 64
+        }
+    private val npcCount = if (smoke) (playerCount / size) * npcWidth else 10000
+    private val viewers = Array(playerCount) { i -> login(i) }
 
     private fun login(i: Int) =
         protocols.alloc(i + 1, OldSchoolClientType.DESKTOP).apply {
@@ -149,7 +160,7 @@ private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
         }
 
     private val npcs =
-        Array(10000) { i -> factory.alloc(i, 100, 0, x(i, npcWidth), z(i), specific = visibility && i == 7) }
+        Array(npcCount) { i -> factory.alloc(i, 100, 0, x(i, npcWidth), z(i), specific = visibility && i == 7) }
 
     private fun excluded(
         player: Int,
@@ -377,7 +388,14 @@ private class World(val size: Int, scenario: String, worker: ProtocolWorker) {
                 npcs[7] = factory.alloc(7, 4100 + t, 0, 3202, 3203)
             }
         }
-        protocols.update()
+        if (standard) {
+            // Bypass joint assembly, shared packets and resident selection.
+            protocols.worldEntityInfoProtocol.update()
+            protocols.playerInfoProtocol.update()
+            protocols.npcInfoProtocol.update()
+        } else {
+            protocols.update()
+        }
         var bytes = 0L
         for (viewer in viewers) {
             val packets = viewer.getPackets()
@@ -449,9 +467,16 @@ public fun main(args: Array<String>) {
             }
             println("digest," + digest.digest().joinToString("") { "%02x".format(it) })
         }
-        repeat(5) { world.tick(-1, null) }
-        replay()
-        repeat(warm.toInt()) { world.tick(it % 8, null) }
+        if (java.lang.Boolean.getBoolean("net.rsprot.standardReplay")) {
+            check(backend == "Kotlin" && workers == "1")
+        }
+        if (java.lang.Boolean.getBoolean("net.rsprot.smokeReplay")) {
+            world.tick(-1, null)
+        } else {
+            repeat(5) { world.tick(-1, null) }
+            replay()
+            repeat(warm.toInt()) { world.tick(it % 8, null) }
+        }
         fun counters() {
             for (field in listOf(
                 "residentTicks",

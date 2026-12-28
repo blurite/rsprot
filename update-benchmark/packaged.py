@@ -1,4 +1,4 @@
-"""Replay the published desktop dependency against stock, with no loose JNI libraries."""
+"""Compare each published desktop revision with its standard Kotlin encoder."""
 import argparse
 import ctypes
 import hashlib
@@ -50,8 +50,8 @@ def software(target, work, env):
     print(f"Using SwiftShader for {arch}", flush=True)
 
 
-def check_jar(target, work):
-    paths = (REPLAY / "current.cp").read_text().strip().split(os.pathsep)
+def check_jar(target, work, replay):
+    paths = (replay / "current.cp").read_text().strip().split(os.pathsep)
     jar, = [Path(p) for p in paths if Path(p).name.startswith("protocol-") and p.endswith(".jar")]
     digest = hashlib.sha256(jar.read_bytes()).hexdigest()
     manifest = HERE.parent / "build/update-repository/protocol.sha256"
@@ -82,36 +82,52 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", help="Expected host platform, e.g. linux-x64")
     parser.add_argument("--hardware", action="store_true", help="Require a physical Vulkan/Metal device")
+    parser.add_argument("--full", action="store_true", help="Use 2,000 players, 10,000 NPCs and 232 captures per backend")
     args = parser.parse_args()
     os_name = {"darwin": "macos", "win32": "windows", "linux": "linux"}[sys.platform]
     arch = {"amd64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}[platform.machine().lower()]
     if args.target != f"{os_name}-{arch}":
         parser.error(f"Expected {args.target}, detected {os_name}-{arch}")
-    output = REPLAY / ("hardware" if args.hardware else "hosted")
-    output.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(HERE / "every-tick.csv", output / "stock.csv")
+    revisions = (REPLAY / "revisions.txt").read_text().splitlines()
+    if not revisions or not all(revision.isdecimal() for revision in revisions):
+        raise RuntimeError("Missing or invalid revision list from prepareReplay")
+    profile = "full" if args.full or args.hardware else "smoke"
     env = dict(os.environ)
     for name in ("RSPROT_TEST_VULKAN", "RSPROT_ALLOW_SOFTWARE", "RSPROT_PORTABLE"):
         env.pop(name, None)
 
-    def verify(backend, *extra):
-        subprocess.run([sys.executable, HERE / "verify.py", REPLAY, backend,
-                        "--output", output, "--bundled", *extra], env=env, check=True)
-
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
-        check_jar(args.target, work)
-        if args.hardware:
-            verify("gpu")
-            (output / "gpu.csv").replace(output / "gpu-default.csv")
-            env["RSPROT_PORTABLE"] = "1"
-            verify("gpu")
-        else:
-            verify("cpu")
-            verify("simd")
-            verify("simd", "--workers", "4")
+        if not args.hardware:
             software(args.target, work, env)
-            verify("gpu", "--one-cycle")
+        for revision in revisions:
+            replay = REPLAY / revision
+            print(f"Testing revision {revision} ({profile})", flush=True)
+            check_jar(args.target, work, replay)
+            output = replay / ("hardware" if args.hardware else profile)
+            output.mkdir(parents=True, exist_ok=True)
+            compare(replay, output, env.copy(), profile, args.hardware)
+
+
+def compare(replay, output, env, profile, hardware):
+    def verify(backend, *extra):
+        cmd = [sys.executable, HERE / "verify.py", replay, backend,
+               "--output", output, "--bundled", *extra]
+        if profile == "smoke":
+            cmd.append("--smoke")
+        subprocess.run(cmd, env=env, check=True)
+
+    # Separate processes prevent state sharing. All use the very same classpath.
+    verify("standard")
+    if hardware:
+        verify("gpu")
+        (output / "gpu.csv").replace(output / "gpu-default.csv")
+        env["RSPROT_PORTABLE"] = "1"
+    else:
+        verify("cpu")
+        verify("simd")
+        verify("simd", "--workers", "4")
+    verify("gpu")
 
 
 if __name__ == "__main__":

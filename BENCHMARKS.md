@@ -155,16 +155,27 @@ bash gradlew --no-configuration-cache -I "$fork/update-benchmark/local.gradle" \
 
 ## Packaged JAR parity
 
-The [consumer](update-benchmark/consumer/build.gradle.kts) resolves the desktop dependency from the Maven repository. [Parity checks](update-benchmark/packaged.py) validate the JAR, disallow loose JNI binaries, verify native execution counters and compare SHA-256 digests of every packet and ordered observer list with [stock](update-benchmark/every-tick.csv).
+Each runner generates a fresh **standard Kotlin reference for each tested revision**. The [consumer](update-benchmark/consumer/build.gradle.kts) compiles the driver separately against each desktop module in the Maven repository. The reference calls the world entity, player and NPC protocols in order on one thread, bypassing shared packets and joint assembly. The visibility case uses the equivalent Kotlin predicate.
 
-- The [five hosted platforms](https://github.com/JayArrowz/rsprot/actions/runs/52187777812) test 232 captures each for Kotlin, one-worker SIMD and four-worker SIMD. Software Vulkan runs 64 captures per platform with Mesa Lavapipe on Linux and [SwiftShader](https://github.com/google/swiftshader) on Windows and macOS. Mac jobs also load the bundled MoltenVK runtime.
-- On the Linux RTX 3080, default and forced portable shaders each matched all 232 captures. Lavapipe and SwiftShader matched all 64 with subgroup widths of 8 and 4 respectively. To test physical hardware in Actions, dispatch the workflow on a trusted runner labelled `rsprot-gpu` and the target platform. Software runs cannot verify physical driver performance.
+[The replay](update-benchmark/packaged.py) runs the combined Kotlin path, SIMD with one and four workers, and software Vulkan against that revision's reference. Each run starts from a fresh scene and uses the same JARs and actor changes. The [verifier](update-benchmark/verify.py) compares a SHA-256 digest per tick over packet lengths, every payload byte and the ordered observer state. It checks native execution counters and GPU transfers so an unexpected fallback fails. The separate component tests still check protocol behaviour independently of backend agreement.
+
+| Run | Scene | Captures per backend |
+|---|---|---:|
+| Push or pull request | One cycle of all eight scenarios, 64–400 players and 125–500 NPCs per scenario | 64 |
+| Manual or release | 2,000 players and 10,000 NPCs across all eight scenarios | 232 |
+| Optional physical GPU | Full scene with default and forced portable dispatch | 232 per shader path |
+
+Linux uses Mesa Lavapipe. Windows and macOS use [SwiftShader](https://github.com/google/swiftshader). The Mac jobs also load the bundled MoltenVK runtime. To test a physical device, dispatch the workflow on a trusted runner labelled `rsprot-gpu` and the platform.
 
 ```bash
+bash update-benchmark/install.sh --parity
 bash gradlew -p update-benchmark/consumer prepareReplay
-python3 update-benchmark/packaged.py linux-x64             # Mesa Lavapipe
+python3 update-benchmark/packaged.py linux-x64             # small scenes
+python3 update-benchmark/packaged.py linux-x64 --full      # full software replay
 python3 update-benchmark/packaged.py linux-x64 --hardware  # physical GPU
 ```
+
+**Adding a revision.** The [installer](update-benchmark/install.sh) discovers model modules with `ResidentUpdates.kt`. Revisions without a resident implementation keep their regular encoders and unit tests. Once a revision adds resident support, CI compiles and replays it independently. If its API or expected native coverage changes, adapt the driver or assertions. No checked-in packet hashes need updating. Results are under `update-benchmark/consumer/build/replay/<revision>/<profile>/`. The stock performance comparison below remains separate.
 
 ## Reproduce the results
 
