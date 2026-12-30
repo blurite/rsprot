@@ -153,7 +153,14 @@ public class Session<R>(
      * Triggers the channel closing due to idling, if it hasn't yet been called.
      */
     internal fun triggerIdleClosing() {
-        if (internalRequestClose()) {
+        if (!ctx.channel().isActive) {
+            channelStatus = ChannelStatus.CLOSED
+            try {
+                clear()
+            } finally {
+                invokeDisconnectionHook()
+            }
+        } else if (internalRequestClose()) {
             invokeDisconnectionHook()
         }
     }
@@ -188,6 +195,11 @@ public class Session<R>(
         val categoryId = category.id
         val queue = outgoingMessageQueues[categoryId]
         queue += message
+        // The channel can become inactive after the status check and before the message is added.
+        if (!ctx.channel().isActive) {
+            triggerIdleClosing()
+            return
+        }
         checkIdle()
     }
 
@@ -281,9 +293,7 @@ public class Session<R>(
         // Immediately trigger the disconnection hook if the channel already went inactive before
         // the hook could be triggered
         if (!ctx.channel().isActive) {
-            if (internalRequestClose()) {
-                invokeDisconnectionHook()
-            }
+            triggerIdleClosing()
         }
     }
 
@@ -433,6 +443,10 @@ public class Session<R>(
      */
     private fun writeAndFlush() {
         val channel = ctx.channel()
+        if (!channel.isActive) {
+            triggerIdleClosing()
+            return
+        }
         categories@ for (category in GameServerProtCategory.entries) {
             val queue = outgoingMessageQueues[category.id]
 
@@ -543,8 +557,14 @@ public class Session<R>(
      * by servers outside of that.
      */
     public fun addIncomingMessage(incomingGameMessage: IncomingGameMessage) {
-        if (this.channelStatus != ChannelStatus.OPEN) return
+        if (this.channelStatus != ChannelStatus.OPEN) {
+            incomingGameMessage.safeRelease()
+            return
+        }
         incomingMessageQueue += incomingGameMessage
+        if (!ctx.channel().isActive) {
+            triggerIdleClosing()
+        }
     }
 
     /**
