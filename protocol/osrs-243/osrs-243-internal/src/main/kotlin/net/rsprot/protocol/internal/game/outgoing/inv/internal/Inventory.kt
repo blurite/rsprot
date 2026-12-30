@@ -38,7 +38,8 @@ public class Inventory private constructor(
      */
     @Throws(ArrayIndexOutOfBoundsException::class)
     public fun add(obj: Long) {
-        contents[count++] = obj
+        contents[count] = obj
+        count++
     }
 
     /**
@@ -48,7 +49,12 @@ public class Inventory private constructor(
      * @throws ArrayIndexOutOfBoundsException if the index is out of bounds
      */
     @Throws(ArrayIndexOutOfBoundsException::class)
-    public operator fun get(slot: Int): Long = contents[slot]
+    public operator fun get(slot: Int): Long {
+        if (slot !in 0..<count) {
+            throw ArrayIndexOutOfBoundsException(slot)
+        }
+        return contents[slot]
+    }
 
     /**
      * Clears the inventory by setting the count to zero.

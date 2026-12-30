@@ -36,6 +36,25 @@ import org.apache.commons.pool2.impl.SoftReferenceObjectPool
 public data object InventoryPool {
     public val pool: ObjectPool<Inventory> = SoftReferenceObjectPool(createFactory())
 
+    /**
+     * Borrows an inventory and returns it to the pool if [initialize] throws.
+     */
+    public inline fun borrowInventory(crossinline initialize: (InventoryLease) -> Unit): InventoryLease {
+        val inventory = pool.borrowObject()
+        val lease = InventoryLease(inventory)
+        try {
+            initialize(lease)
+            return lease
+        } catch (failure: Throwable) {
+            try {
+                lease.close()
+            } catch (releaseFailure: Throwable) {
+                failure.addSuppressed(releaseFailure)
+            }
+            throw failure
+        }
+    }
+
     private fun createFactory(): PooledObjectFactory<Inventory> {
         return object : BasePooledObjectFactory<Inventory>() {
             override fun create(): Inventory {
