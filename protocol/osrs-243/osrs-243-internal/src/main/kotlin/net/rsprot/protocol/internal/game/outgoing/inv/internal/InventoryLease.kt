@@ -25,7 +25,6 @@ public class InventoryLease
         override fun close() {
             val closed: Inventory? = null
             val inventory = INVENTORY.getAndSet(this, closed) as Inventory? ?: return
-            inventory.clear()
             InventoryPool.pool.returnObject(inventory)
         }
 

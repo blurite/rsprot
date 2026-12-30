@@ -23,6 +23,39 @@ class InventoryBufferOwnershipTest {
         assertEquals(active, pool.numActive)
     }
 
+    @Test
+    fun `closing an old lease does not clear a borrowed inventory`() {
+        val obj = InventoryObject.pack(42, 1)
+        val lease =
+            InventoryPool.borrowInventory {
+                it.add(obj)
+                it.add(obj)
+            }
+        lease.close()
+
+        InventoryPool.borrowInventory { it.add(obj) }.use { next ->
+            lease.close()
+            assertFailsWith<IllegalStateException> { lease[0] }
+            assertFailsWith<IllegalStateException> { lease.add(obj) }
+            assertFailsWith<IndexOutOfBoundsException> { next[1] }
+            assertEquals(1, next.count)
+            assertEquals(obj, next[0])
+        }
+    }
+
+    @Test
+    fun `only idle inventories are capped and duplicate returns are rejected`() {
+        val pool = InventoryPool.pool
+        val active = pool.numActive
+        val buffers = List(257) { pool.borrowObject() }
+        assertEquals(active + buffers.size, pool.numActive)
+        buffers.forEach(pool::returnObject)
+        assertFailsWith<IllegalStateException> { pool.returnObject(buffers.first()) }
+        assertEquals(active, pool.numActive)
+        assertEquals(256, pool.numIdle)
+        pool.clear()
+    }
+
     @ParameterizedTest
     @EnumSource(UpdateType::class)
     fun `a failing obj provider returns its inventory buffer`(type: UpdateType) {

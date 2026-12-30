@@ -10,10 +10,7 @@ import kotlin.jvm.Throws
  * generating significant amounts of garbage.
  * For a popular server, it is perfectly reasonable to expect north of a gigabyte
  * of memory to be wasted through List<Obj> instances in the span of an hour.
- * We eliminate all garbage generation by using soft-reference pooled inventory
- * objects. While this does result in a small hit due to the synchronization involved,
- * it is nothing compared to the hit caused by garbage collection and memory allocation
- * involved with inventories.
+ * Pooling these inventory buffers avoids allocating the backing array for every update.
  *
  * @property count the current count of objs in this inventory
  * @property contents the array of contents of this inventory.
@@ -24,6 +21,9 @@ public class Inventory private constructor(
     public var count: Int,
     private val contents: LongArray,
 ) {
+    // Guarded by InventoryPool.pool. Reject duplicate and foreign returns without tracking active buffers.
+    internal var borrowed: Boolean = false
+
     public constructor(
         capacity: Int,
     ) : this(
