@@ -2,8 +2,11 @@ package net.rsprot.protocol.api
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.Unpooled
+import io.netty.channel.Channel
+import io.netty.channel.ChannelFuture
 import io.netty.channel.ChannelFutureListener
 import io.netty.channel.ChannelHandlerContext
+import io.netty.channel.DefaultChannelPromise
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.api.game.GameDisconnectionReason
 import net.rsprot.protocol.api.game.GameMessageDecoder
@@ -13,6 +16,8 @@ import net.rsprot.protocol.binary.BinaryBlob
 import net.rsprot.protocol.channel.getBinaryBlobOrNull
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
+import net.rsprot.protocol.game.outgoing.misc.client.PacketGroupStart
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
@@ -469,7 +474,13 @@ public class Session<R>(
                 networkLog(logger) {
                     "Writing outgoing game packet to channel '${ctx.channel()}': $next"
                 }
-                channel.write(next, channel.voidPromise())
+                val promise =
+                    if (next is LeasedGameMessage || next is PacketGroupStart) {
+                        MessageReleasePromise(channel, next)
+                    } else {
+                        channel.voidPromise()
+                    }
+                channel.write(next, promise)
             }
         }
         if (this.channelStatus == ChannelStatus.CLOSING) {
@@ -549,6 +560,22 @@ public class Session<R>(
                 ?: return
         decoder.isSingleDecode = stopReading
         channel.config().isAutoRead = !stopReading
+    }
+
+    private class MessageReleasePromise(
+        channel: Channel,
+        private val message: OutgoingGameMessage,
+    ) : DefaultChannelPromise(channel), ChannelFutureListener {
+        init {
+            addListener(this)
+        }
+
+        override fun operationComplete(future: ChannelFuture) {
+            val cause = future.cause() ?: return
+            // Both leases and groups may already have been released by the encoder.
+            message.safeRelease()
+            channel().voidPromise().tryFailure(cause)
+        }
     }
 
     /**
