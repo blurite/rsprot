@@ -2,8 +2,11 @@ package net.rsprot.protocol.api
 
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.Unpooled
+import io.netty.channel.Channel
+import io.netty.channel.ChannelFuture
 import io.netty.channel.ChannelFutureListener
 import io.netty.channel.ChannelHandlerContext
+import io.netty.channel.DefaultChannelPromise
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.api.game.GameDisconnectionReason
 import net.rsprot.protocol.api.game.GameMessageDecoder
@@ -13,6 +16,8 @@ import net.rsprot.protocol.binary.BinaryBlob
 import net.rsprot.protocol.channel.getBinaryBlobOrNull
 import net.rsprot.protocol.channel.hostAddress
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
+import net.rsprot.protocol.game.outgoing.misc.client.PacketGroupStart
 import net.rsprot.protocol.game.outgoing.zone.payload.MapProjAnimV5
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
@@ -151,7 +156,14 @@ public class Session<R>(
      * Triggers the channel closing due to idling, if it hasn't yet been called.
      */
     internal fun triggerIdleClosing() {
-        if (internalRequestClose()) {
+        if (!ctx.channel().isActive) {
+            channelStatus = ChannelStatus.CLOSED
+            try {
+                clear()
+            } finally {
+                invokeDisconnectionHook()
+            }
+        } else if (internalRequestClose()) {
             invokeDisconnectionHook()
         }
     }
@@ -186,6 +198,11 @@ public class Session<R>(
         val categoryId = category.id
         val queue = outgoingMessageQueues[categoryId]
         queue += message
+        // The channel can become inactive after the status check and before the message is added.
+        if (!ctx.channel().isActive) {
+            triggerIdleClosing()
+            return
+        }
         checkIdle()
     }
 
@@ -277,9 +294,7 @@ public class Session<R>(
         // Immediately trigger the disconnection hook if the channel already went inactive before
         // the hook could be triggered
         if (!ctx.channel().isActive) {
-            if (internalRequestClose()) {
-                invokeDisconnectionHook()
-            }
+            triggerIdleClosing()
         }
     }
 
@@ -429,6 +444,10 @@ public class Session<R>(
      */
     private fun writeAndFlush() {
         val channel = ctx.channel()
+        if (!channel.isActive) {
+            triggerIdleClosing()
+            return
+        }
         categories@ for (category in GameServerProtCategory.entries) {
             val queue = outgoingMessageQueues[category.id]
 
@@ -451,7 +470,13 @@ public class Session<R>(
                 networkLog(logger) {
                     "Writing outgoing game packet to channel '${ctx.channel()}': $next"
                 }
-                channel.write(next, channel.voidPromise())
+                val promise =
+                    if (next is LeasedGameMessage || next is PacketGroupStart) {
+                        MessageReleasePromise(channel, next)
+                    } else {
+                        channel.voidPromise()
+                    }
+                channel.write(next, promise)
             }
         }
         if (this.channelStatus == ChannelStatus.CLOSING) {
@@ -533,14 +558,36 @@ public class Session<R>(
         channel.config().isAutoRead = !stopReading
     }
 
+    private class MessageReleasePromise(
+        channel: Channel,
+        private val message: OutgoingGameMessage,
+    ) : DefaultChannelPromise(channel), ChannelFutureListener {
+        init {
+            addListener(this)
+        }
+
+        override fun operationComplete(future: ChannelFuture) {
+            val cause = future.cause() ?: return
+            // Both leases and groups may already have been released by the encoder.
+            message.safeRelease()
+            channel().voidPromise().tryFailure(cause)
+        }
+    }
+
     /**
      * Adds an incoming message to the incoming message queue.
      * Function is public to assist with testing, and should not be invoked
      * by servers outside of that.
      */
     public fun addIncomingMessage(incomingGameMessage: IncomingGameMessage) {
-        if (this.channelStatus != ChannelStatus.OPEN) return
+        if (this.channelStatus != ChannelStatus.OPEN) {
+            incomingGameMessage.safeRelease()
+            return
+        }
         incomingMessageQueue += incomingGameMessage
+        if (!ctx.channel().isActive) {
+            triggerIdleClosing()
+        }
     }
 
     /**
