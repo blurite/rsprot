@@ -3,12 +3,14 @@ package net.rsprot.protocol.api.encoder
 import com.github.michaelbull.logging.InlineLogger
 import io.netty.buffer.ByteBuf
 import io.netty.channel.ChannelHandlerContext
+import io.netty.channel.ChannelPromise
 import io.netty.handler.codec.MessageToByteEncoder
 import net.rsprot.buffer.extensions.p1
 import net.rsprot.buffer.extensions.p2
 import net.rsprot.buffer.extensions.toJagByteBuf
 import net.rsprot.crypto.cipher.StreamCipher
 import net.rsprot.protocol.Prot
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
 import net.rsprot.protocol.loginprot.outgoing.LoginResponse
 import net.rsprot.protocol.message.OutgoingMessage
 import net.rsprot.protocol.message.codec.outgoing.MessageEncoderRepository
@@ -26,6 +28,20 @@ public abstract class OutgoingMessageEncoder : MessageToByteEncoder<OutgoingMess
 
     protected open fun mapOpcode(opcode: Int): Int {
         return opcode
+    }
+
+    override fun write(
+        ctx: ChannelHandlerContext,
+        msg: Any,
+        promise: ChannelPromise,
+    ) {
+        try {
+            super.write(ctx, msg, promise)
+        } finally {
+            if (msg is LeasedGameMessage) {
+                msg.safeRelease()
+            }
+        }
     }
 
     override fun encode(
