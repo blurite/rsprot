@@ -3,10 +3,10 @@ package net.rsprot.protocol.game.outgoing.inv
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.common.game.outgoing.inv.InventoryObject
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
 import net.rsprot.protocol.internal.RSProtFlags
-import net.rsprot.protocol.internal.game.outgoing.inv.internal.Inventory
+import net.rsprot.protocol.internal.game.outgoing.inv.internal.InventoryLease
 import net.rsprot.protocol.internal.game.outgoing.inv.internal.InventoryPool
-import net.rsprot.protocol.message.OutgoingGameMessage
 import net.rsprot.protocol.util.CombinedId
 
 /**
@@ -41,8 +41,8 @@ import net.rsprot.protocol.util.CombinedId
 public class UpdateInvFull private constructor(
     public val combinedId: Int,
     private val _inventoryId: UShort,
-    private val inventory: Inventory,
-) : OutgoingGameMessage {
+    private val inventory: InventoryLease,
+) : LeasedGameMessage {
     public constructor(
         combinedId: Int,
         inventoryId: Int,
@@ -87,10 +87,9 @@ public class UpdateInvFull private constructor(
      */
     public fun getObject(slot: Int): Long = inventory[slot]
 
-    public fun returnInventory() {
-        inventory.clear()
-        InventoryPool.pool.returnObject(inventory)
-    }
+    override fun safeRelease(): Unit = returnInventory()
+
+    public fun returnInventory(): Unit = inventory.close()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -149,18 +148,17 @@ public class UpdateInvFull private constructor(
         private fun buildInventory(
             capacity: Int,
             provider: ObjectProvider,
-        ): Inventory {
-            val inventory = InventoryPool.pool.borrowObject()
-            for (i in 0..<capacity) {
-                val obj = provider.provide(i)
-                if (RSProtFlags.inventoryObjCheck) {
-                    check(obj == InventoryObject.NULL || InventoryObject.getCount(obj) >= 0) {
-                        "Obj count cannot be below zero: $obj @ $i"
+        ): InventoryLease =
+            InventoryPool.borrowInventory { inventory ->
+                for (i in 0..<capacity) {
+                    val obj = provider.provide(i)
+                    if (RSProtFlags.inventoryObjCheck) {
+                        check(obj == InventoryObject.NULL || InventoryObject.getCount(obj) >= 0) {
+                            "Obj count cannot be below zero: $obj @ $i"
+                        }
                     }
+                    inventory.add(obj)
                 }
-                inventory.add(obj)
             }
-            return inventory
-        }
     }
 }

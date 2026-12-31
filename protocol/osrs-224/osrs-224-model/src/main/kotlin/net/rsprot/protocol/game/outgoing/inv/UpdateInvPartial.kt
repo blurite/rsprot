@@ -3,10 +3,10 @@ package net.rsprot.protocol.game.outgoing.inv
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.common.game.outgoing.inv.InventoryObject
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
 import net.rsprot.protocol.internal.RSProtFlags
-import net.rsprot.protocol.internal.game.outgoing.inv.internal.Inventory
+import net.rsprot.protocol.internal.game.outgoing.inv.internal.InventoryLease
 import net.rsprot.protocol.internal.game.outgoing.inv.internal.InventoryPool
-import net.rsprot.protocol.message.OutgoingGameMessage
 import net.rsprot.protocol.util.CombinedId
 
 /**
@@ -32,8 +32,8 @@ import net.rsprot.protocol.util.CombinedId
 public class UpdateInvPartial private constructor(
     public val combinedId: Int,
     private val _inventoryId: UShort,
-    private val inventory: Inventory,
-) : OutgoingGameMessage {
+    private val inventory: InventoryLease,
+) : LeasedGameMessage {
     public constructor(
         interfaceId: Int,
         componentId: Int,
@@ -87,10 +87,9 @@ public class UpdateInvPartial private constructor(
      */
     public fun getObject(slot: Int): Long = inventory[slot]
 
-    public fun returnInventory() {
-        inventory.clear()
-        InventoryPool.pool.returnObject(inventory)
-    }
+    override fun safeRelease(): Unit = returnInventory()
+
+    public fun returnInventory(): Unit = inventory.close()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -146,25 +145,24 @@ public class UpdateInvPartial private constructor(
          * @return an inventory object, which is a compressed representation
          * of a list of [InventoryObject]s as longs, backed by a long array.
          */
-        private fun buildInventory(provider: IndexedObjectProvider): Inventory {
-            val inventory = InventoryPool.pool.borrowObject()
-            for (index in provider.indices) {
-                val obj = provider.provide(index)
-                if (RSProtFlags.inventoryObjCheck) {
-                    check(obj != InventoryObject.NULL) {
-                        "Obj cannot be InventoryObject.NULL for partial updates. Use InventoryObject(slot, -1, -1) " +
-                            "instead."
+        private fun buildInventory(provider: IndexedObjectProvider): InventoryLease =
+            InventoryPool.borrowInventory { inventory ->
+                for (index in provider.indices) {
+                    val obj = provider.provide(index)
+                    if (RSProtFlags.inventoryObjCheck) {
+                        check(obj != InventoryObject.NULL) {
+                            "Obj cannot be InventoryObject.NULL for partial updates. " +
+                                "Use InventoryObject(slot, -1, -1) instead."
+                        }
+                        check(InventoryObject.getSlot(obj) >= 0) {
+                            "Obj slot cannot be below zero: $obj $ $index"
+                        }
+                        check(InventoryObject.getId(obj) == -1 || InventoryObject.getCount(obj) >= 0) {
+                            "Obj count cannot be below zero: $obj @ $index"
+                        }
                     }
-                    check(InventoryObject.getSlot(obj) >= 0) {
-                        "Obj slot cannot be below zero: $obj $ $index"
-                    }
-                    check(InventoryObject.getId(obj) == -1 || InventoryObject.getCount(obj) >= 0) {
-                        "Obj count cannot be below zero: $obj @ $index"
-                    }
+                    inventory.add(obj)
                 }
-                inventory.add(obj)
             }
-            return inventory
-        }
     }
 }
