@@ -3,6 +3,8 @@ package net.rsprot.protocol.game.outgoing.misc.client
 import net.rsprot.protocol.ServerProtCategory
 import net.rsprot.protocol.game.outgoing.GameServerProtCategory
 import net.rsprot.protocol.message.OutgoingGameMessage
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.VarHandle
 
 /**
  * Packet group start is a packet which tells the client to wait until the entire
@@ -17,6 +19,9 @@ import net.rsprot.protocol.message.OutgoingGameMessage
 public class PacketGroupStart(
     public val messages: List<OutgoingGameMessage>,
 ) : OutgoingGameMessage {
+    @Volatile
+    private var released: Boolean = false
+
     override val category: ServerProtCategory
         get() = GameServerProtCategory.HIGH_PRIORITY_PROT
 
@@ -34,6 +39,9 @@ public class PacketGroupStart(
     }
 
     override fun safeRelease() {
+        if (!RELEASED.compareAndSet(this, false, true)) {
+            return
+        }
         for (message in messages) {
             message.safeRelease()
         }
@@ -54,5 +62,10 @@ public class PacketGroupStart(
 
     override fun toString(): String {
         return "PacketGroupStart(messages=$messages)"
+    }
+
+    private companion object {
+        private val RELEASED: VarHandle =
+            MethodHandles.lookup().findVarHandle(PacketGroupStart::class.java, "released", Boolean::class.java)
     }
 }
