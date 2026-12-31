@@ -16,6 +16,7 @@ import net.rsprot.crypto.cipher.StreamCipher
 import net.rsprot.protocol.Prot
 import net.rsprot.protocol.api.handlers.OutgoingMessageSizeEstimator
 import net.rsprot.protocol.binary.BinaryStream
+import net.rsprot.protocol.game.outgoing.LeasedGameMessage
 import net.rsprot.protocol.game.outgoing.misc.client.PacketGroupStart
 import net.rsprot.protocol.loginprot.outgoing.LoginResponse
 import net.rsprot.protocol.message.ByteBufHolderWrapperFooterMessage
@@ -150,7 +151,10 @@ public abstract class OutgoingMessageEncoder : ChannelOutboundHandlerAdapter() {
                 buf = allocateBuffer(ctx, msg)
                 encode(ctx, msg, buf)
             } finally {
-                ReferenceCountUtil.release(msg)
+                when (msg) {
+                    is LeasedGameMessage -> msg.safeRelease()
+                    else -> ReferenceCountUtil.release(msg)
+                }
             }
             if (buf != null) {
                 if (buf.isReadable) {
